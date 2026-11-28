@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from build_demo import build
+from report_language import split_markdown
 
 
 class BuildDemoTests(unittest.TestCase):
@@ -89,7 +90,7 @@ class BuildDemoTests(unittest.TestCase):
         self.publish("agibot-d1", progress)
         self.publish("second-source", self.progress)
 
-        readme = self.read("README.md")
+        readme, _ = split_markdown(self.read("README.md"))
         section = [
             "## [Agibot D1](projects/agibot-d1/README.md)",
             "(assets/milestone.svg)",
@@ -97,23 +98,43 @@ class BuildDemoTests(unittest.TestCase):
             "### Approach",
             "### Evidence",
             "## [Second source](projects/second-source/README.md)",
-            "## Research log",
-            "Research discussion details.",
             "## Expected Responsibility Division",
             "(assets/agibot-d1-responsibilities.svg)",
             "Proposed research roles.",
+            "## Research log",
+            "Research discussion details.",
         ]
         positions = [readme.index(heading) for heading in section]
         self.assertEqual(positions, sorted(positions))
         self.assertEqual(readme.count("Research discussion details."), 1)
 
-        project_page = self.read("projects/agibot-d1/README.md")
+        project_page, _ = split_markdown(self.read("projects/agibot-d1/README.md"))
         self.assertIn("## Question", project_page)
         self.assertIn("Research discussion details.", project_page)
         self.assertLess(project_page.index("../../assets/milestone.svg"), project_page.index("## Research log"))
         self.assertIn("## Expected Responsibility Division\n\n![", project_page)
         self.assertIn("(../../assets/agibot-d1-responsibilities.svg)", project_page)
+        self.assertLess(project_page.index("Proposed research roles."), project_page.index("## Research log"))
         self.assertNotIn("Research discussion details.", self.read("projects/second-source/README.md"))
+
+    def test_public_pages_place_translated_progress_after_english(self):
+        update = self.progress["updates"][0]
+        translations = {
+            "agibot-d1": {
+                "name": "项目名称",
+                "text": {self.progress["summary"]: "进展摘要", update["text"]: "今日进展"},
+            }
+        }
+        (self.root / "config/zh-CN.json").write_text(json.dumps(translations), encoding="utf-8")
+        self.publish("agibot-d1", self.progress)
+
+        for path in ("README.md", "projects/agibot-d1/README.md"):
+            english, chinese = split_markdown(self.read(path))
+            self.assertIn(self.progress["summary"], english)
+            self.assertIn("项目名称", chinese)
+            self.assertIn("进展摘要", chinese)
+            self.assertTrue(chinese.endswith("今日进展"))
+            self.assertEqual(chinese.rsplit("\n## ", 1)[1].splitlines()[0], "研究日志")
 
     def test_preview_leaves_public_state_untouched(self):
         preview = self.root / "preview"

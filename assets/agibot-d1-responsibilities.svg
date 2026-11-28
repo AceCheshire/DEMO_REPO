@@ -1,45 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="354" viewBox="0 0 1000 354" role="img" aria-labelledby="title desc">
-  <title id="title">Proposed dev branch workflow</title>
-  <desc id="desc">The proposed dev branch splits into Tianle's benchmark and experiments work and Yafei and Baixiang's stair-climbing work. The workstreams merge for integration and testing.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="202" viewBox="0 0 1000 202" role="img" aria-labelledby="title desc">
+  <title id="title">Research workstreams</title>
+  <desc id="desc">A line divides into two parallel paths that join again.</desc>
   <defs>
     <linearGradient id="background" x2="1" y2="1">
       <stop stop-color="#101d36"/>
       <stop offset="1" stop-color="#10182b"/>
     </linearGradient>
   </defs>
-  <style>
-    text { font-family: system-ui, -apple-system, sans-serif; fill: #eef4ff; }
-    .heading { font-size: 24px; font-weight: 650; }
-    .label { font-size: 20px; font-weight: 650; }
-    .caption { font-size: 16px; fill: #bacbe4; }
-    .branch { font-family: ui-monospace, monospace; font-size: 25px; font-weight: 700; }
-  </style>
-  <rect x="1" y="1" width="998" height="352" rx="22" fill="url(#background)" stroke="#334461" stroke-width="2"/>
-  <text x="40" y="55" class="heading">Proposed dev branch workflow</text>
-  <text x="40" y="84" class="caption">Stair-climbing water-delivery benchmark</text>
-
-  <g fill="none" stroke-width="4" stroke-linecap="round">
-    <path d="M184 216h36m497 0h37" stroke="#86b5ff"/>
-    <path d="M220 216c34 0 37-63 76-63m306 0c70 0 68 63 115 63" stroke="#56e4c7"/>
-    <path d="M220 216c34 0 37 62 76 62m306 0c70 0 68-62 115-62" stroke="#c7adff"/>
-    <path d="m744 210 8 6-8 6" stroke="#86b5ff"/>
+  <rect x="1" y="1" width="998" height="200" rx="22" fill="url(#background)" stroke="#334461" stroke-width="2"/>
+  <g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M88 101H254M746 101H912" stroke="#86b5ff"/>
+    <path d="M254 101C316 101 320 53 385 53H615C680 53 684 101 746 101" stroke="#56e4c7"/>
+    <path d="M254 101C316 101 320 149 385 149H615C680 149 684 101 746 101" stroke="#c7adff"/>
   </g>
-  <circle cx="220" cy="216" r="6" fill="#86b5ff"/>
-  <circle cx="717" cy="216" r="6" fill="#86b5ff"/>
-
-  <rect x="40" y="177" width="144" height="78" rx="14" fill="#172944" stroke="#86b5ff"/>
-  <text x="62" y="210" class="branch">dev</text>
-  <text x="62" y="234" class="caption">Shared work</text>
-
-  <rect x="296" y="113" width="306" height="80" rx="14" fill="#162d40" stroke="#56e4c7"/>
-  <text x="318" y="147" class="label">Tianle</text>
-  <text x="318" y="173" class="caption">Benchmark and experiments</text>
-
-  <rect x="296" y="238" width="306" height="80" rx="14" fill="#242842" stroke="#c7adff"/>
-  <text x="318" y="272" class="label">Yafei and Baixiang</text>
-  <text x="318" y="298" class="caption">Stair-climbing algorithm</text>
-
-  <rect x="754" y="177" width="204" height="78" rx="14" fill="#172944" stroke="#86b5ff"/>
-  <text x="774" y="210" class="label">Merge into dev</text>
-  <text x="774" y="234" class="caption">Simulation &amp; tests</text>
+  <g stroke="#14243e" stroke-width="4">
+    <circle cx="88" cy="101" r="9" fill="#86b5ff"/>
+    <circle cx="254" cy="101" r="10" fill="#86b5ff"/>
+    <circle cx="500" cy="53" r="10" fill="#56e4c7"/>
+    <circle cx="500" cy="149" r="10" fill="#c7adff"/>
+    <circle cx="746" cy="101" r="10" fill="#86b5ff"/>
+    <circle cx="912" cy="101" r="9" fill="#86b5ff"/>
+  </g>
 </svg>
