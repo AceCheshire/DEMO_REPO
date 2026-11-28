@@ -42,14 +42,14 @@ def project_page(name, progress):
         return "\n".join(lines) + "\n"
 
     lines.extend([
-        "## Study at this milestone",
+        "## Evidence",
         "",
         markdown_text(progress["summary"]),
         "",
         f"**Current status.** {STATUSES[progress['status']]}",
     ])
     if progress["milestones"]:
-        lines.extend(["", "## Verification milestones", "", "| Milestone | Status |", "| --- | --- |"])
+        lines.extend(["", "## Milestones", "", "| Milestone | Status |", "| --- | --- |"])
         for milestone in progress["milestones"]:
             lines.append(f"| {markdown_text(milestone['title'])} | {STATUSES[milestone['status']]} |")
     if progress["updates"]:
@@ -63,16 +63,17 @@ def project_page(name, progress):
     return "\n".join(lines) + "\n"
 
 
-def overview(intro, sources, records):
+def overview(intro, sources, records, research):
     lines = [
         intro.strip(), "",
         "![Schematic of the example walking route and the current milestone counts](assets/milestone.svg)",
-        "", "## Verification and evidence",
     ]
-    updates = []
     for source_id, name in sorted(sources.items()):
         project = f"[{markdown_text(name)}](projects/{source_id}/README.md)"
-        lines.extend(["", f"### {project}", ""])
+        lines.extend(["", f"## {project}"])
+        if source_id in research:
+            lines.extend(["", research[source_id]])
+        lines.extend(["", "### Evidence", ""])
         progress = records.get(source_id)
         if progress is None:
             lines.append("Awaiting the first public progress update.")
@@ -93,15 +94,11 @@ def overview(intro, sources, records):
             lines.extend(["", f"**Next verification step.** {markdown_text(next_milestone['title'])}"])
         if progress["links"]:
             lines.extend(["", f"**Supporting material.** {public_link(progress['links'][0])}"])
-        for update in progress["updates"]:
-            updates.append((update["date"], project, markdown_text(update["text"])))
-
-    lines.extend(["", "## Research log"])
-    if updates:
-        for day, project, update in sorted(updates, key=lambda item: item[0], reverse=True)[:5]:
-            lines.extend(["", f"### {day} · {project}", "", update])
-    else:
-        lines.extend(["", "Public research notes will appear here as they are published."])
+        if progress["updates"]:
+            lines.extend(["", "### Research log"])
+            updates = sorted(progress["updates"], key=lambda update: update["date"], reverse=True)
+            for update in updates[:5]:
+                lines.extend(["", f"**{update['date']}** · {markdown_text(update['text'])}"])
     return "\n".join(lines) + "\n"
 
 
@@ -111,6 +108,7 @@ def build(root, output, payload=None):
         raise ValueError("The source registry must map source IDs to public project names.")
 
     records = {}
+    research = {}
     for source_id, name in sources.items():
         validate_source_id(source_id)
         validate_text(name, "Project name", 120)
@@ -118,6 +116,9 @@ def build(root, output, payload=None):
         if path.exists():
             records[source_id] = read_json(path)
             validate_progress(records[source_id])
+        notes = root / "docs/research" / f"{source_id}.md"
+        if notes.is_file():
+            research[source_id] = notes.read_text(encoding="utf-8").strip()
 
     files = {}
     if payload is not None:
@@ -136,7 +137,7 @@ def build(root, output, payload=None):
             raise ValueError("The revision already exists with different content. Increase the revision.")
 
     intro = (root / "docs/readme-intro.md").read_text(encoding="utf-8")
-    files[Path("README.md")] = overview(intro, sources, records)
+    files[Path("README.md")] = overview(intro, sources, records, research)
     files[Path("assets/milestone.svg")] = milestone_figure(records)
     for source_id, name in sources.items():
         page = Path("projects") / source_id / "README.md"

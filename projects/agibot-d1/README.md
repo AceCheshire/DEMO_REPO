@@ -2,21 +2,26 @@
 
 [All projects](../../README.md)
 
-## Study at this milestone
+## Evidence
 
-The AgiBot D1 ROS 2 workspace supports waypoint walking, AprilTag detection, and optional tag approach. It includes a configurable three-waypoint walking example.
+Waypoint walking has been validated. The ROS 2 mission also implements AprilTag detection and optional tag-guided approach.
 
 **Current status.** In progress
 
-## Verification milestones
+## Milestones
 
 | Milestone | Status |
 | --- | --- |
 | Implement ROS 2 waypoint routing and a sample mission | Done |
 | Implement AprilTag detection and optional tag approach | Done |
-| Validate the demo route and tag approach on D1 hardware | Planned |
+| Validate waypoint walking | Done |
+| Validate AprilTag-guided approach on D1 hardware | Planned |
 
 ## Research log
+
+### 2026-11-28
+
+Completed waypoint walking validation. AprilTag-guided approach is the next verification milestone.
 
 ### 2026-11-27
 

@@ -73,6 +73,24 @@ class BuildDemoTests(unittest.TestCase):
         self.assertIn("1 of 2 are marked complete", description.text)
         self.assertIn("(assets/milestone.svg)", self.read("README.md"))
 
+    def test_research_subtitles_are_under_their_project_heading(self):
+        notes = self.root / "docs/research/agibot-d1.md"
+        notes.parent.mkdir()
+        notes.write_text("### Question\n\nResearch question.\n\n### Approach\n\nExperimental approach.\n")
+        self.publish("agibot-d1", self.progress)
+
+        readme = self.read("README.md")
+        section = [
+            "## [Agibot D1](projects/agibot-d1/README.md)",
+            "### Question",
+            "### Approach",
+            "### Evidence",
+            "### Research log",
+            "## [Second source](projects/second-source/README.md)",
+        ]
+        positions = [readme.index(heading) for heading in section]
+        self.assertEqual(positions, sorted(positions))
+
     def test_preview_leaves_public_state_untouched(self):
         preview = self.root / "preview"
         build(self.root, preview, {"source_id": "agibot-d1", "progress": self.progress})
