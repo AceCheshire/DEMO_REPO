@@ -46,10 +46,9 @@ jobs:
       - name: Render the README as HTML
         run: |
           preview="$RUNNER_TEMP/readme-preview"
-          mkdir -p "$preview/docs"
+          mkdir -p "$preview"
           cp README.md "$preview/"
           cp -R projects "$preview/"
-          cp docs/*.md docs/*.yml docs/*.json "$preview/docs/"
           python3 scripts/render_readme.py README.md "$preview/README.html"
       - name: Upload the rendered README preview
         uses: actions/upload-artifact@v7
