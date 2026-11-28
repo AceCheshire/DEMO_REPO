@@ -1,24 +1,28 @@
-# Agibot-D1 basic motion verification
+# Robot Research Milestone
+
+[View repository on GitHub ↗](https://github.com/AceCheshire/DEMO_REPO)
+
+## [Agibot-D1 basic motion verification](projects/agibot-d1/README.md)
 
 ![Schematic of the example walking route and the current milestone counts](assets/milestone.svg)
 
 [← Research overview](README.md)
 
-## Question
+### Question
 
 Can the Agibot-D1 follow a predefined route and use a visual landmark to guide its final approach?
 
-## Approach
+### Approach
 
 The ROS 2 mission uses a configurable three-waypoint route to evaluate waypoint walking. The next experiment will add an AprilTag at a waypoint and test how the robot uses it to guide its final approach.
 
-## Evidence
+### Evidence
 
 Waypoint walking has been validated. The ROS 2 mission also supports AprilTag detection and an optional tag-guided approach.
 
 **Current status.** In progress
 
-## Milestones
+### Milestones
 
 | Milestone | Status |
 | --- | --- |
@@ -41,27 +45,31 @@ Waypoint walking has been validated. The ROS 2 mission also supports AprilTag de
 
 <!-- lang: zh-CN -->
 
-# Agibot-D1 基础运动验证
+# 机器人研究里程碑
+
+[在 GitHub 查看仓库 ↗](https://github.com/AceCheshire/DEMO_REPO)
+
+## [Agibot-D1 基础运动验证](projects/agibot-d1/README.md)
 
 ![步行路线示例与当前研究进展](assets/milestone.zh-CN.svg)
 
 [← 返回研究总览](README.md)
 
-## 研究问题
+### 研究问题
 
 我们想验证两件事。Agibot-D1 能否沿预设路线行走？接近目标时，能否借助视觉地标调整方向？
 
-## 实验方法
+### 实验方法
 
 我们先在 ROS 2 中用一条可配置的三航点路线验证行走能力。接下来将在其中一个航点设置 AprilTag，测试机器人能否借助标签接近目标。
 
-## 验证结果
+### 验证结果
 
 机器人已通过航点行走验证。现有 ROS 2 任务也能检测 AprilTag，并在需要时利用它引导机器人接近目标。
 
 **当前状态** 进行中
 
-## 里程碑
+### 里程碑
 
 | 里程碑 | 状态 |
 | --- | --- |

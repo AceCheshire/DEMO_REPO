@@ -4,9 +4,11 @@ import argparse
 from html import escape
 import os
 from pathlib import Path
-from urllib.parse import urlsplit, urlunsplit
+import re
+from urllib.parse import quote, urlsplit, urlunsplit
 
 from markdown_it import MarkdownIt
+from markdown_it.token import Token
 
 from report_language import CHINESE, ENGLISH, split_markdown
 
@@ -83,6 +85,28 @@ def html_suffix(language):
     return ".zh-CN.html" if language == CHINESE else ".html"
 
 
+def link_section_headings(tokens):
+    used_ids = set()
+    for opening, inline in zip(tokens, tokens[1:]):
+        if opening.type != "heading_open" or opening.tag == "h1" or not inline.children:
+            continue
+        children = inline.children
+        text = "".join(child.content for child in children if child.type in {"text", "code_inline", "image"})
+        slug = "-".join(re.sub(r"[^\w\s-]", "", text.lower()).split()) or "section"
+        anchor = slug
+        suffix = 1
+        while anchor in used_ids:
+            anchor = f"{slug}-{suffix}"
+            suffix += 1
+        opening.attrSet("id", anchor)
+        used_ids.add(anchor)
+
+        if not any(child.type == "link_open" for child in children):
+            link = Token("link_open", "a", 1)
+            link.attrSet("href", f"#{quote(anchor)}")
+            inline.children = [link, *children, Token("link_close", "a", -1)]
+
+
 def render_article(source, html_links, language):
     markdown = MarkdownIt("js-default")
     tokens = markdown.parse(source)
@@ -92,6 +116,7 @@ def render_article(source, html_links, language):
     )
     default_title = "机器人研究里程碑" if language == CHINESE else "Robot Research Milestone"
     title = heading.content if heading else default_title
+    link_section_headings(tokens)
 
     if html_links:
         for token in tokens:

@@ -28,6 +28,7 @@ CHINESE_LABELS = {
     "Status": "状态",
     "Supporting material": "补充材料",
     "Three-waypoint ROS 2 example": "ROS 2 三航点示例",
+    "View repository on GitHub ↗": "在 GitHub 查看仓库 ↗",
     "Waypoint 2": "航点 2",
     "Waypoint 3": "航点 3",
     "← Research overview": "← 返回研究总览",

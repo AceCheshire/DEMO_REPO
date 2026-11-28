@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from build_demo import build
-from report_language import split_markdown
+from report_language import bilingual_markdown, split_markdown
 
 
 class BuildDemoTests(unittest.TestCase):
@@ -106,12 +106,23 @@ class BuildDemoTests(unittest.TestCase):
 
         for path, prefix in (("project.md", ""), ("projects/agibot-d1/README.md", "../../")):
             project_page, _ = split_markdown(self.read(path))
-            self.assertIn("## Question", project_page)
+            heading = "##" if prefix else "###"
+            self.assertIn(f"\n{heading} Question\n", project_page)
             self.assertIn("Research discussion details.", project_page)
             self.assertIn(f"({prefix}docs/research/agibot-d1/responsibilities.md)", project_page)
             self.assertIn(f"({prefix}assets/agibot-d1-responsibilities.svg)", project_page)
             self.assertEqual(project_page.rsplit("\n## ", 1)[1].splitlines()[0], "Research log")
         self.assertNotIn("Research discussion details.", self.read("projects/second-source/README.md"))
+
+    def test_project_home_shares_the_readme_titles_and_links_to_repository(self):
+        intro = bilingual_markdown("# Test research report", "# 研究报告")
+        (self.root / "docs/readme-intro.md").write_text(intro, encoding="utf-8")
+        self.publish("agibot-d1", self.progress)
+
+        for overview, project in zip(split_markdown(self.read("README.md")), split_markdown(self.read("project.md"))):
+            self.assertEqual(project.splitlines()[0], overview.splitlines()[0])
+            self.assertIn("](https://github.com/AceCheshire/DEMO_REPO)", project.splitlines()[2])
+            self.assertIn("## [Agibot D1](projects/agibot-d1/README.md)", project)
 
     def test_public_pages_place_translated_progress_after_english(self):
         update = self.progress["updates"][0]

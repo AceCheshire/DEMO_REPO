@@ -1,6 +1,7 @@
 from pathlib import Path
 import sys
 import unittest
+from urllib.parse import quote
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,3 +30,18 @@ class RenderReadmeTests(unittest.TestCase):
         self.assertIn('<details id="report-language"', chinese)
         self.assertIn('href="index.html" lang="en"', chinese)
         self.assertIn('href="project.zh-CN.html"', chinese)
+
+    def test_subtitle_links_preserve_existing_destinations_and_add_section_links(self):
+        source = bilingual_markdown(
+            "# Milestone\n\n## [Project](project.md)\n\n### Approach\n\n## Research log",
+            "# 里程碑\n\n## [项目](project.md)\n\n## 研究日志",
+        )
+        pages = render_pages(source, Path("index.html"), html_links=True)
+        english = pages[Path("index.html")]
+        chinese = pages[Path("index.zh-CN.html")]
+
+        self.assertIn('<h2 id="project"><a href="project.html">Project</a></h2>', english)
+        self.assertIn('<h3 id="approach"><a href="#approach">Approach</a></h3>', english)
+        self.assertIn('<h2 id="research-log"><a href="#research-log">Research log</a></h2>', english)
+        self.assertIn('<h2 id="项目"><a href="project.zh-CN.html">项目</a></h2>', chinese)
+        self.assertIn(f'<h2 id="研究日志"><a href="#{quote("研究日志")}">研究日志</a></h2>', chinese)

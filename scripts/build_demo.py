@@ -22,6 +22,7 @@ from responsibility_figure import responsibility_asset, responsibility_figure
 
 ROOT = Path(__file__).resolve().parents[1]
 WALKING_PROJECT = "agibot-d1"
+REPOSITORY_URL = "https://github.com/AceCheshire/DEMO_REPO"
 MILESTONE_ALT = "Schematic of the example walking route and the current milestone counts"
 
 
@@ -65,14 +66,26 @@ def append_responsibilities(lines, report, language, asset_prefix="", project_na
         lines.extend(["", f"![{alt}]({asset_prefix}{figure})"])
 
 
-def project_page(name, progress, research, notes, responsibilities, show_figure, language, asset_prefix):
+def project_page(name, progress, research, notes, responsibilities, show_figure, language, asset_prefix, masthead=None):
     translate = partial(label, language)
-    lines = [f"# {markdown_text(name)}"]
+    project_name = markdown_text(name)
+    heading = "##"
+    if masthead:
+        lines = [
+            masthead,
+            "",
+            f"[{translate('View repository on GitHub ↗')}]({REPOSITORY_URL})",
+            "",
+            f"## [{project_name}](projects/{WALKING_PROJECT}/README.md)",
+        ]
+        heading = "###"
+    else:
+        lines = [f"# {project_name}"]
     if show_figure:
         lines.extend(["", f"![{translate(MILESTONE_ALT)}]({asset_prefix}{milestone_asset(language)})"])
     lines.extend(["", f"[{translate('← Research overview')}]({asset_prefix}README.md)"])
     if research:
-        lines.extend(["", re.sub(r"^###(?= )", "##", markdown_in(research, language), flags=re.MULTILINE)])
+        lines.extend(["", re.sub(r"^###(?= )", heading, markdown_in(research, language), flags=re.MULTILINE)])
     if progress is None:
         lines.extend(["", translate("Awaiting the first public progress update.")])
         append_responsibilities(lines, responsibilities, language, asset_prefix)
@@ -80,18 +93,18 @@ def project_page(name, progress, research, notes, responsibilities, show_figure,
 
     lines.extend([
         "",
-        f"## {translate('Evidence')}",
+        f"{heading} {translate('Evidence')}",
         "",
         markdown_text(progress["summary"]),
         "",
         f"**{translate('Current status.')}** {translate(STATUSES[progress['status']])}",
     ])
     if progress["milestones"]:
-        lines.extend(["", f"## {translate('Milestones')}", "", f"| {translate('Milestone')} | {translate('Status')} |", "| --- | --- |"])
+        lines.extend(["", f"{heading} {translate('Milestones')}", "", f"| {translate('Milestone')} | {translate('Status')} |", "| --- | --- |"])
         for milestone in progress["milestones"]:
             lines.append(f"| {markdown_text(milestone['title'])} | {translate(STATUSES[milestone['status']])} |")
     if progress["links"]:
-        lines.extend(["", f"## {translate('Supporting material')}", ""])
+        lines.extend(["", f"{heading} {translate('Supporting material')}", ""])
         for link in progress["links"]:
             lines.append(f"- {public_link(link)}")
     append_responsibilities(lines, responsibilities, language, asset_prefix)
@@ -212,10 +225,11 @@ def build(root, output, payload=None):
             if source_id == WALKING_PROJECT:
                 entries.append((Path("project.md"), ""))
             for page, prefix in entries:
+                masthead = markdown_in(intro, language).splitlines()[0] if not prefix else None
                 pages[page] = project_page(
                     name, reports.get(source_id), research.get(source_id), log_notes.get(source_id, {}),
                     responsibilities.get(source_id), show_figure=source_id == WALKING_PROJECT,
-                    language=language, asset_prefix=prefix,
+                    language=language, asset_prefix=prefix, masthead=masthead,
                 )
         for path, page in pages.items():
             localized.setdefault(path, []).append(page)
