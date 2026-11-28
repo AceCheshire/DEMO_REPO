@@ -14,13 +14,17 @@ from demo_progress import (
     validate_source_id,
     validate_text,
 )
+from milestone_figure import milestone_figure
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def markdown_text(value):
-    return re.sub(r"([\\`*_{}\[\]()<>#+!|~&])", r"\\\1", value)
+    escaped = re.sub(r"([\\`*_{}\[\]()<>#+!|~&])", r"\\\1", value.strip())
+    if escaped.startswith("-"):
+        return "\\" + escaped
+    return re.sub(r"^(\d{1,9})\.(?= )", r"\1\\.", escaped)
 
 
 def public_link(link):
@@ -38,20 +42,22 @@ def project_page(name, progress):
         return "\n".join(lines) + "\n"
 
     lines.extend([
-        f"**Status:** {STATUSES[progress['status']]}",
+        "## Study at this milestone",
         "",
-        f"**Summary:** {markdown_text(progress['summary'])}",
+        markdown_text(progress["summary"]),
+        "",
+        f"**Current status.** {STATUSES[progress['status']]}",
     ])
     if progress["milestones"]:
-        lines.extend(["", "## Milestones", "", "| Milestone | Status |", "| --- | --- |"])
+        lines.extend(["", "## Verification milestones", "", "| Milestone | Status |", "| --- | --- |"])
         for milestone in progress["milestones"]:
             lines.append(f"| {markdown_text(milestone['title'])} | {STATUSES[milestone['status']]} |")
     if progress["updates"]:
-        lines.extend(["", "## Progress updates", ""])
+        lines.extend(["", "## Research log"])
         for update in sorted(progress["updates"], key=lambda item: item["date"], reverse=True):
-            lines.append(f"- **{update['date']}** {markdown_text(update['text'])}")
+            lines.extend(["", f"### {update['date']}", "", markdown_text(update["text"])])
     if progress["links"]:
-        lines.extend(["", "## Demos and results", ""])
+        lines.extend(["", "## Supporting material", ""])
         for link in progress["links"]:
             lines.append(f"- {public_link(link)}")
     return "\n".join(lines) + "\n"
@@ -59,33 +65,43 @@ def project_page(name, progress):
 
 def overview(intro, sources, records):
     lines = [
-        intro.strip(), "", "## Project status", "",
-        "| Project | Status | Summary | Milestones | Demo or result |",
-        "| --- | --- | --- | --- | --- |",
+        intro.strip(), "",
+        "![Schematic of the example walking route and the current milestone counts](assets/milestone.svg)",
+        "", "## Verification and evidence",
     ]
     updates = []
     for source_id, name in sorted(sources.items()):
         project = f"[{markdown_text(name)}](projects/{source_id}/README.md)"
+        lines.extend(["", f"### {project}", ""])
         progress = records.get(source_id)
         if progress is None:
-            lines.append(f"| {project} | Awaiting update | — | — | — |")
+            lines.append("Awaiting the first public progress update.")
             continue
         status = STATUSES[progress["status"]]
-        summary = markdown_text(progress["summary"])
+        lines.extend([markdown_text(progress["summary"]), ""])
         milestones = progress["milestones"]
-        done = sum(milestone["status"] == "done" for milestone in milestones)
-        milestone_status = f"{done}/{len(milestones)} complete" if milestones else "—"
-        demo = public_link(progress["links"][0]) if progress["links"] else "—"
-        lines.append(f"| {project} | {status} | {summary} | {milestone_status} | {demo} |")
+        if milestones:
+            done = sum(milestone["status"] == "done" for milestone in milestones)
+            lines.append(f"**{status}.** {done} of {len(milestones)} verification milestones complete.")
+        else:
+            lines.append(f"**{status}.**")
+        next_milestone = next(
+            (milestone for milestone in milestones if milestone["status"] in {"in-progress", "planned"}),
+            None,
+        )
+        if next_milestone:
+            lines.extend(["", f"**Next verification step.** {markdown_text(next_milestone['title'])}"])
+        if progress["links"]:
+            lines.extend(["", f"**Supporting material.** {public_link(progress['links'][0])}"])
         for update in progress["updates"]:
             updates.append((update["date"], project, markdown_text(update["text"])))
 
-    lines.extend(["", "## Recent updates", ""])
+    lines.extend(["", "## Research log"])
     if updates:
         for day, project, update in sorted(updates, key=lambda item: item[0], reverse=True)[:5]:
-            lines.append(f"- **{day}** · {project} · {update}")
+            lines.extend(["", f"### {day} · {project}", "", update])
     else:
-        lines.append("Public updates will appear here as they are published.")
+        lines.extend(["", "Public research notes will appear here as they are published."])
     return "\n".join(lines) + "\n"
 
 
@@ -121,6 +137,7 @@ def build(root, output, payload=None):
 
     intro = (root / "docs/readme-intro.md").read_text(encoding="utf-8")
     files[Path("README.md")] = overview(intro, sources, records)
+    files[Path("assets/milestone.svg")] = milestone_figure(records)
     for source_id, name in sources.items():
         page = Path("projects") / source_id / "README.md"
         files[page] = project_page(name, records.get(source_id))

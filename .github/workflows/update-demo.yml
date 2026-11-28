@@ -12,9 +12,14 @@ on:
       - scripts/**
       - tests/**
   workflow_dispatch:
+    inputs:
+      publish_pages:
+        description: Publish the report to GitHub Pages
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: demo-progress
@@ -23,6 +28,11 @@ concurrency:
 jobs:
   render:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    permissions:
+      contents: write
+      pages: read
+    outputs:
+      pages: ${{ steps.pages.outcome }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -48,8 +58,12 @@ jobs:
           preview="$RUNNER_TEMP/readme-preview"
           mkdir -p "$preview"
           cp README.md "$preview/"
-          cp -R projects "$preview/"
-          python3 scripts/render_readme.py README.md "$preview/README.html"
+          cp -R assets projects "$preview/"
+          python3 scripts/render_readme.py README.md "$preview/README.html" --html-links
+          cp "$preview/README.html" "$preview/index.html"
+          for page in projects/*/README.md; do
+            python3 scripts/render_readme.py "$page" "$preview/${page%.md}.html" --html-links
+          done
       - name: Upload the rendered README preview
         uses: actions/upload-artifact@v7
         with:
@@ -60,7 +74,7 @@ jobs:
       - name: Publish generated changes
         if: github.event_name != 'workflow_dispatch'
         run: |
-          git add -- README.md projects/
+          git add -- README.md assets/milestone.svg projects/
           if git diff --cached --quiet; then
             exit 0
           fi
@@ -68,3 +82,30 @@ jobs:
             -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -m 'Update public demo progress'
           git push origin "HEAD:$GITHUB_REF"
+      - name: Configure GitHub Pages
+        id: pages
+        if: github.event_name != 'workflow_dispatch' || inputs.publish_pages
+        continue-on-error: ${{ github.event_name != 'workflow_dispatch' }}
+        uses: actions/configure-pages@v5
+      - name: Upload the GitHub Pages site
+        if: steps.pages.outcome == 'success'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/readme-preview
+
+  deploy-pages:
+    needs: render
+    if: needs.render.outputs.pages == 'success'
+    permissions:
+      contents: read
+      id-token: write
+      pages: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the report to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

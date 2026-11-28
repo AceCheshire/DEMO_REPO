@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from xml.etree import ElementTree
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,6 +60,18 @@ class BuildDemoTests(unittest.TestCase):
             self.publish("agibot-d1", dict(latest, status="blocked"))
         self.assertEqual(self.read("README.md"), readme)
         self.assertEqual(json.loads(self.read("projects/agibot-d1/progress.json")), latest)
+
+    def test_figure_reflects_milestones_across_sources(self):
+        build(self.root, self.root)
+        self.assertIn("0 of 0 are marked complete", self.read("assets/milestone.svg"))
+        self.publish("agibot-d1", self.progress)
+        complete = dict(self.progress, milestones=[{"title": "Test route", "status": "done"}])
+        self.publish("second-source", complete)
+
+        figure = ElementTree.fromstring(self.read("assets/milestone.svg"))
+        description = figure.find("{http://www.w3.org/2000/svg}desc")
+        self.assertIn("1 of 2 are marked complete", description.text)
+        self.assertIn("(assets/milestone.svg)", self.read("README.md"))
 
     def test_preview_leaves_public_state_untouched(self):
         preview = self.root / "preview"
