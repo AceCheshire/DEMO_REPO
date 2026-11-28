@@ -45,3 +45,15 @@ class RenderReadmeTests(unittest.TestCase):
         self.assertIn('<h2 id="research-log"><a href="#research-log">Research log</a></h2>', english)
         self.assertIn('<h2 id="项目"><a href="project.zh-CN.html">项目</a></h2>', chinese)
         self.assertIn(f'<h2 id="研究日志"><a href="#{quote("研究日志")}">研究日志</a></h2>', chinese)
+
+    def test_background_resolves_from_nested_pages_in_both_languages(self):
+        source = bilingual_markdown("# Project", "# 项目")
+        pages = render_pages(
+            source, Path("preview/projects/agibot-d1/README.html"),
+            background=Path("preview/assets/report-background.webp"),
+        )
+
+        for page in pages.values():
+            self.assertIn('<div class="report-backdrop" aria-hidden="true">', page)
+            self.assertIn('<img src="../../assets/report-background.webp" alt="">', page)
+            self.assertIn('<main class="report-card">', page)

@@ -59,7 +59,8 @@ jobs:
             fi
             mkdir -p "$(dirname "$target")"
             cp "$page" "$preview/$page"
-            python3 scripts/render_readme.py "$page" "$target" --html-links
+            python3 scripts/render_readme.py "$page" "$target" --html-links \
+              --background "$preview/assets/report-background.webp"
             if [[ ! -s "${target%.html}.zh-CN.html" ]]; then
               printf 'Missing Simplified Chinese version of %s.\n' "$page" >&2
               exit 1

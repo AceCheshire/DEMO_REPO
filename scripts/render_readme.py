@@ -24,12 +24,34 @@ HTML = """<!doctype html>
 <title>{title}</title>
 {alternates}
 <style>
-  :root {{ color-scheme: light dark; --accent: #075e81; --rule: #c9d6e0; }}
+  :root {{ color-scheme: light dark; --accent: #075c58; --rule: #314f5238; --text: #14292c;
+    --surface: #eef5f0; --glass: rgb(238 247 240 / 79%); --edge: rgb(255 255 255 / 68%);
+    --backdrop-travel: 56px; }}
   @media (prefers-color-scheme: dark) {{
-    :root {{ --accent: #8ed6f0; --rule: #495a6d; }}
+    :root {{ --accent: #91e5d6; --rule: #cae6dc38; --text: #edf6ef;
+      --surface: #152729; --glass: rgb(13 26 28 / 79%); --edge: rgb(215 243 232 / 24%); }}
   }}
-  body {{ font: 16px/1.65 system-ui, sans-serif; margin: 0; }}
-  main {{ box-sizing: border-box; max-width: 62rem; margin: auto; padding: clamp(1.25rem, 5vw, 4rem); }}
+  @media (prefers-reduced-motion: reduce) {{
+    :root {{ --backdrop-travel: 0px; }}
+  }}
+  body {{ font: 16px/1.65 system-ui, sans-serif; color: var(--text); background: #0c1b19;
+    display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100vh; margin: 0; }}
+  .report-backdrop {{ grid-area: 1 / 1; align-self: start; position: sticky;
+    top: calc(-1 * var(--backdrop-travel)); height: calc(100vh + var(--backdrop-travel));
+    height: calc(100dvh + var(--backdrop-travel)); overflow: hidden; pointer-events: none; }}
+  .report-backdrop img {{ width: 100%; height: 100%; max-width: none; margin: 0;
+    object-fit: cover; object-position: center 55%; }}
+  .report-backdrop::after {{ content: ""; position: absolute; inset: 0;
+    background: linear-gradient(165deg, #0c1b1930, #0c1b1950); }}
+  .report-card {{ grid-area: 1 / 1; align-self: start; position: relative; z-index: 1; box-sizing: border-box;
+    width: min(58rem, calc(100% - clamp(1rem, 8vw, 6rem))); min-width: 0;
+    margin: clamp(1rem, 5vw, 3.25rem) auto; padding: clamp(1.2rem, 5vw, 3.75rem);
+    border: 1px solid var(--edge); border-radius: clamp(1rem, 3vw, 2rem);
+    background: var(--surface); box-shadow: 0 1.3rem 4rem #020e1060, inset 0 1px #ffffff38; }}
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {{
+    .report-backdrop + .report-card {{ background: var(--glass);
+      -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }}
+  }}
   .report-toolbar {{ display: flex; justify-content: end; margin: 0 0 1.3rem; }}
   .language-menu {{ position: relative; font-size: .95rem; }}
   .language-menu summary {{ display: flex; gap: .65rem; align-items: center; list-style: none;
@@ -50,11 +72,12 @@ HTML = """<!doctype html>
   p:has(> img) {{ max-width: none; }}
   img {{ display: block; max-width: 100%; height: auto; margin: 1.75rem 0; }}
   table {{ border-collapse: collapse; width: 100%; }}
-  th, td {{ text-align: left; padding: .5rem .75rem; border: 1px solid var(--rule); }}
+  th, td {{ text-align: left; padding: .5rem .75rem; border: 1px solid var(--rule); overflow-wrap: anywhere; }}
 </style>
 </head>
 <body>
-<main>
+{backdrop}
+<main class="report-card">
 {picker}
 {body}
 </main>
@@ -132,11 +155,16 @@ def render_article(source, html_links, language):
     return escape(title), body
 
 
-def render_pages(source, output, html_links=False):
+def render_pages(source, output, html_links=False, background=None):
     english, chinese = split_markdown(source)
     versions = {ENGLISH: (english, output)}
     if chinese:
         versions[CHINESE] = (chinese, output.with_suffix(html_suffix(CHINESE)))
+
+    backdrop = ""
+    if background:
+        asset = Path(os.path.relpath(background, output.parent)).as_posix()
+        backdrop = f'<div class="report-backdrop" aria-hidden="true"><img src="{escape(asset)}" alt=""></div>'
 
     outputs = {}
     for language, (text, path) in versions.items():
@@ -161,7 +189,7 @@ def render_pages(source, output, html_links=False):
                 script = LEGACY_REDIRECT
         outputs[path] = HTML.format(
             language=language, title=title, body=body, picker=picker, script=script,
-            alternates=alternates, build_id=escape(os.environ.get("GITHUB_RUN_ID", "local")),
+            alternates=alternates, build_id=escape(os.environ.get("GITHUB_RUN_ID", "local")), backdrop=backdrop,
         )
     return outputs
 
@@ -171,9 +199,12 @@ def main():
     parser.add_argument("readme", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--html-links", action="store_true", help="Link to HTML copies of local Markdown pages")
+    parser.add_argument("--background", type=Path, help="Background image in the published site")
     args = parser.parse_args()
+    if args.background and not args.background.is_file():
+        parser.error(f"background image is missing: {args.background}")
 
-    pages = render_pages(args.readme.read_text(encoding="utf-8"), args.output, args.html_links)
+    pages = render_pages(args.readme.read_text(encoding="utf-8"), args.output, args.html_links, args.background)
     for path, page in pages.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(page, encoding="utf-8")
