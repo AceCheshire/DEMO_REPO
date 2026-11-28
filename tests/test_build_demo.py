@@ -81,6 +81,10 @@ class BuildDemoTests(unittest.TestCase):
         discussion = notes.parent / "agibot-d1" / f"{update['date']}.md"
         discussion.parent.mkdir()
         discussion.write_text("**Proposed work.** Research discussion details.")
+        (discussion.parent / "responsibilities.md").write_text("Proposed research roles.")
+        figure = self.root / "assets/agibot-d1-responsibilities.svg"
+        figure.parent.mkdir()
+        figure.write_bytes((ROOT / "assets/agibot-d1-responsibilities.svg").read_bytes())
         progress = dict(self.progress, updates=[update, update])
         self.publish("agibot-d1", progress)
         self.publish("second-source", self.progress)
@@ -88,13 +92,16 @@ class BuildDemoTests(unittest.TestCase):
         readme = self.read("README.md")
         section = [
             "## [Agibot D1](projects/agibot-d1/README.md)",
+            "(assets/milestone.svg)",
             "### Question",
             "### Approach",
             "### Evidence",
-            "### Research log",
-            "Research discussion details.",
             "## [Second source](projects/second-source/README.md)",
-            "(assets/milestone.svg)",
+            "## Research log",
+            "Research discussion details.",
+            "## Expected Responsibility Division",
+            "(assets/agibot-d1-responsibilities.svg)",
+            "Proposed research roles.",
         ]
         positions = [readme.index(heading) for heading in section]
         self.assertEqual(positions, sorted(positions))
@@ -103,7 +110,9 @@ class BuildDemoTests(unittest.TestCase):
         project_page = self.read("projects/agibot-d1/README.md")
         self.assertIn("## Question", project_page)
         self.assertIn("Research discussion details.", project_page)
-        self.assertLess(project_page.index("## Research log"), project_page.index("../../assets/milestone.svg"))
+        self.assertLess(project_page.index("../../assets/milestone.svg"), project_page.index("## Research log"))
+        self.assertIn("## Expected Responsibility Division\n\n![", project_page)
+        self.assertIn("(../../assets/agibot-d1-responsibilities.svg)", project_page)
         self.assertNotIn("Research discussion details.", self.read("projects/second-source/README.md"))
 
     def test_preview_leaves_public_state_untouched(self):

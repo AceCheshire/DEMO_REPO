@@ -2,11 +2,17 @@
 
 ## Project Structure
 
-`agibotD1_demo/` is the project root. This workspace currently exposes no source, test, or asset directories. As those files are added, document their locations and the demo entry point in the root README. Keep generated output and machine-specific settings out of version control.
+`scripts/` builds the public report from approved snapshots in `projects/` and authored notes in `docs/research/`. `assets/` contains the SVG figures, `config/sources.json` registers projects, and `tests/` covers the report generator. Keep local previews and deployment notes out of version control.
 
 ## Build, Test, and Run
 
-Use the commands and working directory documented in the README or build configuration once they are available. When adding the first runnable demo, document its prerequisites and provide copyable commands for setup, build if applicable, test, and launch. Include any required hardware or simulator setup.
+Run `python3 scripts/build_demo.py` from the project root to regenerate the README, project pages, and milestone SVG. Use `python3 -m unittest discover -s tests` to check a change before committing.
+
+## Report layout and publishing
+
+In the overview, put the walking figure immediately below the Agibot-D1 project heading. Use the same heading level for **Research log** and **Expected Responsibility Division**. Place the development-branch figure immediately below the responsibility heading. Keep the corresponding project page in the same order.
+
+GitHub Pages must publish automatically on each push to the default branch of the demo repository or a registered source repository. Keep both push triggers independent of changed paths. A source push sends its approved progress through `repository_dispatch`, and the demo workflow builds and deploys Pages in the same run. Keep `docs/source-workflow.yml` aligned with the workflow installed in each source repository.
 
 ## Coding Style
 
@@ -14,8 +20,8 @@ Match the conventions of the file you edit and use any formatter or linter confi
 
 ## Testing
 
-Use the project's test runner once configured. For Python tests, use filenames such as `test_demo.py`. Cover the behavior changed by your patch and include a regression case for bug fixes when practical. Report the checks you ran and mention any checks that require unavailable hardware or software.
+Use filenames such as `test_build_demo.py` for Python tests. Cover the behavior changed by your patch and include a regression case for bug fixes when practical. Report the checks you ran and mention any checks that require unavailable hardware or software.
 
 ## Commits and Pull Requests
 
-Git history is unavailable in this workspace. Until a convention can be verified, use short imperative commit subjects such as `Document demo setup`. Keep each commit focused. In pull requests, describe the change, link any related issue, and include validation commands and results. Attach a screenshot or recording when it helps reviewers assess a visible change.
+Use short imperative commit subjects such as `Update robot research report`. Keep each commit focused. In pull requests, describe the change, link any related issue, and include validation commands and results. Attach a screenshot or recording when it helps reviewers assess a visible change.

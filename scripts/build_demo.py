@@ -18,6 +18,7 @@ from milestone_figure import milestone_figure
 
 
 ROOT = Path(__file__).resolve().parents[1]
+WALKING_PROJECT = "agibot-d1"
 MILESTONE_ALT = "Schematic of the example walking route and the current milestone counts"
 
 
@@ -36,10 +37,7 @@ def snapshot_path(source_id):
     return Path("projects") / source_id / "progress.json"
 
 
-def append_research_log(lines, updates, notes, heading, limit=None):
-    if not updates:
-        return
-    lines.extend(["", f"{heading} Research log"])
+def append_research_entries(lines, updates, notes, limit=None):
     ordered = sorted(updates, key=lambda update: update["date"], reverse=True)
     notes = notes.copy()
     for update in ordered[:limit]:
@@ -50,12 +48,29 @@ def append_research_log(lines, updates, notes, heading, limit=None):
             lines.extend(["", note])
 
 
-def project_page(name, progress, research, notes, show_figure):
-    lines = [f"# {markdown_text(name)}", "", "[← Research overview](../../README.md)"]
+def append_responsibilities(lines, report, asset_prefix="", project_name=None):
+    if not report:
+        return
+    text, figure = report
+    title = "Expected Responsibility Division"
+    if project_name:
+        title += f" · {markdown_text(project_name)}"
+    lines.extend(["", f"## {title}"])
+    if figure:
+        lines.extend(["", f"![Proposed dev branch and workstreams]({asset_prefix}{figure})"])
+    lines.extend(["", text])
+
+
+def project_page(name, progress, research, notes, responsibilities, show_figure):
+    lines = [f"# {markdown_text(name)}"]
+    if show_figure:
+        lines.extend(["", f"![{MILESTONE_ALT}](../../assets/milestone.svg)"])
+    lines.extend(["", "[← Research overview](../../README.md)"])
     if research:
         lines.extend(["", re.sub(r"^###(?= )", "##", research, flags=re.MULTILINE)])
     if progress is None:
         lines.extend(["", "Awaiting the first public progress update."])
+        append_responsibilities(lines, responsibilities, asset_prefix="../../")
         return "\n".join(lines) + "\n"
 
     lines.extend([
@@ -70,21 +85,24 @@ def project_page(name, progress, research, notes, show_figure):
         lines.extend(["", "## Milestones", "", "| Milestone | Status |", "| --- | --- |"])
         for milestone in progress["milestones"]:
             lines.append(f"| {markdown_text(milestone['title'])} | {STATUSES[milestone['status']]} |")
-    append_research_log(lines, progress["updates"], notes, "##")
+    if progress["updates"]:
+        lines.extend(["", "## Research log"])
+        append_research_entries(lines, progress["updates"], notes)
     if progress["links"]:
         lines.extend(["", "## Supporting material", ""])
         for link in progress["links"]:
             lines.append(f"- {public_link(link)}")
-    if show_figure:
-        lines.extend(["", f"![{MILESTONE_ALT}](../../assets/milestone.svg)"])
+    append_responsibilities(lines, responsibilities, asset_prefix="../../")
     return "\n".join(lines) + "\n"
 
 
-def overview(intro, sources, records, research, log_notes):
+def overview(intro, sources, records, research, log_notes, responsibilities):
     lines = [intro.strip()]
     for source_id, name in sorted(sources.items()):
         project = f"[{markdown_text(name)}](projects/{source_id}/README.md)"
         lines.extend(["", f"## {project}"])
+        if source_id == WALKING_PROJECT:
+            lines.extend(["", f"![{MILESTONE_ALT}](assets/milestone.svg)"])
         if source_id in research:
             lines.extend(["", research[source_id]])
         lines.extend(["", "### Evidence", ""])
@@ -108,8 +126,18 @@ def overview(intro, sources, records, research, log_notes):
             lines.extend(["", f"**Next verification step.** {markdown_text(next_milestone['title'])}"])
         if progress["links"]:
             lines.extend(["", f"**Supporting material.** {public_link(progress['links'][0])}"])
-        append_research_log(lines, progress["updates"], log_notes.get(source_id, {}), "###", limit=5)
-    lines.extend(["", f"![{MILESTONE_ALT}](assets/milestone.svg)"])
+
+    logs = [source_id for source_id in sorted(records) if records[source_id]["updates"]]
+    if logs:
+        lines.extend(["", "## Research log"])
+        for source_id in logs:
+            if len(logs) > 1:
+                lines.extend(["", f"### {markdown_text(sources[source_id])}"])
+            append_research_entries(lines, records[source_id]["updates"], log_notes[source_id], limit=5)
+
+    for source_id, report in sorted(responsibilities.items()):
+        name = sources[source_id] if len(responsibilities) > 1 else None
+        append_responsibilities(lines, report, project_name=name)
     return "\n".join(lines) + "\n"
 
 
@@ -118,8 +146,10 @@ def build(root, output, payload=None):
     if not isinstance(sources, dict) or not sources:
         raise ValueError("The source registry must map source IDs to public project names.")
 
+    files = {}
     records = {}
     research = {}
+    responsibilities = {}
     for source_id, name in sources.items():
         validate_source_id(source_id)
         validate_text(name, "Project name", 120)
@@ -130,8 +160,15 @@ def build(root, output, payload=None):
         notes = root / "docs/research" / f"{source_id}.md"
         if notes.is_file():
             research[source_id] = notes.read_text(encoding="utf-8").strip()
+        division = root / "docs/research" / source_id / "responsibilities.md"
+        if division.is_file():
+            figure = Path("assets") / f"{source_id}-responsibilities.svg"
+            figure_link = None
+            if (root / figure).is_file():
+                files[figure] = (root / figure).read_text(encoding="utf-8")
+                figure_link = figure.as_posix()
+            responsibilities[source_id] = (division.read_text(encoding="utf-8").strip(), figure_link)
 
-    files = {}
     if payload is not None:
         validate_payload(payload)
         source_id, progress = payload["source_id"], payload["progress"]
@@ -157,13 +194,13 @@ def build(root, output, payload=None):
                 details[day] = note.read_text(encoding="utf-8").strip()
         log_notes[source_id] = details
 
-    files[Path("README.md")] = overview(intro, sources, records, research, log_notes)
+    files[Path("README.md")] = overview(intro, sources, records, research, log_notes, responsibilities)
     files[Path("assets/milestone.svg")] = milestone_figure(records)
     for source_id, name in sources.items():
         page = Path("projects") / source_id / "README.md"
         files[page] = project_page(
             name, records.get(source_id), research.get(source_id), log_notes.get(source_id, {}),
-            show_figure=source_id == "agibot-d1",
+            responsibilities.get(source_id), show_figure=source_id == WALKING_PROJECT,
         )
 
     for relative, content in files.items():

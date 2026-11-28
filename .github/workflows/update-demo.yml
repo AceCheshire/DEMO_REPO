@@ -4,13 +4,6 @@ on:
   repository_dispatch:
     types: [public-progress]
   push:
-    paths:
-      - .github/workflows/update-demo.yml
-      - config/sources.json
-      - docs/**
-      - requirements.txt
-      - scripts/**
-      - tests/**
   workflow_dispatch:
     inputs:
       publish_pages:
@@ -85,7 +78,6 @@ jobs:
       - name: Configure GitHub Pages
         id: pages
         if: github.event_name != 'workflow_dispatch' || inputs.publish_pages
-        continue-on-error: ${{ github.event_name != 'workflow_dispatch' }}
         uses: actions/configure-pages@v5
       - name: Upload the GitHub Pages site
         if: steps.pages.outcome == 'success'
