@@ -1,10 +1,18 @@
 # Agibot-D1 basic motion verification
 
-[All projects](../../README.md)
+[← Research overview](../../README.md)
+
+## Question
+
+Can the Agibot-D1 follow a predefined route and use a visual landmark to guide its final approach?
+
+## Approach
+
+The ROS 2 mission uses a configurable three-waypoint route to evaluate waypoint walking. The next experiment will add an AprilTag at a waypoint and test how the robot uses it to guide its final approach.
 
 ## Evidence
 
-Waypoint walking has been validated. The ROS 2 mission also implements AprilTag detection and optional tag-guided approach.
+Waypoint walking has been validated. The ROS 2 mission also supports AprilTag detection and an optional tag-guided approach.
 
 **Current status.** In progress
 
@@ -19,10 +27,17 @@ Waypoint walking has been validated. The ROS 2 mission also implements AprilTag 
 
 ## Research log
 
-### 2026-11-28
+**2026-11-28** · Discussed the research direction and outlined a public benchmark for multi-robot stair-climbing and water delivery.
 
-Completed waypoint walking validation. AprilTag-guided approach is the next verification milestone.
+**Proposed work.** The next study will extend the motion work to a water-delivery task. A team of quadruped robots will carry water along routes that include stairs and deliver it to designated rooms. The robots will identify each destination by its door number or a visual marker such as an AprilTag.
 
-### 2026-11-27
+The study will cover different stair configurations at ROHM Electronic Engineering Hall, Main Building, Zijing Building, Ziqiang Building, and No.6 Teaching Building. The team plans to integrate the simulated test environment as an Isaac plugin and release it as a public benchmark.
 
-Added the waypoint mission and documented the ROS 2 setup. The workspace includes offline tests for motion logic, tag recognition, and launch configuration.
+**Division of responsibilities**
+
+- **Tianle** will take minutes in Tencent Meeting, track and document progress on GitHub, develop a custom benchmark environment in the simulator, lead the hardware experiments, and write the paper’s experimental section.
+- **Yafei and Baixiang** will design the stair-climbing algorithm and strategy for multiple quadrupeds, build the benchmark environment, take part in the hardware experiments, and write the paper’s algorithm section.
+
+**2026-11-27** · Validated waypoint walking and documented the ROS 2 mission setup. Offline tests cover motion logic, tag recognition, and launch configuration.
+
+![Schematic of the example walking route and the current milestone counts](../../assets/milestone.svg)

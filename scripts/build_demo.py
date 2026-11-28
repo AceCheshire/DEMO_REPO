@@ -18,6 +18,7 @@ from milestone_figure import milestone_figure
 
 
 ROOT = Path(__file__).resolve().parents[1]
+MILESTONE_ALT = "Schematic of the example walking route and the current milestone counts"
 
 
 def markdown_text(value):
@@ -35,13 +36,30 @@ def snapshot_path(source_id):
     return Path("projects") / source_id / "progress.json"
 
 
-def project_page(name, progress):
-    lines = [f"# {markdown_text(name)}", "", "[All projects](../../README.md)", ""]
+def append_research_log(lines, updates, notes, heading, limit=None):
+    if not updates:
+        return
+    lines.extend(["", f"{heading} Research log"])
+    ordered = sorted(updates, key=lambda update: update["date"], reverse=True)
+    notes = notes.copy()
+    for update in ordered[:limit]:
+        day = update["date"]
+        lines.extend(["", f"**{day}** · {markdown_text(update['text'])}"])
+        note = notes.pop(day, None)
+        if note:
+            lines.extend(["", note])
+
+
+def project_page(name, progress, research, notes, show_figure):
+    lines = [f"# {markdown_text(name)}", "", "[← Research overview](../../README.md)"]
+    if research:
+        lines.extend(["", re.sub(r"^###(?= )", "##", research, flags=re.MULTILINE)])
     if progress is None:
-        lines.append("Awaiting the first public progress update.")
+        lines.extend(["", "Awaiting the first public progress update."])
         return "\n".join(lines) + "\n"
 
     lines.extend([
+        "",
         "## Evidence",
         "",
         markdown_text(progress["summary"]),
@@ -52,22 +70,18 @@ def project_page(name, progress):
         lines.extend(["", "## Milestones", "", "| Milestone | Status |", "| --- | --- |"])
         for milestone in progress["milestones"]:
             lines.append(f"| {markdown_text(milestone['title'])} | {STATUSES[milestone['status']]} |")
-    if progress["updates"]:
-        lines.extend(["", "## Research log"])
-        for update in sorted(progress["updates"], key=lambda item: item["date"], reverse=True):
-            lines.extend(["", f"### {update['date']}", "", markdown_text(update["text"])])
+    append_research_log(lines, progress["updates"], notes, "##")
     if progress["links"]:
         lines.extend(["", "## Supporting material", ""])
         for link in progress["links"]:
             lines.append(f"- {public_link(link)}")
+    if show_figure:
+        lines.extend(["", f"![{MILESTONE_ALT}](../../assets/milestone.svg)"])
     return "\n".join(lines) + "\n"
 
 
-def overview(intro, sources, records, research):
-    lines = [
-        intro.strip(), "",
-        "![Schematic of the example walking route and the current milestone counts](assets/milestone.svg)",
-    ]
+def overview(intro, sources, records, research, log_notes):
+    lines = [intro.strip()]
     for source_id, name in sorted(sources.items()):
         project = f"[{markdown_text(name)}](projects/{source_id}/README.md)"
         lines.extend(["", f"## {project}"])
@@ -94,11 +108,8 @@ def overview(intro, sources, records, research):
             lines.extend(["", f"**Next verification step.** {markdown_text(next_milestone['title'])}"])
         if progress["links"]:
             lines.extend(["", f"**Supporting material.** {public_link(progress['links'][0])}"])
-        if progress["updates"]:
-            lines.extend(["", "### Research log"])
-            updates = sorted(progress["updates"], key=lambda update: update["date"], reverse=True)
-            for update in updates[:5]:
-                lines.extend(["", f"**{update['date']}** · {markdown_text(update['text'])}"])
+        append_research_log(lines, progress["updates"], log_notes.get(source_id, {}), "###", limit=5)
+    lines.extend(["", f"![{MILESTONE_ALT}](assets/milestone.svg)"])
     return "\n".join(lines) + "\n"
 
 
@@ -137,11 +148,23 @@ def build(root, output, payload=None):
             raise ValueError("The revision already exists with different content. Increase the revision.")
 
     intro = (root / "docs/readme-intro.md").read_text(encoding="utf-8")
-    files[Path("README.md")] = overview(intro, sources, records, research)
+    log_notes = {}
+    for source_id, progress in records.items():
+        details = {}
+        for day in {update["date"] for update in progress["updates"]}:
+            note = root / "docs/research" / source_id / f"{day}.md"
+            if note.is_file():
+                details[day] = note.read_text(encoding="utf-8").strip()
+        log_notes[source_id] = details
+
+    files[Path("README.md")] = overview(intro, sources, records, research, log_notes)
     files[Path("assets/milestone.svg")] = milestone_figure(records)
     for source_id, name in sources.items():
         page = Path("projects") / source_id / "README.md"
-        files[page] = project_page(name, records.get(source_id))
+        files[page] = project_page(
+            name, records.get(source_id), research.get(source_id), log_notes.get(source_id, {}),
+            show_figure=source_id == "agibot-d1",
+        )
 
     for relative, content in files.items():
         path = output / relative

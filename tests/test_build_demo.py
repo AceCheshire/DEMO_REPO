@@ -77,7 +77,13 @@ class BuildDemoTests(unittest.TestCase):
         notes = self.root / "docs/research/agibot-d1.md"
         notes.parent.mkdir()
         notes.write_text("### Question\n\nResearch question.\n\n### Approach\n\nExperimental approach.\n")
-        self.publish("agibot-d1", self.progress)
+        update = self.progress["updates"][0]
+        discussion = notes.parent / "agibot-d1" / f"{update['date']}.md"
+        discussion.parent.mkdir()
+        discussion.write_text("**Proposed work.** Research discussion details.")
+        progress = dict(self.progress, updates=[update, update])
+        self.publish("agibot-d1", progress)
+        self.publish("second-source", self.progress)
 
         readme = self.read("README.md")
         section = [
@@ -86,10 +92,19 @@ class BuildDemoTests(unittest.TestCase):
             "### Approach",
             "### Evidence",
             "### Research log",
+            "Research discussion details.",
             "## [Second source](projects/second-source/README.md)",
+            "(assets/milestone.svg)",
         ]
         positions = [readme.index(heading) for heading in section]
         self.assertEqual(positions, sorted(positions))
+        self.assertEqual(readme.count("Research discussion details."), 1)
+
+        project_page = self.read("projects/agibot-d1/README.md")
+        self.assertIn("## Question", project_page)
+        self.assertIn("Research discussion details.", project_page)
+        self.assertLess(project_page.index("## Research log"), project_page.index("../../assets/milestone.svg"))
+        self.assertNotIn("Research discussion details.", self.read("projects/second-source/README.md"))
 
     def test_preview_leaves_public_state_untouched(self):
         preview = self.root / "preview"

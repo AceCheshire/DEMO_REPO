@@ -18,17 +18,17 @@
       "title": "Validate AprilTag-guided approach on D1 hardware"
     }
   ],
-  "revision": 2,
+  "revision": 3,
   "status": "in-progress",
-  "summary": "Waypoint walking has been validated. The ROS 2 mission also implements AprilTag detection and optional tag-guided approach.",
+  "summary": "Waypoint walking has been validated. The ROS 2 mission also supports AprilTag detection and an optional tag-guided approach.",
   "updates": [
     {
       "date": "2026-11-28",
-      "text": "Completed waypoint walking validation. AprilTag-guided approach is the next verification milestone."
+      "text": "Discussed the research direction and outlined a public benchmark for multi-robot stair-climbing and water delivery."
     },
     {
       "date": "2026-11-27",
-      "text": "Added the waypoint mission and documented the ROS 2 setup. The workspace includes offline tests for motion logic, tag recognition, and launch configuration."
+      "text": "Validated waypoint walking and documented the ROS 2 mission setup. Offline tests cover motion logic, tag recognition, and launch configuration."
     }
   ]
 }
