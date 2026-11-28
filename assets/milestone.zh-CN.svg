@@ -43,7 +43,7 @@
   <g>
     <text x="558" y="53" class="heading">里程碑进度</text>
     <text x="558" y="152" class="count">3 / 4</text>
-    <text x="558" y="187" class="caption">所有登记项目的已完成里程碑</text>
+    <text x="558" y="187" class="caption">已完成的运动验证里程碑</text>
     <rect x="558" y="215" width="388" height="12" rx="6" fill="#334461"/>
     <g clip-path="url(#bar)">
       <rect x="558.000" y="215" width="291.000" height="12" fill="#56e4c7"/>
@@ -52,7 +52,7 @@
     <g>
       <circle cx="564" cy="267" r="6" fill="#56e4c7"/><text x="580" y="272" class="legend">3 已完成</text>
       <circle cx="764" cy="267" r="6" fill="#86b5ff"/><text x="780" y="272" class="legend">0 进行中</text>
-      <circle cx="564" cy="304" r="6" fill="#c7adff"/><text x="580" y="309" class="legend">1 待验证</text>
+      <circle cx="564" cy="304" r="6" fill="#c7adff"/><text x="580" y="309" class="legend">1 计划中</text>
       <circle cx="764" cy="304" r="6" fill="#ff9d7e"/><text x="780" y="309" class="legend">0 受阻</text>
     </g>
   </g>

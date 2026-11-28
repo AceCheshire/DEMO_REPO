@@ -14,13 +14,9 @@ MILESTONE_STYLES = {
 }
 
 
-def milestone_figure(records, language=ENGLISH):
+def milestone_figure(milestones, language=ENGLISH):
     translate = partial(label, language)
-    counts = Counter(
-        milestone["status"]
-        for progress in records.values()
-        for milestone in progress["milestones"]
-    )
+    counts = Counter(milestone["status"] for milestone in milestones)
     total = counts.total()
     complete = counts["done"]
     legend = []
@@ -90,7 +86,7 @@ def milestone_figure(records, language=ENGLISH):
   <g>
     <text x="558" y="53" class="heading">{translate('Milestone status')}</text>
     <text x="558" y="152" class="count">{complete} / {total}</text>
-    <text x="558" y="187" class="caption">{translate('Complete across registered projects')}</text>
+    <text x="558" y="187" class="caption">{translate('Motion verification milestones completed')}</text>
     <rect x="558" y="215" width="388" height="12" rx="6" fill="#334461"/>
     <g clip-path="url(#bar)">
       {segments}

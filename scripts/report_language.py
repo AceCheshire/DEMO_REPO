@@ -9,18 +9,19 @@ CHINESE_LABELS = {
     "Awaiting the first public progress update.": "等待首次公开进展更新。",
     "Blocked": "受阻",
     "Complete": "已完成",
-    "Complete across registered projects": "所有登记项目的已完成里程碑",
     "Current status.": "当前状态",
     "Done": "已完成",
     "Evidence": "验证结果",
     "Example walking route": "步行路线示例",
     "Example walking route and research milestones": "步行路线与研究进展",
-    "Expected Responsibility Division": "研究分工",
     "In progress": "进行中",
     "Milestone": "里程碑",
     "Milestone status": "里程碑进度",
     "Milestones": "里程碑",
-    "Planned": "待验证",
+    "Motion verification milestones completed": "已完成的运动验证里程碑",
+    "Planned": "计划中",
+    "Progress": "项目进展",
+    "Read the full report on GitHub Pages ↗": "在 GitHub Pages 阅读完整报告 ↗",
     "Research log": "研究日志",
     "Research workstreams and team responsibilities": "研究任务分工示意图",
     "Schematic of the example walking route and the current milestone counts": "步行路线示例与当前研究进展",
@@ -45,11 +46,6 @@ def label(language, text):
 def split_markdown(markdown):
     english, _, chinese = markdown.partition(DIVIDER)
     return english.strip(), chinese.strip()
-
-
-def markdown_in(markdown, language):
-    english, chinese = split_markdown(markdown)
-    return (chinese or english) if language == CHINESE else english
 
 
 def bilingual_markdown(english, chinese):

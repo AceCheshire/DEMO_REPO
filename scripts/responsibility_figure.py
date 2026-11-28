@@ -23,9 +23,9 @@ FIGURE_TEXT = {
 }
 
 
-def responsibility_asset(source_id, language):
+def responsibility_asset(language):
     suffix = ".zh-CN" if language == CHINESE else ""
-    return f"assets/{source_id}-responsibilities{suffix}.svg"
+    return f"assets/responsibility-division{suffix}.svg"
 
 
 def responsibility_figure(language):

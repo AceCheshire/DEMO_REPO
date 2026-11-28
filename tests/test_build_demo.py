@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from build_demo import build
-from report_language import bilingual_markdown, split_markdown
+from report_language import split_markdown
 
 
 class BuildDemoTests(unittest.TestCase):
@@ -24,14 +24,15 @@ class BuildDemoTests(unittest.TestCase):
         (self.root / "config/sources.json").write_text(
             '{"agibot-d1": "Agibot D1", "second-source": "Second source"}', encoding="utf-8"
         )
-        (self.root / "docs").mkdir()
-        (self.root / "docs/readme-intro.md").write_text("# Test demo\n", encoding="utf-8")
+        (self.root / "config/site.json").write_text(
+            (ROOT / "config/site.json").read_text(encoding="utf-8"), encoding="utf-8"
+        )
         self.progress = json.loads(
             (ROOT / "docs/public-progress.example.json").read_text(encoding="utf-8")
         )
 
     def publish(self, source_id, progress):
-        build(self.root, self.root, {"source_id": source_id, "progress": progress})
+        return build(self.root, self.root, {"source_id": source_id, "progress": progress})
 
     def read(self, path):
         return (self.root / path).read_text(encoding="utf-8")
@@ -43,13 +44,16 @@ class BuildDemoTests(unittest.TestCase):
         second = copy.deepcopy(self.progress)
         second["summary"] = "Second source summary"
         second["links"] = [{"label": "Second demo", "url": "https://example.com/second"}]
-        self.publish("second-source", second)
+        combined = self.publish("second-source", second)
 
         self.assertEqual(self.read("projects/agibot-d1/README.md"), first_page)
         self.assertEqual(self.read("projects/agibot-d1/progress.json"), first_snapshot)
         self.assertIn("Second source summary", self.read("projects/second-source/README.md"))
         self.assertIn("https://example.com/second", self.read("projects/second-source/README.md"))
-        self.assertIn(self.progress["summary"], self.read("project.md"))
+        self.assertIn(self.progress["summary"], combined)
+        self.assertIn(second["summary"], combined)
+        english, _ = split_markdown(combined)
+        self.assertEqual(english.count(self.progress["updates"][0]["text"]), 1)
 
     def test_retries_and_out_of_order_events_keep_newest_revision(self):
         latest = dict(self.progress, revision=2, status="done")
@@ -62,7 +66,7 @@ class BuildDemoTests(unittest.TestCase):
         self.assertEqual(self.read("README.md"), readme)
         self.assertEqual(json.loads(self.read("projects/agibot-d1/progress.json")), latest)
 
-    def test_figure_reflects_milestones_across_sources(self):
+    def test_motion_figure_counts_only_motion_milestones(self):
         build(self.root, self.root)
         self.assertIn("0 of 0 are marked complete", self.read("assets/milestone.svg"))
         self.publish("agibot-d1", self.progress)
@@ -71,58 +75,36 @@ class BuildDemoTests(unittest.TestCase):
 
         figure = ElementTree.fromstring(self.read("assets/milestone.svg"))
         description = figure.find("{http://www.w3.org/2000/svg}desc")
-        self.assertIn("1 of 2 are marked complete", description.text)
+        self.assertIn("0 of 1 are marked complete", description.text)
         self.assertIn("(assets/milestone.svg)", self.read("README.md"))
 
-    def test_overview_links_to_the_detail_pages_and_keeps_the_log_last(self):
-        notes = self.root / "docs/research/agibot-d1.md"
-        notes.parent.mkdir()
-        notes.write_text("### Question\n\nResearch question.\n\n### Approach\n\nExperimental approach.\n")
-        update = self.progress["updates"][0]
-        discussion = notes.parent / "agibot-d1" / f"{update['date']}.md"
-        discussion.parent.mkdir()
-        discussion.write_text("**Proposed work.** Research discussion details.")
-        (discussion.parent / "responsibilities.md").write_text("Proposed research roles.")
-        progress = dict(self.progress, updates=[update, update])
-        self.publish("agibot-d1", progress)
-        self.publish("second-source", self.progress)
+    def test_overview_is_brief_and_combined_report_includes_both_projects(self):
+        combined = build(ROOT, self.root)
+        self.assertFalse((self.root / "project.md").exists())
+        overviews = split_markdown(self.read("README.md"))
+        repository_url = json.loads((ROOT / "config/site.json").read_text(encoding="utf-8"))["repository_url"]
+        for language, readme, site in zip(("en", "zh-CN"), overviews, split_markdown(combined)):
+            self.assertEqual(readme.splitlines()[0], site.splitlines()[0])
+            self.assertIn(f"]({repository_url})", site.splitlines()[2])
+            log = "Research log" if language == "en" else "研究日志"
+            for page in (readme, site):
+                self.assertEqual(page.rsplit("\n## ", 1)[1].splitlines()[0], log)
 
-        readme, _ = split_markdown(self.read("README.md"))
-        section = [
-            "## [Agibot D1](project.md)",
-            "(assets/milestone.svg)",
-            "## [Second source](projects/second-source/README.md)",
-            "## [Expected Responsibility Division](docs/research/agibot-d1/responsibilities.md)",
-            "(assets/agibot-d1-responsibilities.svg)",
-            "## Research log",
-            "Research discussion details.",
-        ]
-        positions = [readme.index(heading) for heading in section]
-        self.assertEqual(positions, sorted(positions))
-        self.assertEqual(readme.count("Research discussion details."), 1)
-        self.assertNotIn("Research question.", readme)
-        self.assertNotIn("Proposed research roles.", readme)
-        self.assertIn("Proposed research roles.", self.read("docs/research/agibot-d1/responsibilities.md"))
-
-        for path, prefix in (("project.md", ""), ("projects/agibot-d1/README.md", "../../")):
-            project_page, _ = split_markdown(self.read(path))
-            heading = "##" if prefix else "###"
-            self.assertIn(f"\n{heading} Question\n", project_page)
-            self.assertIn("Research discussion details.", project_page)
-            self.assertIn(f"({prefix}docs/research/agibot-d1/responsibilities.md)", project_page)
-            self.assertIn(f"({prefix}assets/agibot-d1-responsibilities.svg)", project_page)
-            self.assertEqual(project_page.rsplit("\n## ", 1)[1].splitlines()[0], "Research log")
-        self.assertNotIn("Research discussion details.", self.read("projects/second-source/README.md"))
-
-    def test_project_home_shares_the_readme_titles_and_links_to_repository(self):
-        intro = bilingual_markdown("# Test research report", "# 研究报告")
-        (self.root / "docs/readme-intro.md").write_text(intro, encoding="utf-8")
-        self.publish("agibot-d1", self.progress)
-
-        for overview, project in zip(split_markdown(self.read("README.md")), split_markdown(self.read("project.md"))):
-            self.assertEqual(project.splitlines()[0], overview.splitlines()[0])
-            self.assertIn("](https://github.com/AceCheshire/DEMO_REPO)", project.splitlines()[2])
-            self.assertIn("## [Agibot D1](projects/agibot-d1/README.md)", project)
+            suffix = "" if language == "en" else ".zh-CN"
+            for source, figure in (("agibot-d1", "milestone"), ("responsibility-division", "responsibility-division")):
+                report = json.loads((ROOT / "projects" / source / "report.json").read_text(encoding="utf-8"))
+                path = f"projects/{source}/README.md"
+                english, chinese = split_markdown(self.read(path))
+                detail = english if language == "en" else chinese
+                for page in (readme, site):
+                    self.assertRegex(page, rf"\]\({path}\)\n\n!\[.+\]\(assets/{figure}{suffix}\.svg\)")
+                for title, paragraphs in report[language].items():
+                    self.assertIn(f"\n## {title}\n", detail)
+                    self.assertIn(f"\n### {title}\n", site)
+                    for paragraph in paragraphs:
+                        self.assertIn(paragraph, detail)
+                        self.assertIn(paragraph, site)
+                        self.assertNotIn(paragraph, readme)
 
     def test_public_pages_place_translated_progress_after_english(self):
         update = self.progress["updates"][0]
@@ -133,24 +115,21 @@ class BuildDemoTests(unittest.TestCase):
             }
         }
         (self.root / "config/zh-CN.json").write_text(json.dumps(translations), encoding="utf-8")
-        self.publish("agibot-d1", self.progress)
+        combined = self.publish("agibot-d1", self.progress)
 
-        for path in ("README.md", "project.md", "projects/agibot-d1/README.md"):
-            english, chinese = split_markdown(self.read(path))
+        for page in (self.read("README.md"), combined, self.read("projects/agibot-d1/README.md")):
+            english, chinese = split_markdown(page)
             self.assertIn("项目名称", chinese)
-            if path == "README.md":
-                self.assertNotIn(self.progress["summary"], english)
-                self.assertNotIn("进展摘要", chinese)
-            else:
-                self.assertIn(self.progress["summary"], english)
-                self.assertIn("进展摘要", chinese)
+            self.assertIn(self.progress["summary"], english)
+            self.assertIn("进展摘要", chinese)
             self.assertTrue(chinese.endswith("今日进展"))
             self.assertEqual(chinese.rsplit("\n## ", 1)[1].splitlines()[0], "研究日志")
 
     def test_preview_leaves_public_state_untouched(self):
         preview = self.root / "preview"
-        build(self.root, preview, {"source_id": "agibot-d1", "progress": self.progress})
-        self.assertIn(self.progress["summary"], self.read("preview/project.md"))
+        combined = build(self.root, preview, {"source_id": "agibot-d1", "progress": self.progress})
+        self.assertIn(self.progress["summary"], combined)
+        self.assertIn(self.progress["summary"], self.read("preview/projects/agibot-d1/README.md"))
         self.assertFalse((self.root / "projects").exists())
 
     def test_rejects_unknown_source(self):

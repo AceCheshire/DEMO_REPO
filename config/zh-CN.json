@@ -10,5 +10,12 @@
       "Discussed the research direction and outlined a public benchmark for multi-robot stair-climbing and water delivery.": "团队讨论了下一阶段的研究方向，并初步拟定了多机器人爬楼送水的公开基准方案。",
       "Validated waypoint walking and documented the ROS 2 mission setup. Offline tests cover motion logic, tag recognition, and launch configuration.": "完成航点行走验证后，我们记录了 ROS 2 任务的配置方法。离线测试覆盖运动逻辑、标签识别和启动配置。"
     }
+  },
+  "responsibility-division": {
+    "name": "研究分工",
+    "text": {
+      "The team outlined a multi-quadruped stair-climbing benchmark for water delivery and agreed on responsibilities for simulation, algorithms, and hardware experiments.": "团队初步拟定了多台四足机器人爬楼送水的基准测试方案，并明确了仿真、算法和真机实验的分工。",
+      "Discussed the research direction and outlined a public benchmark for multi-robot stair-climbing and water delivery.": "团队讨论了下一阶段的研究方向，并初步拟定了多机器人爬楼送水的公开基准方案。"
+    }
   }
 }

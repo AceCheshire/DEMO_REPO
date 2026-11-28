@@ -1,14 +1,18 @@
 # Robot Research Milestone
 
-[Read the project report on GitHub Pages ↗](https://acecheshire.github.io/DEMO_REPO/)
+[Read the full report on GitHub Pages ↗](https://acecheshire.github.io/DEMO_REPO/)
 
-## [Agibot-D1 basic motion verification](project.md)
+## [Agibot-D1 basic motion verification](projects/agibot-d1/README.md)
 
 ![Schematic of the example walking route and the current milestone counts](assets/milestone.svg)
 
-## [Expected Responsibility Division](docs/research/agibot-d1/responsibilities.md)
+Waypoint walking has been validated. The ROS 2 mission also supports AprilTag detection and an optional tag-guided approach.
 
-![Research workstreams and team responsibilities](assets/agibot-d1-responsibilities.svg)
+## [Expected Responsibility Division](projects/responsibility-division/README.md)
+
+![Research workstreams and team responsibilities](assets/responsibility-division.svg)
+
+The team outlined a multi-quadruped stair-climbing benchmark for water delivery and agreed on responsibilities for simulation, algorithms, and hardware experiments.
 
 ## Research log
 
@@ -22,15 +26,19 @@
 
 # 机器人研究里程碑
 
-[在 GitHub Pages 阅读中文版 ↗](https://acecheshire.github.io/DEMO_REPO/index.zh-CN.html)
+[在 GitHub Pages 阅读完整报告 ↗](https://acecheshire.github.io/DEMO_REPO/index.zh-CN.html)
 
-## [Agibot-D1 基础运动验证](project.md)
+## [Agibot-D1 基础运动验证](projects/agibot-d1/README.md)
 
 ![步行路线示例与当前研究进展](assets/milestone.zh-CN.svg)
 
-## [研究分工](docs/research/agibot-d1/responsibilities.md)
+机器人已通过航点行走验证。现有 ROS 2 任务也能检测 AprilTag，并在需要时利用它引导机器人接近目标。
 
-![研究任务分工示意图](assets/agibot-d1-responsibilities.zh-CN.svg)
+## [研究分工](projects/responsibility-division/README.md)
+
+![研究任务分工示意图](assets/responsibility-division.zh-CN.svg)
+
+团队初步拟定了多台四足机器人爬楼送水的基准测试方案，并明确了仿真、算法和真机实验的分工。
 
 ## 研究日志
 

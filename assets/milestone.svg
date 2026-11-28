@@ -43,7 +43,7 @@
   <g>
     <text x="558" y="53" class="heading">Milestone status</text>
     <text x="558" y="152" class="count">3 / 4</text>
-    <text x="558" y="187" class="caption">Complete across registered projects</text>
+    <text x="558" y="187" class="caption">Motion verification milestones completed</text>
     <rect x="558" y="215" width="388" height="12" rx="6" fill="#334461"/>
     <g clip-path="url(#bar)">
       <rect x="558.000" y="215" width="291.000" height="12" fill="#56e4c7"/>

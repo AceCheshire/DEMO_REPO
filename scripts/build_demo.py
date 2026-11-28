@@ -1,4 +1,4 @@
-"""Build the public README and per-project pages from approved progress snapshots."""
+"""Build the public overview, project reports, and combined Pages report."""
 
 import argparse
 from functools import partial
@@ -16,13 +16,13 @@ from demo_progress import (
     validate_text,
 )
 from milestone_figure import milestone_figure
-from report_language import CHINESE, ENGLISH, LANGUAGES, bilingual_markdown, label, markdown_in, milestone_asset
+from report_language import CHINESE, ENGLISH, LANGUAGES, bilingual_markdown, label, milestone_asset
 from responsibility_figure import responsibility_asset, responsibility_figure
 
 
 ROOT = Path(__file__).resolve().parents[1]
 WALKING_PROJECT = "agibot-d1"
-REPOSITORY_URL = "https://github.com/AceCheshire/DEMO_REPO"
+RESPONSIBILITY_PROJECT = "responsibility-division"
 MILESTONE_ALT = "Schematic of the example walking route and the current milestone counts"
 
 
@@ -37,105 +37,100 @@ def public_link(link):
     return f"[{markdown_text(link['label'])}](<{link['url']}>)"
 
 
-def snapshot_path(source_id):
-    return Path("projects") / source_id / "progress.json"
+def project_dir(source_id):
+    return Path("projects") / source_id
 
 
-def append_research_entries(lines, updates, notes, language, limit=None):
-    ordered = sorted(updates, key=lambda update: update["date"], reverse=True)
-    notes = notes.copy()
-    for update in ordered[:limit]:
-        day = update["date"]
-        lines.extend(["", f"**{day}** · {markdown_text(update['text'])}"])
-        note = notes.pop(day, None)
-        if note:
-            lines.extend(["", markdown_in(note, language)])
+def append_research_log(lines, updates, language, limit=None):
+    entries = dict.fromkeys((update["date"], update["text"]) for update in updates)
+    if entries:
+        lines.extend(["", f"## {label(language, 'Research log')}"])
+    for day, text in sorted(entries, key=lambda entry: entry[0], reverse=True)[:limit]:
+        lines.extend(["", f"**{day}** · {markdown_text(text)}"])
 
 
-def append_responsibilities(lines, report, language, asset_prefix="", project_name=None):
-    if not report:
-        return
-    discussion, figures = report
-    title = label(language, "Expected Responsibility Division")
-    if project_name:
-        title += f" · {markdown_text(project_name)}"
-    lines.extend(["", f"## [{title}]({asset_prefix}{discussion})"])
-    figure = figures.get(language)
-    if figure:
-        alt = label(language, "Research workstreams and team responsibilities")
-        lines.extend(["", f"![{alt}]({asset_prefix}{figure})"])
-
-
-def project_page(name, progress, research, notes, responsibilities, show_figure, language, asset_prefix, masthead=None):
-    translate = partial(label, language)
-    project_name = markdown_text(name)
-    heading = "##"
-    if masthead:
-        lines = [
-            masthead,
-            "",
-            f"[{translate('View repository on GitHub ↗')}]({REPOSITORY_URL})",
-            "",
-            f"## [{project_name}](projects/{WALKING_PROJECT}/README.md)",
-        ]
-        heading = "###"
+def append_figure(lines, source_id, language, asset_prefix=""):
+    if source_id == WALKING_PROJECT:
+        alt = MILESTONE_ALT
+        asset = milestone_asset(language)
+    elif source_id == RESPONSIBILITY_PROJECT:
+        alt = "Research workstreams and team responsibilities"
+        asset = responsibility_asset(language)
     else:
-        lines = [f"# {project_name}"]
-    if show_figure:
-        lines.extend(["", f"![{translate(MILESTONE_ALT)}]({asset_prefix}{milestone_asset(language)})"])
-    lines.extend(["", f"[{translate('← Research overview')}]({asset_prefix}README.md)"])
-    if research:
-        lines.extend(["", re.sub(r"^###(?= )", heading, markdown_in(research, language), flags=re.MULTILINE)])
+        return
+    lines.extend(["", f"![{label(language, alt)}]({asset_prefix}{asset})"])
+
+
+def append_project_details(lines, source_id, progress, report, language, heading):
+    translate = partial(label, language)
+    for title, paragraphs in report.get(language, {}).items():
+        lines.extend(["", f"{heading} {markdown_text(title)}"])
+        for paragraph in paragraphs:
+            lines.extend(["", paragraph])
     if progress is None:
         lines.extend(["", translate("Awaiting the first public progress update.")])
-        append_responsibilities(lines, responsibilities, language, asset_prefix)
-        return "\n".join(lines) + "\n"
+        return
 
+    progress_heading = "Evidence" if source_id == WALKING_PROJECT else "Progress"
     lines.extend([
         "",
-        f"{heading} {translate('Evidence')}",
+        f"{heading} {translate(progress_heading)}",
         "",
         markdown_text(progress["summary"]),
         "",
         f"**{translate('Current status.')}** {translate(STATUSES[progress['status']])}",
     ])
     if progress["milestones"]:
-        lines.extend(["", f"{heading} {translate('Milestones')}", "", f"| {translate('Milestone')} | {translate('Status')} |", "| --- | --- |"])
+        lines.extend([
+            "",
+            f"{heading} {translate('Milestones')}",
+            "",
+            f"| {translate('Milestone')} | {translate('Status')} |",
+            "| --- | --- |",
+        ])
         for milestone in progress["milestones"]:
             lines.append(f"| {markdown_text(milestone['title'])} | {translate(STATUSES[milestone['status']])} |")
     if progress["links"]:
         lines.extend(["", f"{heading} {translate('Supporting material')}", ""])
         for link in progress["links"]:
             lines.append(f"- {public_link(link)}")
-    append_responsibilities(lines, responsibilities, language, asset_prefix)
-    if progress["updates"]:
-        lines.extend(["", f"## {translate('Research log')}"])
-        append_research_entries(lines, progress["updates"], notes, language)
-    return "\n".join(lines) + "\n"
 
 
-def overview(intro, sources, records, log_notes, responsibilities, language):
-    translate = partial(label, language)
-    lines = [markdown_in(intro, language)]
+def project_page(source_id, name, progress, report, language):
+    lines = [f"# {markdown_text(name)}"]
+    append_figure(lines, source_id, language, "../../")
+    lines.extend(["", f"[{label(language, '← Research overview')}](../../README.md)"])
+    append_project_details(lines, source_id, progress, report, language, "##")
+    if progress:
+        append_research_log(lines, progress["updates"], language)
+    return "\n".join(lines)
+
+
+def overview(site, sources, records, reports, language, full=False):
+    if full:
+        link_text = label(language, "View repository on GitHub ↗")
+        link_url = site["repository_url"]
+    else:
+        link_text = label(language, "Read the full report on GitHub Pages ↗")
+        link_url = site["pages_url"]
+        if language == CHINESE:
+            link_url = link_url.rstrip("/") + "/index.zh-CN.html"
+    lines = [f"# {markdown_text(site['title'][language])}", "", f"[{link_text}]({link_url})"]
+
+    updates = []
     for source_id, name in sorted(sources.items()):
-        path = "project.md" if source_id == WALKING_PROJECT else f"projects/{source_id}/README.md"
-        project = f"[{markdown_text(name)}]({path})"
-        lines.extend(["", f"## {project}"])
-        if source_id == WALKING_PROJECT:
-            lines.extend(["", f"![{translate(MILESTONE_ALT)}]({milestone_asset(language)})"])
-
-    for source_id, report in sorted(responsibilities.items()):
-        name = sources[source_id] if len(responsibilities) > 1 else None
-        append_responsibilities(lines, report, language, project_name=name)
-
-    logs = [source_id for source_id in sorted(records) if records[source_id]["updates"]]
-    if logs:
-        lines.extend(["", f"## {translate('Research log')}"])
-        for source_id in logs:
-            if len(logs) > 1:
-                lines.extend(["", f"### {markdown_text(sources[source_id])}"])
-            append_research_entries(lines, records[source_id]["updates"], log_notes[source_id], language, limit=5)
-    return "\n".join(lines) + "\n"
+        path = (project_dir(source_id) / "README.md").as_posix()
+        progress = records.get(source_id)
+        lines.extend(["", f"## [{markdown_text(name)}]({path})"])
+        append_figure(lines, source_id, language)
+        if full:
+            append_project_details(lines, source_id, progress, reports.get(source_id, {}), language, "###")
+        elif progress:
+            lines.extend(["", markdown_text(progress["summary"])])
+        if progress:
+            updates.extend(progress["updates"])
+    append_research_log(lines, updates, language, limit=None if full else 5)
+    return "\n".join(lines)
 
 
 def translated_record(record, phrases):
@@ -155,34 +150,18 @@ def build(root, output, payload=None):
 
     files = {}
     records = {}
-    research = {}
-    responsibilities = {}
+    reports = {}
     for source_id, name in sources.items():
         validate_source_id(source_id)
         validate_text(name, "Project name", 120)
-        path = root / snapshot_path(source_id)
+        directory = root / project_dir(source_id)
+        path = directory / "progress.json"
         if path.exists():
             records[source_id] = read_json(path)
             validate_progress(records[source_id])
-        notes = root / "docs/research" / f"{source_id}.md"
-        if notes.is_file():
-            research[source_id] = notes.read_text(encoding="utf-8").strip()
-        division = root / "docs/research" / source_id / "responsibilities.md"
-        if division.is_file():
-            discussion = division.relative_to(root)
-            files[discussion] = division.read_text(encoding="utf-8")
-            figures = {}
-            for language in LANGUAGES:
-                figure = Path(responsibility_asset(source_id, language))
-                if source_id == WALKING_PROJECT:
-                    files[figure] = responsibility_figure(language)
-                    figures[language] = figure.as_posix()
-                elif (root / figure).is_file():
-                    files[figure] = (root / figure).read_text(encoding="utf-8")
-                    figures[language] = figure.as_posix()
-            if ENGLISH in figures:
-                figures.setdefault(CHINESE, figures[ENGLISH])
-            responsibilities[source_id] = (discussion.as_posix(), figures)
+        report = directory / "report.json"
+        if report.is_file():
+            reports[source_id] = read_json(report)
 
     if payload is not None:
         validate_payload(payload)
@@ -193,22 +172,13 @@ def build(root, output, payload=None):
         previous = records.get(source_id)
         if previous is None or progress["revision"] > previous["revision"]:
             records[source_id] = progress
-            files[snapshot_path(source_id)] = json.dumps(
+            files[project_dir(source_id) / "progress.json"] = json.dumps(
                 progress, ensure_ascii=False, indent=2, sort_keys=True
             ) + "\n"
         elif progress["revision"] == previous["revision"] and progress != previous:
             raise ValueError("The revision already exists with different content. Increase the revision.")
 
-    intro = (root / "docs/readme-intro.md").read_text(encoding="utf-8")
-    log_notes = {}
-    for source_id, progress in records.items():
-        details = {}
-        for day in {update["date"] for update in progress["updates"]}:
-            note = root / "docs/research" / source_id / f"{day}.md"
-            if note.is_file():
-                details[day] = note.read_text(encoding="utf-8").strip()
-        log_notes[source_id] = details
-
+    site = read_json(root / "config/site.json")
     translation_path = root / "config/zh-CN.json"
     translations = read_json(translation_path) if translation_path.is_file() else {}
     chinese_sources = {source_id: translations.get(source_id, {}).get("name", name) for source_id, name in sources.items()}
@@ -217,20 +187,19 @@ def build(root, output, payload=None):
         for source_id, record in records.items()
     }
     localized = {}
-    for language, names, reports in zip(LANGUAGES, (sources, chinese_sources), (records, chinese_records)):
-        files[Path(milestone_asset(language))] = milestone_figure(records, language)
-        pages = {Path("README.md"): overview(intro, names, reports, log_notes, responsibilities, language)}
+    combined = []
+    for language, names, progress in zip(LANGUAGES, (sources, chinese_sources), (records, chinese_records)):
+        if WALKING_PROJECT in sources:
+            milestones = records.get(WALKING_PROJECT, {}).get("milestones", [])
+            files[Path(milestone_asset(language))] = milestone_figure(milestones, language)
+        if RESPONSIBILITY_PROJECT in sources:
+            files[Path(responsibility_asset(language))] = responsibility_figure(language)
+        combined.append(overview(site, names, progress, reports, language, full=True))
+        pages = {Path("README.md"): overview(site, names, progress, reports, language)}
         for source_id, name in names.items():
-            entries = [(Path("projects") / source_id / "README.md", "../../")]
-            if source_id == WALKING_PROJECT:
-                entries.append((Path("project.md"), ""))
-            for page, prefix in entries:
-                masthead = markdown_in(intro, language).splitlines()[0] if not prefix else None
-                pages[page] = project_page(
-                    name, reports.get(source_id), research.get(source_id), log_notes.get(source_id, {}),
-                    responsibilities.get(source_id), show_figure=source_id == WALKING_PROJECT,
-                    language=language, asset_prefix=prefix, masthead=masthead,
-                )
+            pages[project_dir(source_id) / "README.md"] = project_page(
+                source_id, name, progress.get(source_id), reports.get(source_id, {}), language
+            )
         for path, page in pages.items():
             localized.setdefault(path, []).append(page)
     files.update({path: bilingual_markdown(*versions) for path, versions in localized.items()})
@@ -241,6 +210,7 @@ def build(root, output, payload=None):
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8", newline="\n")
+    return bilingual_markdown(*combined)
 
 
 def main():
@@ -249,6 +219,7 @@ def main():
     incoming.add_argument("--event", type=Path, help="GitHub repository_dispatch event file")
     incoming.add_argument("--payload", type=Path, help="Local dispatch request for a dry run")
     parser.add_argument("--output", type=Path, default=ROOT)
+    parser.add_argument("--site-markdown", type=Path, help="Write the combined bilingual report for GitHub Pages")
     args = parser.parse_args()
     if args.payload and args.output.resolve() == ROOT:
         parser.error("--payload requires a separate --output directory for preview.")
@@ -263,7 +234,9 @@ def main():
                 raise ValueError(f"Expected a {EVENT_TYPE} dispatch.")
             payload = request["client_payload"]
             validate_payload(payload)
-        build(ROOT, args.output, payload)
+        site_markdown = build(ROOT, args.output, payload)
+        if args.site_markdown:
+            args.site_markdown.write_text(site_markdown, encoding="utf-8", newline="\n")
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
 

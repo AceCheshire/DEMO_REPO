@@ -27,10 +27,6 @@ Waypoint walking has been validated. The ROS 2 mission also supports AprilTag de
 | Validate waypoint walking | Done |
 | Validate AprilTag-guided approach on D1 hardware | Planned |
 
-## [Expected Responsibility Division](../../docs/research/agibot-d1/responsibilities.md)
-
-![Research workstreams and team responsibilities](../../assets/agibot-d1-responsibilities.svg)
-
 ## Research log
 
 **2026-11-28** · Discussed the research direction and outlined a public benchmark for multi-robot stair-climbing and water delivery.
@@ -68,11 +64,7 @@ Waypoint walking has been validated. The ROS 2 mission also supports AprilTag de
 | 实现 ROS 2 航点导航并编写示例任务 | 已完成 |
 | 实现 AprilTag 检测与标签引导接近 | 已完成 |
 | 验证机器人能否沿航点行走 | 已完成 |
-| 在 D1 真机上验证机器人能否借助 AprilTag 接近目标 | 待验证 |
-
-## [研究分工](../../docs/research/agibot-d1/responsibilities.md)
-
-![研究任务分工示意图](../../assets/agibot-d1-responsibilities.zh-CN.svg)
+| 在 D1 真机上验证机器人能否借助 AprilTag 接近目标 | 计划中 |
 
 ## 研究日志
 
