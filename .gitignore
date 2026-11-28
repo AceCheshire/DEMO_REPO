@@ -1,0 +1,20 @@
+# Local deployment notes and preview output
+/deploy.md
+/README.html
+/readme-preview/
+/demo-payload.json
+/payload.json
+/public-progress.json
+
+# Python local environments and bytecode
+/.venv/
+__pycache__/
+*.pyc
+
+# Local tool state and credentials
+/.agents/
+/.aws/
+/.codex/
+/.env
+/.env.*
+!/.env.example

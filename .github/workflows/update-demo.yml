@@ -1,0 +1,71 @@
+name: Update demo README
+
+on:
+  repository_dispatch:
+    types: [public-progress]
+  push:
+    paths:
+      - .github/workflows/update-demo.yml
+      - config/sources.json
+      - docs/**
+      - requirements.txt
+      - scripts/**
+      - tests/**
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: demo-progress
+  queue: max
+
+jobs:
+  render:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Test progress updates
+        run: python3 -m unittest discover -s tests
+      - name: Generate README and project pages
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == repository_dispatch ]]; then
+            python3 scripts/build_demo.py --event "$GITHUB_EVENT_PATH"
+          else
+            python3 scripts/build_demo.py
+          fi
+      - name: Install the Markdown renderer
+        run: python3 -m pip install -r requirements.txt
+      - name: Render the README as HTML
+        run: |
+          preview="$RUNNER_TEMP/readme-preview"
+          mkdir -p "$preview/docs"
+          cp README.md "$preview/"
+          cp -R projects "$preview/"
+          cp docs/*.md docs/*.yml docs/*.json "$preview/docs/"
+          python3 scripts/render_readme.py README.md "$preview/README.html"
+      - name: Upload the rendered README preview
+        uses: actions/upload-artifact@v7
+        with:
+          name: readme-preview
+          path: ${{ runner.temp }}/readme-preview
+          if-no-files-found: error
+          overwrite: true
+      - name: Publish generated changes
+        if: github.event_name != 'workflow_dispatch'
+        run: |
+          git add -- README.md projects/
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'Update public demo progress'
+          git push origin "HEAD:$GITHUB_REF"

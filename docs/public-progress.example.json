@@ -1,0 +1,14 @@
+{
+  "revision": 1,
+  "status": "in-progress",
+  "summary": "A short public description of current progress.",
+  "milestones": [
+    {"title": "Review the first demo", "status": "planned"}
+  ],
+  "updates": [
+    {"date": "2026-11-28", "text": "Example progress entry. Replace it with an approved update."}
+  ],
+  "links": [
+    {"label": "Demo recording", "url": "https://example.com/demo"}
+  ]
+}

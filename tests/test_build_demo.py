@@ -1,0 +1,88 @@
+import copy
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from build_demo import build
+
+
+class BuildDemoTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        (self.root / "config").mkdir()
+        (self.root / "config/sources.json").write_text(
+            '{"agibot-d1": "Agibot D1", "second-source": "Second source"}', encoding="utf-8"
+        )
+        (self.root / "docs").mkdir()
+        (self.root / "docs/readme-intro.md").write_text("# Test demo\n", encoding="utf-8")
+        self.progress = json.loads(
+            (ROOT / "docs/public-progress.example.json").read_text(encoding="utf-8")
+        )
+
+    def publish(self, source_id, progress):
+        build(self.root, self.root, {"source_id": source_id, "progress": progress})
+
+    def read(self, path):
+        return (self.root / path).read_text(encoding="utf-8")
+
+    def test_two_sources_update_independently(self):
+        self.publish("agibot-d1", self.progress)
+        first_page = self.read("projects/agibot-d1/README.md")
+        first_snapshot = self.read("projects/agibot-d1/progress.json")
+        second = copy.deepcopy(self.progress)
+        second["summary"] = "Second source summary"
+        second["links"] = [{"label": "Second demo", "url": "https://example.com/second"}]
+        self.publish("second-source", second)
+
+        self.assertEqual(self.read("projects/agibot-d1/README.md"), first_page)
+        self.assertEqual(self.read("projects/agibot-d1/progress.json"), first_snapshot)
+        self.assertIn("Second source summary", self.read("projects/second-source/README.md"))
+        self.assertIn("https://example.com/second", self.read("README.md"))
+        self.assertIn(self.progress["summary"], self.read("README.md"))
+
+    def test_retries_and_out_of_order_events_keep_newest_revision(self):
+        latest = dict(self.progress, revision=2, status="done")
+        self.publish("agibot-d1", latest)
+        readme = self.read("README.md")
+        self.publish("agibot-d1", self.progress)
+        self.publish("agibot-d1", latest)
+        with self.assertRaisesRegex(ValueError, "revision already exists"):
+            self.publish("agibot-d1", dict(latest, status="blocked"))
+        self.assertEqual(self.read("README.md"), readme)
+        self.assertEqual(json.loads(self.read("projects/agibot-d1/progress.json")), latest)
+
+    def test_preview_leaves_public_state_untouched(self):
+        preview = self.root / "preview"
+        build(self.root, preview, {"source_id": "agibot-d1", "progress": self.progress})
+        self.assertIn(self.progress["summary"], self.read("preview/README.md"))
+        self.assertFalse((self.root / "projects").exists())
+
+    def test_rejects_unknown_source(self):
+        with self.assertRaisesRegex(ValueError, "source ID is missing"):
+            self.publish("unknown-source", self.progress)
+        self.assertFalse((self.root / "README.md").exists())
+
+    def test_source_validator_keeps_extra_fields_out_of_dispatch_payload(self):
+        source_file = self.root / "public-progress.json"
+        source_file.write_text(json.dumps(dict(self.progress, private_notes="private")), encoding="utf-8")
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/demo_progress.py"), "agibot-d1", str(source_file)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse(result.stdout)
+        self.assertNotIn("private_notes", result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
