@@ -46,7 +46,7 @@ jobs:
           else
             python3 scripts/build_demo.py
           fi
-      - name: Render the README as HTML
+      - name: Render the project report for GitHub Pages
         run: |
           preview="$RUNNER_TEMP/readme-preview"
           mkdir -p "$preview"
@@ -54,7 +54,7 @@ jobs:
           for page in README.md project.md projects/*/README.md docs/research/*/responsibilities.md; do
             [[ -f "$page" ]] || continue
             target="$preview/${page%.md}.html"
-            if [[ "$page" == README.md ]]; then
+            if [[ "$page" == project.md ]]; then
               target="$preview/index.html"
             fi
             mkdir -p "$(dirname "$target")"
@@ -65,9 +65,9 @@ jobs:
               exit 1
             fi
           done
-          cp "$preview/index.html" "$preview/README.html"
-          cp "$preview/index.zh-CN.html" "$preview/README.zh-CN.html"
-      - name: Upload the rendered README preview
+          cp "$preview/index.html" "$preview/project.html"
+          cp "$preview/index.zh-CN.html" "$preview/project.zh-CN.html"
+      - name: Upload the rendered report preview
         uses: actions/upload-artifact@v7
         with:
           name: readme-preview
