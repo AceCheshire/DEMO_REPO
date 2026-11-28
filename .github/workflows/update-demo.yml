@@ -35,6 +35,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Install the Markdown renderer
+        run: python3 -m pip install -r requirements.txt
       - name: Test progress updates
         run: python3 -m unittest discover -s tests
       - name: Generate README and project pages
@@ -44,19 +46,27 @@ jobs:
           else
             python3 scripts/build_demo.py
           fi
-      - name: Install the Markdown renderer
-        run: python3 -m pip install -r requirements.txt
       - name: Render the README as HTML
         run: |
           preview="$RUNNER_TEMP/readme-preview"
           mkdir -p "$preview"
-          cp README.md "$preview/"
           cp -R assets projects "$preview/"
-          python3 scripts/render_readme.py README.md "$preview/README.html" --html-links
-          cp "$preview/README.html" "$preview/index.html"
-          for page in projects/*/README.md; do
-            python3 scripts/render_readme.py "$page" "$preview/${page%.md}.html" --html-links
+          for page in README.md project.md projects/*/README.md docs/research/*/responsibilities.md; do
+            [[ -f "$page" ]] || continue
+            target="$preview/${page%.md}.html"
+            if [[ "$page" == README.md ]]; then
+              target="$preview/index.html"
+            fi
+            mkdir -p "$(dirname "$target")"
+            cp "$page" "$preview/$page"
+            python3 scripts/render_readme.py "$page" "$target" --html-links
+            if [[ ! -s "${target%.html}.zh-CN.html" ]]; then
+              printf 'Missing Simplified Chinese version of %s.\n' "$page" >&2
+              exit 1
+            fi
           done
+          cp "$preview/index.html" "$preview/README.html"
+          cp "$preview/index.zh-CN.html" "$preview/README.zh-CN.html"
       - name: Upload the rendered README preview
         uses: actions/upload-artifact@v7
         with:
@@ -67,7 +77,7 @@ jobs:
       - name: Publish generated changes
         if: github.event_name != 'workflow_dispatch'
         run: |
-          git add -- README.md assets/milestone.svg assets/milestone.zh-CN.svg projects/
+          git add -- README.md project.md assets/ projects/
           if git diff --cached --quiet; then
             exit 0
           fi
@@ -101,3 +111,26 @@ jobs:
       - name: Deploy the report to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify the live site has the current bilingual report
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          marker="name=\"report-build\" content=\"$GITHUB_RUN_ID\""
+          verify_page() {
+            local response="$RUNNER_TEMP/live-report.html"
+            curl --fail --silent --show-error --location --max-time 10 \
+              "${SITE_URL%/}/$1?build=$GITHUB_RUN_ID" --output "$response" &&
+              grep -Fq "$marker" "$response" &&
+              grep -Fq 'id="report-language"' "$response"
+          }
+          for attempt in {1..12}; do
+            if verify_page '' && verify_page 'index.zh-CN.html'; then
+              printf 'Both language pages are live for build %s.\n' "$GITHUB_RUN_ID"
+              exit 0
+            fi
+            if [[ "$attempt" -lt 12 ]]; then
+              sleep 10
+            fi
+          done
+          printf 'The live Pages URL did not serve both language pages from build %s.\n' "$GITHUB_RUN_ID" >&2
+          exit 1

@@ -6,15 +6,15 @@
 
 ## Build, Test, and Run
 
-Run `python3 scripts/build_demo.py` from the project root to regenerate the README, project pages, and milestone SVG. Use `python3 -m unittest discover -s tests` to check a change before committing.
+Run `python3 scripts/build_demo.py` from the project root to regenerate the README, `project.md`, project pages, and figures. Install `requirements.txt` before running `python3 -m unittest discover -s tests` to check a change.
 
 ## Report layout and publishing
 
-In the overview, put the walking figure immediately below the Agibot-D1 project heading. Place the branching figure immediately below **Expected Responsibility Division** and keep the figure free of visible text. Use the same heading level for **Research log** and **Expected Responsibility Division**. Keep **Research log** last in every language on the overview and project pages.
+Keep each version of the README to linked section headings, figures, and the research log, with the Pages link at the top. Put the technical narrative in `project.md` and link to the full responsibility discussion from its heading. Place both figures immediately below their headings. Keep the branch shape on the left of the responsibility figure and summarize the roles on the right. Use the same heading level for **Research log** and **Expected Responsibility Division**, and put **Research log** last on the overview and project pages.
 
-Write every Markdown file in English first and follow it with Simplified Chinese. Separate the versions with a horizontal rule and the `<!-- lang: zh-CN -->` marker. Add translations for new public progress text to `config/zh-CN.json` under the source ID. Keep the Pages language selector defaulted to English. Preserve the selected language when navigating between report pages.
+Write every Markdown file in English first and follow it with Simplified Chinese. Separate the versions with a horizontal rule and the `<!-- lang: zh-CN -->` marker. Add translations for new public progress text to `config/zh-CN.json`. Use natural Chinese phrasing that makes the sequence of events clear. Generate separate HTML pages for both languages, default to English, and use native HTML links in the language menu. Keep internal report links in the selected language.
 
-GitHub Pages must publish automatically on each push to the default branch of the demo repository or a registered source repository. Keep both push triggers independent of changed paths. A source push sends its approved progress through `repository_dispatch`, and the demo workflow builds and deploys Pages in the same run. Keep `docs/source-workflow.yml` aligned with the workflow installed in each source repository.
+GitHub Pages must publish automatically on each push to the default branch of the demo repository or a registered source repository. Keep both push triggers independent of changed paths. A source push sends approved progress through `repository_dispatch`. The demo workflow regenerates Markdown and builds and deploys both HTML versions in the same run. Keep the post-deployment check that confirms the live pages have the current build and language menu. Keep `docs/source-workflow.yml` aligned with the installed source workflows.
 
 ## Coding Style
 
@@ -40,15 +40,15 @@ Use short imperative commit subjects such as `Update robot research report`. Kee
 
 ## 构建与测试
 
-在项目根目录运行 `python3 scripts/build_demo.py`，重新生成 README、项目页面和里程碑 SVG。提交前运行 `python3 -m unittest discover -s tests` 检查修改。
+在项目根目录运行 `python3 scripts/build_demo.py`，重新生成 README、`project.md`、项目页面和图示。先安装 `requirements.txt` 中的依赖，再运行 `python3 -m unittest discover -s tests` 检查修改。
 
 ## 报告布局与发布
 
-在总览中，将步行路线图放在 Agibot-D1 项目标题正下方。将分流示意图放在**拟定职责分工**标题正下方，图内仅保留图形。**研究日志**与**拟定职责分工**使用同级标题。总览和项目页面的每种语言版本均以**研究日志**结尾。
+README 的每种语言版本只保留带链接的章节标题、图示及研究日志，并将 Pages 链接放在顶部。技术细节写在 `project.md` 中，点击分工标题可查看完整讨论。两幅图均放在对应标题的正下方。分工图左侧保留分支形状，右侧简述各自的职责。**研究日志**与**研究分工**采用同级标题。总览和项目页面都以**研究日志**结尾。
 
-每份 Markdown 文件先写英文，再写简体中文。用水平分隔线与 `<!-- lang: zh-CN -->` 标记分隔两个版本。在 `config/zh-CN.json` 中按来源 ID 为新增的公开进展补充中文译文。Pages 语言选择器默认显示英文，在报告页面之间导航时保留所选语言。
+每份 Markdown 文件先写英文，再写简体中文，以水平分隔线和 `<!-- lang: zh-CN -->` 标记分隔。新增公开进展时，在 `config/zh-CN.json` 中补充中文译文，并按研究的先后顺序自然衔接。Pages 分别生成英文和简体中文页面，默认打开英文版。语言菜单使用原生 HTML 链接，切换到其他报告页面时保留当前语言。
 
-演示仓库或已登记来源仓库的默认分支每次推送后，GitHub Pages 都应自动发布。两个推送触发器都应独立于文件路径。来源仓库通过 `repository_dispatch` 发送经审核的进展，演示仓库在同一次工作流运行中构建并部署 Pages。确保 `docs/source-workflow.yml` 与各来源仓库中安装的工作流保持一致。
+演示仓库或已登记来源仓库的默认分支每次推送后，GitHub Pages 都应自动发布。两个触发器都不按文件路径筛选。来源仓库通过 `repository_dispatch` 发送经审核的进展，演示仓库在同一次运行中重新生成 Markdown 并部署两种语言的 HTML 页面。保留部署后的检查，确认线上页面包含当前构建及语言菜单。确保 `docs/source-workflow.yml` 与已安装的来源工作流保持一致。
 
 ## 编码风格
 

@@ -48,8 +48,8 @@ class BuildDemoTests(unittest.TestCase):
         self.assertEqual(self.read("projects/agibot-d1/README.md"), first_page)
         self.assertEqual(self.read("projects/agibot-d1/progress.json"), first_snapshot)
         self.assertIn("Second source summary", self.read("projects/second-source/README.md"))
-        self.assertIn("https://example.com/second", self.read("README.md"))
-        self.assertIn(self.progress["summary"], self.read("README.md"))
+        self.assertIn("https://example.com/second", self.read("projects/second-source/README.md"))
+        self.assertIn(self.progress["summary"], self.read("project.md"))
 
     def test_retries_and_out_of_order_events_keep_newest_revision(self):
         latest = dict(self.progress, revision=2, status="done")
@@ -74,7 +74,7 @@ class BuildDemoTests(unittest.TestCase):
         self.assertIn("1 of 2 are marked complete", description.text)
         self.assertIn("(assets/milestone.svg)", self.read("README.md"))
 
-    def test_research_subtitles_are_under_their_project_heading(self):
+    def test_overview_links_to_the_detail_pages_and_keeps_the_log_last(self):
         notes = self.root / "docs/research/agibot-d1.md"
         notes.parent.mkdir()
         notes.write_text("### Question\n\nResearch question.\n\n### Approach\n\nExperimental approach.\n")
@@ -83,38 +83,34 @@ class BuildDemoTests(unittest.TestCase):
         discussion.parent.mkdir()
         discussion.write_text("**Proposed work.** Research discussion details.")
         (discussion.parent / "responsibilities.md").write_text("Proposed research roles.")
-        figure = self.root / "assets/agibot-d1-responsibilities.svg"
-        figure.parent.mkdir()
-        figure.write_bytes((ROOT / "assets/agibot-d1-responsibilities.svg").read_bytes())
         progress = dict(self.progress, updates=[update, update])
         self.publish("agibot-d1", progress)
         self.publish("second-source", self.progress)
 
         readme, _ = split_markdown(self.read("README.md"))
         section = [
-            "## [Agibot D1](projects/agibot-d1/README.md)",
+            "## [Agibot D1](project.md)",
             "(assets/milestone.svg)",
-            "### Question",
-            "### Approach",
-            "### Evidence",
             "## [Second source](projects/second-source/README.md)",
-            "## Expected Responsibility Division",
+            "## [Expected Responsibility Division](docs/research/agibot-d1/responsibilities.md)",
             "(assets/agibot-d1-responsibilities.svg)",
-            "Proposed research roles.",
             "## Research log",
             "Research discussion details.",
         ]
         positions = [readme.index(heading) for heading in section]
         self.assertEqual(positions, sorted(positions))
         self.assertEqual(readme.count("Research discussion details."), 1)
+        self.assertNotIn("Research question.", readme)
+        self.assertNotIn("Proposed research roles.", readme)
+        self.assertIn("Proposed research roles.", self.read("docs/research/agibot-d1/responsibilities.md"))
 
-        project_page, _ = split_markdown(self.read("projects/agibot-d1/README.md"))
-        self.assertIn("## Question", project_page)
-        self.assertIn("Research discussion details.", project_page)
-        self.assertLess(project_page.index("../../assets/milestone.svg"), project_page.index("## Research log"))
-        self.assertIn("## Expected Responsibility Division\n\n![", project_page)
-        self.assertIn("(../../assets/agibot-d1-responsibilities.svg)", project_page)
-        self.assertLess(project_page.index("Proposed research roles."), project_page.index("## Research log"))
+        for path, prefix in (("project.md", ""), ("projects/agibot-d1/README.md", "../../")):
+            project_page, _ = split_markdown(self.read(path))
+            self.assertIn("## Question", project_page)
+            self.assertIn("Research discussion details.", project_page)
+            self.assertIn(f"({prefix}docs/research/agibot-d1/responsibilities.md)", project_page)
+            self.assertIn(f"({prefix}assets/agibot-d1-responsibilities.svg)", project_page)
+            self.assertEqual(project_page.rsplit("\n## ", 1)[1].splitlines()[0], "Research log")
         self.assertNotIn("Research discussion details.", self.read("projects/second-source/README.md"))
 
     def test_public_pages_place_translated_progress_after_english(self):
@@ -128,18 +124,22 @@ class BuildDemoTests(unittest.TestCase):
         (self.root / "config/zh-CN.json").write_text(json.dumps(translations), encoding="utf-8")
         self.publish("agibot-d1", self.progress)
 
-        for path in ("README.md", "projects/agibot-d1/README.md"):
+        for path in ("README.md", "project.md", "projects/agibot-d1/README.md"):
             english, chinese = split_markdown(self.read(path))
-            self.assertIn(self.progress["summary"], english)
             self.assertIn("项目名称", chinese)
-            self.assertIn("进展摘要", chinese)
+            if path == "README.md":
+                self.assertNotIn(self.progress["summary"], english)
+                self.assertNotIn("进展摘要", chinese)
+            else:
+                self.assertIn(self.progress["summary"], english)
+                self.assertIn("进展摘要", chinese)
             self.assertTrue(chinese.endswith("今日进展"))
             self.assertEqual(chinese.rsplit("\n## ", 1)[1].splitlines()[0], "研究日志")
 
     def test_preview_leaves_public_state_untouched(self):
         preview = self.root / "preview"
         build(self.root, preview, {"source_id": "agibot-d1", "progress": self.progress})
-        self.assertIn(self.progress["summary"], self.read("preview/README.md"))
+        self.assertIn(self.progress["summary"], self.read("preview/project.md"))
         self.assertFalse((self.root / "projects").exists())
 
     def test_rejects_unknown_source(self):

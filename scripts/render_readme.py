@@ -1,21 +1,26 @@
-"""Render a standalone GitHub-flavored HTML preview of the demo README."""
+"""Render English and Simplified Chinese HTML pages from a bilingual report."""
 
 import argparse
 from html import escape
+import os
 from pathlib import Path
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import urlsplit, urlunsplit
 
 from markdown_it import MarkdownIt
 
 from report_language import CHINESE, ENGLISH, split_markdown
 
 
+LANGUAGE_NAMES = {ENGLISH: "English", CHINESE: "简体中文"}
+
 HTML = """<!doctype html>
-<html lang="en">
+<html lang="{language}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="report-build" content="{build_id}">
 <title>{title}</title>
+{alternates}
 <style>
   :root {{ color-scheme: light dark; --accent: #075e81; --rule: #c9d6e0; }}
   @media (prefers-color-scheme: dark) {{
@@ -23,11 +28,18 @@ HTML = """<!doctype html>
   }}
   body {{ font: 16px/1.65 system-ui, sans-serif; margin: 0; }}
   main {{ box-sizing: border-box; max-width: 62rem; margin: auto; padding: clamp(1.25rem, 5vw, 4rem); }}
-  [hidden] {{ display: none; }}
-  .language-picker {{ display: flex; justify-content: end; align-items: center; gap: .6rem; margin-bottom: 1rem; }}
-  .language-picker select {{ font: inherit; color: inherit; background: Canvas; border: 1px solid var(--rule);
-    border-radius: .5rem; min-width: 8rem; padding: .25rem .55rem; cursor: pointer; }}
-  .language-picker select:focus-visible {{ outline: 2px solid var(--accent); outline-offset: 2px; }}
+  .report-toolbar {{ display: flex; justify-content: end; margin: 0 0 1.3rem; }}
+  .language-menu {{ position: relative; font-size: .95rem; }}
+  .language-menu summary {{ display: flex; gap: .65rem; align-items: center; list-style: none;
+    border: 1px solid var(--rule); border-radius: .55rem; padding: .35rem .75rem;
+    color: var(--accent); background: Canvas; cursor: pointer; font-weight: 600; }}
+  .language-menu summary::-webkit-details-marker {{ display: none; }}
+  .language-menu summary:focus-visible {{ outline: 2px solid var(--accent); outline-offset: 2px; }}
+  .language-options {{ position: absolute; z-index: 1; inset-inline-end: 0; min-width: 9rem; padding: .3rem;
+    margin-top: .35rem; border: 1px solid var(--rule); border-radius: .55rem; background: Canvas; }}
+  .language-options a {{ display: block; padding: .25rem .5rem; text-decoration: none; white-space: nowrap; }}
+  .language-options a:hover, .language-options a:focus-visible {{ text-decoration: underline; }}
+  .language-options a[aria-current="page"] {{ font-weight: 700; }}
   h1, h2, h3 {{ line-height: 1.2; }}
   h1 {{ font-size: clamp(2.2rem, 6vw, 4rem); letter-spacing: -.045em; margin: 0 0 .5rem; }}
   h2 {{ border-top: 1px solid var(--rule); font-size: 1.625rem; margin-top: 2rem; padding-top: 1.25rem; }}
@@ -50,41 +62,25 @@ HTML = """<!doctype html>
 """
 
 
-LANGUAGE_PICKER = """<div class="language-picker">
-  <label for="report-language" id="language-label">Language</label>
-  <select id="report-language" aria-controls="report-en report-zh-CN">
-    <option value="en" lang="en" selected>English</option>
-    <option value="zh-CN" lang="zh-CN">简体中文</option>
-  </select>
-</div>"""
+LANGUAGE_MENU = """<nav class="report-toolbar" aria-label="{label}">
+  <details id="report-language" class="language-menu">
+    <summary>{label} · {current} <span aria-hidden="true">▾</span></summary>
+    <div class="language-options">
+      {items}
+    </div>
+  </details>
+</nav>"""
 
-LANGUAGE_SCRIPT = """<script>
-const picker = document.getElementById('report-language');
-const languageLabel = document.getElementById('language-label');
-const english = document.getElementById('report-en');
-const chinese = document.getElementById('report-zh-CN');
-
-function showLanguage(language) {
-  const showChinese = language === 'zh-CN';
-  english.hidden = showChinese;
-  chinese.hidden = !showChinese;
-  document.documentElement.lang = language;
-  document.title = (showChinese ? chinese : english).dataset.title;
-  languageLabel.textContent = showChinese ? '语言' : 'Language';
+LEGACY_REDIRECT = """<script>
+if (new URLSearchParams(window.location.search).get('lang') === 'zh-CN') {
+  const target = document.querySelector('link[rel="alternate"][hreflang="zh-CN"]');
+  window.location.replace(target.href + window.location.hash);
 }
-
-const currentUrl = new URL(window.location.href);
-picker.value = currentUrl.searchParams.get('lang') === 'zh-CN' ? 'zh-CN' : 'en';
-showLanguage(picker.value);
-picker.addEventListener('change', () => {
-  showLanguage(picker.value);
-  if (window.location.protocol === 'file:') return;
-  const url = new URL(window.location.href);
-  if (picker.value === 'zh-CN') url.searchParams.set('lang', 'zh-CN');
-  else url.searchParams.delete('lang');
-  window.history.replaceState(null, '', url);
-});
 </script>"""
+
+
+def html_suffix(language):
+    return ".zh-CN.html" if language == CHINESE else ".html"
 
 
 def render_article(source, html_links, language):
@@ -104,28 +100,45 @@ def render_article(source, html_links, language):
                     continue
                 url = urlsplit(child.attrGet("href"))
                 if not url.scheme and not url.netloc and url.path.endswith(".md"):
-                    query = url.query
-                    if language == CHINESE:
-                        params = [(key, value) for key, value in parse_qsl(query, keep_blank_values=True) if key != "lang"]
-                        query = urlencode([*params, ("lang", language)])
-                    child.attrSet("href", urlunsplit(url._replace(path=url.path[:-3] + ".html", query=query)))
+                    path = url.path[:-3] + html_suffix(language)
+                    child.attrSet("href", urlunsplit(url._replace(path=path)))
 
     body = markdown.renderer.render(tokens, markdown.options, {})
     return escape(title), body
 
 
-def render(source, html_links=False):
+def render_pages(source, output, html_links=False):
     english, chinese = split_markdown(source)
-    title, body = render_article(english, html_links, ENGLISH)
-    if not chinese:
-        return HTML.format(title=title, body=body, picker="", script="")
+    versions = {ENGLISH: (english, output)}
+    if chinese:
+        versions[CHINESE] = (chinese, output.with_suffix(html_suffix(CHINESE)))
 
-    chinese_title, chinese_body = render_article(chinese, html_links, CHINESE)
-    articles = (
-        f'<article id="report-en" lang="en" data-title="{title}">\n{body}</article>\n'
-        f'<article id="report-zh-CN" lang="zh-CN" data-title="{chinese_title}" hidden>\n{chinese_body}</article>'
-    )
-    return HTML.format(title=title, body=articles, picker=LANGUAGE_PICKER, script=LANGUAGE_SCRIPT)
+    outputs = {}
+    for language, (text, path) in versions.items():
+        title, body = render_article(text, html_links, language)
+        picker = ""
+        alternates = ""
+        script = ""
+        if chinese:
+            items = []
+            for code, (_, target) in versions.items():
+                current = ' aria-current="page"' if code == language else ""
+                items.append(f'<a href="{escape(target.name)}" lang="{code}"{current}>{LANGUAGE_NAMES[code]}</a>')
+            picker = LANGUAGE_MENU.format(
+                label="语言" if language == CHINESE else "Language",
+                current=LANGUAGE_NAMES[language], items="\n      ".join(items),
+            )
+            alternates = "\n".join(
+                f'<link rel="alternate" hreflang="{code}" href="{escape(target.name)}">'
+                for code, (_, target) in versions.items()
+            )
+            if language == ENGLISH:
+                script = LEGACY_REDIRECT
+        outputs[path] = HTML.format(
+            language=language, title=title, body=body, picker=picker, script=script,
+            alternates=alternates, build_id=escape(os.environ.get("GITHUB_RUN_ID", "local")),
+        )
+    return outputs
 
 
 def main():
@@ -135,9 +148,10 @@ def main():
     parser.add_argument("--html-links", action="store_true", help="Link to HTML copies of local Markdown pages")
     args = parser.parse_args()
 
-    rendered = render(args.readme.read_text(encoding="utf-8"), args.html_links)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(rendered, encoding="utf-8")
+    pages = render_pages(args.readme.read_text(encoding="utf-8"), args.output, args.html_links)
+    for path, page in pages.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(page, encoding="utf-8")
 
 
 if __name__ == "__main__":

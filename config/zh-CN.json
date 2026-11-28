@@ -2,13 +2,13 @@
   "agibot-d1": {
     "name": "Agibot-D1 基础运动验证",
     "text": {
-      "Waypoint walking has been validated. The ROS 2 mission also supports AprilTag detection and an optional tag-guided approach.": "航点步行已完成验证。ROS 2 任务还支持 AprilTag 检测，并可选择使用标签引导机器人接近目标。",
-      "Implement ROS 2 waypoint routing and a sample mission": "实现 ROS 2 航点导航与示例任务",
-      "Implement AprilTag detection and optional tag approach": "实现 AprilTag 检测与可选的标签引导接近功能",
-      "Validate waypoint walking": "验证航点步行",
-      "Validate AprilTag-guided approach on D1 hardware": "在 D1 真机上验证 AprilTag 引导接近",
-      "Discussed the research direction and outlined a public benchmark for multi-robot stair-climbing and water delivery.": "讨论了研究方向，并拟定了面向多机器人爬楼与送水任务的公开基准方案。",
-      "Validated waypoint walking and documented the ROS 2 mission setup. Offline tests cover motion logic, tag recognition, and launch configuration.": "完成航点步行验证，并记录了 ROS 2 任务的配置方式。离线测试覆盖运动逻辑、标签识别和启动配置。"
+      "Waypoint walking has been validated. The ROS 2 mission also supports AprilTag detection and an optional tag-guided approach.": "机器人已通过航点行走验证。现有 ROS 2 任务也能检测 AprilTag，并在需要时利用它引导机器人接近目标。",
+      "Implement ROS 2 waypoint routing and a sample mission": "实现 ROS 2 航点导航并编写示例任务",
+      "Implement AprilTag detection and optional tag approach": "实现 AprilTag 检测与标签引导接近",
+      "Validate waypoint walking": "验证机器人能否沿航点行走",
+      "Validate AprilTag-guided approach on D1 hardware": "在 D1 真机上验证机器人能否借助 AprilTag 接近目标",
+      "Discussed the research direction and outlined a public benchmark for multi-robot stair-climbing and water delivery.": "团队讨论了下一阶段的研究方向，并初步拟定了多机器人爬楼送水的公开基准方案。",
+      "Validated waypoint walking and documented the ROS 2 mission setup. Offline tests cover motion logic, tag recognition, and launch configuration.": "完成航点行走验证后，我们记录了 ROS 2 任务的配置方法。离线测试覆盖运动逻辑、标签识别和启动配置。"
     }
   }
 }

@@ -12,8 +12,8 @@ The ROS 2 mission uses a configurable three-waypoint route to evaluate waypoint 
 
 ### 研究问题
 
-Agibot-D1 能否沿预设路线行走，并借助视觉地标完成最后一段接近？
+我们想验证两件事。Agibot-D1 能否沿预设路线行走？接近目标时，能否借助视觉地标调整方向？
 
 ### 实验方法
 
-ROS 2 任务使用可配置的三航点路线评估航点步行。下一项实验将在一个航点设置 AprilTag，测试机器人能否借助该标签接近目标。
+我们先在 ROS 2 中用一条可配置的三航点路线验证行走能力。接下来将在其中一个航点设置 AprilTag，测试机器人能否借助标签接近目标。
