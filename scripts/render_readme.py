@@ -40,7 +40,10 @@ HTML = """<!doctype html>
     top: calc(-1 * var(--backdrop-travel)); height: calc(100vh + var(--backdrop-travel));
     height: calc(100dvh + var(--backdrop-travel)); overflow: hidden; pointer-events: none; }}
   .report-backdrop img {{ width: 100%; height: 100%; max-width: none; margin: 0;
-    object-fit: cover; object-position: center 55%; }}
+    object-fit: cover; object-position: 25% 55%; }}
+  @media (max-aspect-ratio: 4/3) {{
+    .report-backdrop img {{ object-position: 86% 55%; }}
+  }}
   .report-backdrop::after {{ content: ""; position: absolute; inset: 0;
     background: linear-gradient(165deg, #0c1b1930, #0c1b1950); }}
   .report-card {{ grid-area: 1 / 1; align-self: start; position: relative; z-index: 1; box-sizing: border-box;
