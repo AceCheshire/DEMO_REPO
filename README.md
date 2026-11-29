@@ -28,7 +28,9 @@ The team outlined a multi-quadruped stair-climbing benchmark for water delivery 
 
 ## Research log
 
-**2026-11-29** · Trained the stair-climbing policy with a 5 kg simulated payload at commanded speeds from 0.28 to 1.16 m/s.
+**2026-11-29** · Added a ROS 2 launch for Stair 1 in Isaac Sim. The runner loads the selected checkpoint and records ascent and foot-support data in headless simulation.
+
+**2026-11-29** · Trained the Stair 0 policy with a simulated 5 kg payload at commanded speeds from 0.28 to 1.16 m/s. Added the unloaded 14-riser Stair 1 flight and collected front-foot support data during ascents.
 
 **2026-11-28** · Discussed the research direction and outlined a public benchmark for multi-robot stair-climbing and water delivery.
 
@@ -68,7 +70,9 @@ Stair 0 的训练采用 5 公斤负载，指令速度覆盖 0.28 至 1.16 米/�
 
 ## 研究日志
 
-**2026-11-29** · 我们在仿真中让机器人背负 5 公斤，按 0.28 至 1.16 米/秒的指令速度训练爬楼策略。
+**2026-11-29** · 为 Isaac Sim 中的 Stair 1 场景新增了 ROS 2 启动入口。启动程序会加载指定的策略权重，并在无界面仿真中记录爬楼与足部支撑数据。
+
+**2026-11-29** · 在 Stair 0 场景中，机器人背负 5 公斤，按 0.28 至 1.16 米/秒的指令速度训练爬楼策略。我们还搭建了空载的 14 级楼梯场景 Stair 1，并记录了爬楼时的前足支撑数据。
 
 **2026-11-28** · 团队讨论了下一阶段的研究方向，并初步拟定了多机器人爬楼送水的公开基准方案。
 

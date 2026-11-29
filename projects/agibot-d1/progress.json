@@ -18,10 +18,14 @@
       "title": "Validate AprilTag-guided approach on D1 hardware"
     }
   ],
-  "revision": 4,
+  "revision": 5,
   "status": "in-progress",
   "summary": "Waypoint walking has been validated, with optional AprilTag-guided approach available in ROS 2. A separate ROS 2 launch now runs the Stair 1 policy in Isaac Sim.",
   "updates": [
+    {
+      "date": "2026-11-29",
+      "text": "Added a ROS 2 launch for Stair 1 in Isaac Sim. The runner loads the selected checkpoint and records ascent and foot-support data in headless simulation."
+    },
     {
       "date": "2026-11-28",
       "text": "Discussed the research direction and outlined a public benchmark for multi-robot stair-climbing and water delivery."

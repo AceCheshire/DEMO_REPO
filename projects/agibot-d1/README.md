@@ -31,6 +31,8 @@ Waypoint walking has been validated, with optional AprilTag-guided approach avai
 
 ## Research log
 
+**2026-11-29** · Added a ROS 2 launch for Stair 1 in Isaac Sim. The runner loads the selected checkpoint and records ascent and foot-support data in headless simulation.
+
 **2026-11-27** · Validated waypoint walking and documented the ROS 2 mission setup. Offline tests cover motion logic, tag recognition, and launch configuration.
 
 ---
@@ -69,5 +71,7 @@ ROS 2 工作区现在也能在 Isaac Sim 中运行已训练的 Stair 1 策略。
 | 在 D1 真机上验证机器人能否借助 AprilTag 接近目标 | 计划中 |
 
 ## 研究日志
+
+**2026-11-29** · 为 Isaac Sim 中的 Stair 1 场景新增了 ROS 2 启动入口。启动程序会加载指定的策略权重，并在无界面仿真中记录爬楼与足部支撑数据。
 
 **2026-11-27** · 完成航点行走验证后，我们记录了 ROS 2 任务的配置方法。离线测试覆盖运动逻辑、标签识别和启动配置。

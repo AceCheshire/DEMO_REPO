@@ -10,13 +10,13 @@
       "title": "Train the stair-climbing policy in simulation"
     }
   ],
-  "revision": 4,
+  "revision": 5,
   "status": "in-progress",
   "summary": "Stair 0 training covered commands from 0.28 to 1.16 m/s with a 5 kg payload. Stair 1 adds an unloaded 14-riser flight with foot-support measurements.",
   "updates": [
     {
       "date": "2026-11-29",
-      "text": "Trained the stair-climbing policy with a 5 kg simulated payload at commanded speeds from 0.28 to 1.16 m/s."
+      "text": "Trained the Stair 0 policy with a simulated 5 kg payload at commanded speeds from 0.28 to 1.16 m/s. Added the unloaded 14-riser Stair 1 flight and collected front-foot support data during ascents."
     }
   ]
 }

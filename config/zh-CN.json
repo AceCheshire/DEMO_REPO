@@ -7,6 +7,7 @@
       "Implement AprilTag detection and optional tag approach": "实现 AprilTag 检测与标签引导接近",
       "Validate waypoint walking": "验证机器人能否沿航点行走",
       "Validate AprilTag-guided approach on D1 hardware": "在 D1 真机上验证机器人能否借助 AprilTag 接近目标",
+      "Added a ROS 2 launch for Stair 1 in Isaac Sim. The runner loads the selected checkpoint and records ascent and foot-support data in headless simulation.": "为 Isaac Sim 中的 Stair 1 场景新增了 ROS 2 启动入口。启动程序会加载指定的策略权重，并在无界面仿真中记录爬楼与足部支撑数据。",
       "Discussed the research direction and outlined a public benchmark for multi-robot stair-climbing and water delivery.": "团队讨论了下一阶段的研究方向，并初步拟定了多机器人爬楼送水的公开基准方案。",
       "Validated waypoint walking and documented the ROS 2 mission setup. Offline tests cover motion logic, tag recognition, and launch configuration.": "完成航点行走验证后，我们记录了 ROS 2 任务的配置方法。离线测试覆盖运动逻辑、标签识别和启动配置。"
     }
@@ -24,7 +25,7 @@
       "Stair 0 training covered commands from 0.28 to 1.16 m/s with a 5 kg payload. Stair 1 adds an unloaded 14-riser flight with foot-support measurements.": "Stair 0 的训练采用 5 公斤负载，指令速度覆盖 0.28 至 1.16 米/秒。Stair 1 新增了空载的 14 级楼梯场景，并测量足部支撑。",
       "Build the loaded stair-climbing prototype in PhysX": "在 PhysX 中搭建负载爬楼原型",
       "Train the stair-climbing policy in simulation": "在仿真中训练爬楼策略",
-      "Trained the stair-climbing policy with a 5 kg simulated payload at commanded speeds from 0.28 to 1.16 m/s.": "我们在仿真中让机器人背负 5 公斤，按 0.28 至 1.16 米/秒的指令速度训练爬楼策略。"
+      "Trained the Stair 0 policy with a simulated 5 kg payload at commanded speeds from 0.28 to 1.16 m/s. Added the unloaded 14-riser Stair 1 flight and collected front-foot support data during ascents.": "在 Stair 0 场景中，机器人背负 5 公斤，按 0.28 至 1.16 米/秒的指令速度训练爬楼策略。我们还搭建了空载的 14 级楼梯场景 Stair 1，并记录了爬楼时的前足支撑数据。"
     }
   }
 }
