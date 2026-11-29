@@ -10,7 +10,9 @@ Run `python3 scripts/build_demo.py` to regenerate the overview, project reports,
 
 ## Report Layout and Publishing
 
-Keep the root README brief. Put the Pages link below the title, then give each project a linked heading, its SVG, and a short progress summary. Each project report contains the full narrative. Generate both Pages homepages from the same project data and include the full content for every registered project. Use the same localized title as the README and place the repository link directly below it. Use linked level-two headings for the projects and the research log, and place each figure immediately below its project heading. Keep the research log last.
+Keep the root README brief. Put the Pages link below the title. Give each project a level-two heading, its SVG, a short progress summary, and a report link at the end of the section. Each project report contains the full narrative. Build both Pages homepages from the same project data and put each report link at the end of its section there too. Use the same localized title as the README and place the repository link directly below it. Keep the research log at level two and put it last.
+
+Add homepage recordings in `config/site.json` with captions in both languages. Keep the approved MP4 and its matching WebP poster in `assets/videos/`, where the Pages build can package them.
 
 Write Markdown in English first, followed by natural Simplified Chinese after the horizontal rule and `<!-- lang: zh-CN -->` marker. Default Pages to English and preserve the selected language in local links. Keep the language menu in native HTML.
 
@@ -36,7 +38,9 @@ Use four spaces and `snake_case` in Python. Name tests `test_*.py`. Use short im
 
 ## 报告布局与发布
 
-首页 README 保持简洁。标题下方放置 Pages 链接，每个项目依次展示带链接的标题、SVG 图示和简短的进展摘要。完整正文写入各自的项目报告。Pages 的中英文主页汇集所有登记项目的完整内容，与项目报告共用同一份数据。主页与 README 使用相同的中英文标题，主页标题下方紧接仓库链接。各项目与研究日志都采用带链接的二级标题，图示紧跟对应的项目标题。研究日志始终放在最后。
+首页 README 保持简洁。标题下方放置 Pages 链接。每个项目依次展示二级标题、SVG 图示和简短的进展摘要，在本节末尾附上报告链接。完整正文写入各自的项目报告。Pages 的中英文主页与项目报告共用同一份数据，各项目的报告链接同样放在本节末尾。主页与 README 使用相同的中英文标题，主页标题下方紧接仓库链接。研究日志使用二级标题，始终放在最后。
+
+Pages 主页的录像在 `config/site.json` 中登记，并填写中英文说明。将审核后的 MP4 与同名的 WebP 封面一并放入 `assets/videos/`，由 Pages 构建流程打包。
 
 Markdown 先写英文，再写自然流畅的简体中文，两版之间用水平分隔线和 `<!-- lang: zh-CN -->` 标记分开。Pages 默认打开英文版，使用原生 HTML 语言菜单。点击站内链接时保留当前语言。
 

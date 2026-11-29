@@ -68,11 +68,19 @@ HTML = """<!doctype html>
   h1 {{ font-size: clamp(2.2rem, 6vw, 4rem); letter-spacing: -.045em; margin: 0 0 .5rem; }}
   h2 {{ border-top: 1px solid var(--rule); font-size: 1.625rem; margin-top: 2rem; padding-top: 1.25rem; }}
   a {{ color: var(--accent); text-underline-offset: .18em; }}
+  h2 > a[href^="#"] {{ color: inherit; text-decoration: none; }}
+  h2 > a[href^="#"]:is(:hover, :focus-visible) {{ text-decoration: underline; }}
   p {{ max-width: 72ch; }}
   p:has(> img) {{ max-width: none; }}
   img {{ display: block; max-width: 100%; height: auto; margin: 1.75rem 0; }}
   table {{ border-collapse: collapse; width: 100%; }}
   th, td {{ text-align: left; padding: .5rem .75rem; border: 1px solid var(--rule); overflow-wrap: anywhere; }}
+  .recordings {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem; margin: 1rem 0 1.5rem; }}
+  .recordings figure {{ min-width: 0; margin: 0; }}
+  .recordings video {{ display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
+    border-radius: .55rem; background: #0c1b19; }}
+  .recordings figcaption {{ margin: .4rem 0 0; font-size: .9rem; }}
 </style>
 </head>
 <body>
@@ -130,8 +138,35 @@ def link_section_headings(tokens):
             inline.children = [link, *children, Token("link_close", "a", -1)]
 
 
+def render_recordings(renderer, tokens, index, options, env):
+    token = tokens[index]
+    if token.info != "recordings":
+        return renderer.fence(tokens, index, options, env)
+
+    figures = ['<div class="recordings">']
+    for line in token.content.splitlines():
+        filename, _, caption = line.partition("\t")
+        if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*\.mp4", filename) or not caption.strip():
+            raise ValueError("A recording needs an MP4 filename and a caption separated by a tab.")
+        video = f"assets/videos/{filename}"
+        poster = f"assets/videos/{filename[:-4]}.webp"
+        caption = escape(caption)
+        figures.extend([
+            "  <figure>",
+            f'    <video controls playsinline preload="none" poster="{poster}" aria-label="{caption}">',
+            f'      <source src="{video}" type="video/mp4">',
+            f'      <a href="{video}">{caption} (MP4)</a>',
+            "    </video>",
+            f"    <figcaption>{caption}</figcaption>",
+            "  </figure>",
+        ])
+    figures.append("</div>\n")
+    return "\n".join(figures)
+
+
 def render_article(source, html_links, language):
     markdown = MarkdownIt("js-default")
+    markdown.add_render_rule("fence", render_recordings)
     tokens = markdown.parse(source)
     heading = next(
         (inline for token, inline in zip(tokens, tokens[1:]) if token.type == "heading_open" and token.tag == "h1"),

@@ -18,10 +18,12 @@ from demo_progress import (
 from milestone_figure import milestone_figure
 from report_language import CHINESE, ENGLISH, LANGUAGES, bilingual_markdown, label, milestone_asset
 from responsibility_figure import responsibility_asset, responsibility_figure
+from simulation_figure import simulation_asset, simulation_figure
 
 
 ROOT = Path(__file__).resolve().parents[1]
 WALKING_PROJECT = "agibot-d1"
+SIMULATION_PROJECT = "agibot-d1-sim"
 RESPONSIBILITY_PROJECT = "responsibility-division"
 MILESTONE_ALT = "Schematic of the example walking route and the current milestone counts"
 
@@ -53,6 +55,9 @@ def append_figure(lines, source_id, language, asset_prefix=""):
     if source_id == WALKING_PROJECT:
         alt = MILESTONE_ALT
         asset = milestone_asset(language)
+    elif source_id == SIMULATION_PROJECT:
+        alt = "Simulated stair geometry, payload, and PPO training conditions"
+        asset = simulation_asset(language)
     elif source_id == RESPONSIBILITY_PROJECT:
         alt = "Research workstreams and team responsibilities"
         asset = responsibility_asset(language)
@@ -121,12 +126,18 @@ def overview(site, sources, records, reports, language, full=False):
     for source_id, name in sorted(sources.items()):
         path = (project_dir(source_id) / "README.md").as_posix()
         progress = records.get(source_id)
-        lines.extend(["", f"## [{markdown_text(name)}]({path})"])
+        lines.extend(["", f"## {markdown_text(name)}"])
         append_figure(lines, source_id, language)
         if full:
             append_project_details(lines, source_id, progress, reports.get(source_id, {}), language, "###")
+            recordings = site.get("recordings", {}).get(source_id, [])
+            if recordings:
+                lines.extend(["", f"### {label(language, 'Simulation recordings')}", "", "```recordings"])
+                lines.extend(f"{clip['file']}\t{clip[language]}" for clip in recordings)
+                lines.append("```")
         elif progress:
             lines.extend(["", markdown_text(progress["summary"])])
+        lines.extend(["", f"[{label(language, 'Read the project report ↗')}]({path})"])
         if progress:
             updates.extend(progress["updates"])
     append_research_log(lines, updates, language, limit=None if full else 5)
@@ -192,6 +203,8 @@ def build(root, output, payload=None):
         if WALKING_PROJECT in sources:
             milestones = records.get(WALKING_PROJECT, {}).get("milestones", [])
             files[Path(milestone_asset(language))] = milestone_figure(milestones, language)
+        if SIMULATION_PROJECT in sources:
+            files[Path(simulation_asset(language))] = simulation_figure(language)
         if RESPONSIBILITY_PROJECT in sources:
             files[Path(responsibility_asset(language))] = responsibility_figure(language)
         combined.append(overview(site, names, progress, reports, language, full=True))

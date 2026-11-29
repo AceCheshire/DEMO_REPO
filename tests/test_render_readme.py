@@ -57,3 +57,15 @@ class RenderReadmeTests(unittest.TestCase):
             self.assertIn('<div class="report-backdrop" aria-hidden="true">', page)
             self.assertIn('<img src="../../assets/report-background.webp" alt="">', page)
             self.assertIn('<main class="report-card">', page)
+
+    def test_recordings_render_with_native_controls_and_localized_captions(self):
+        source = bilingual_markdown(
+            "# Simulation\n\n```recordings\nd1.mp4\tPayload & stairs\n```",
+            "# 仿真\n\n```recordings\nd1.mp4\t负载爬楼\n```",
+        )
+        pages = render_pages(source, Path("index.html"))
+        for filename, caption in (("index.html", "Payload &amp; stairs"), ("index.zh-CN.html", "负载爬楼")):
+            page = pages[Path(filename)]
+            self.assertIn('<video controls playsinline preload="none" poster="assets/videos/d1.webp"', page)
+            self.assertIn('<source src="assets/videos/d1.mp4" type="video/mp4">', page)
+            self.assertIn(f"<figcaption>{caption}</figcaption>", page)

@@ -4,5 +4,24 @@
     "zh-CN": "机器人研究里程碑"
   },
   "pages_url": "https://acecheshire.github.io/DEMO_REPO/",
-  "repository_url": "https://github.com/AceCheshire/DEMO_REPO"
+  "repository_url": "https://github.com/AceCheshire/DEMO_REPO",
+  "recordings": {
+    "agibot-d1-sim": [
+      {
+        "file": "d1-0.40mps-5kg-physx.mp4",
+        "en": "0.40 m/s command · 5 kg payload",
+        "zh-CN": "指令速度 0.40 米/秒 · 负载 5 公斤"
+      },
+      {
+        "file": "d1-0.56mps-5kg-physx.mp4",
+        "en": "0.56 m/s command · 5 kg payload",
+        "zh-CN": "指令速度 0.56 米/秒 · 负载 5 公斤"
+      },
+      {
+        "file": "d1-0.60mps-5kg-physx.mp4",
+        "en": "0.60 m/s command · 5 kg payload",
+        "zh-CN": "指令速度 0.60 米/秒 · 负载 5 公斤"
+      }
+    ]
+  }
 }

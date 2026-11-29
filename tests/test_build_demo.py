@@ -78,26 +78,33 @@ class BuildDemoTests(unittest.TestCase):
         self.assertIn("0 of 1 are marked complete", description.text)
         self.assertIn("(assets/milestone.svg)", self.read("README.md"))
 
-    def test_overview_is_brief_and_combined_report_includes_both_projects(self):
+    def test_overview_is_brief_and_combined_report_includes_all_projects(self):
         combined = build(ROOT, self.root)
         self.assertFalse((self.root / "project.md").exists())
         overviews = split_markdown(self.read("README.md"))
-        repository_url = json.loads((ROOT / "config/site.json").read_text(encoding="utf-8"))["repository_url"]
+        site_config = json.loads((ROOT / "config/site.json").read_text(encoding="utf-8"))
         for language, readme, site in zip(("en", "zh-CN"), overviews, split_markdown(combined)):
             self.assertEqual(readme.splitlines()[0], site.splitlines()[0])
-            self.assertIn(f"]({repository_url})", site.splitlines()[2])
+            self.assertIn(f"]({site_config['repository_url']})", site.splitlines()[2])
             log = "Research log" if language == "en" else "研究日志"
             for page in (readme, site):
                 self.assertEqual(page.rsplit("\n## ", 1)[1].splitlines()[0], log)
 
             suffix = "" if language == "en" else ".zh-CN"
-            for source, figure in (("agibot-d1", "milestone"), ("responsibility-division", "responsibility-division")):
+            for source, figure in (
+                ("agibot-d1", "milestone"),
+                ("agibot-d1-sim", "agibot-d1-sim"),
+                ("responsibility-division", "responsibility-division"),
+            ):
                 report = json.loads((ROOT / "projects" / source / "report.json").read_text(encoding="utf-8"))
                 path = f"projects/{source}/README.md"
                 english, chinese = split_markdown(self.read(path))
                 detail = english if language == "en" else chinese
                 for page in (readme, site):
-                    self.assertRegex(page, rf"\]\({path}\)\n\n!\[.+\]\(assets/{figure}{suffix}\.svg\)")
+                    section = next(
+                        part for part in page.split("\n## ") if part.rstrip().endswith(f"]({path})")
+                    )
+                    self.assertRegex(section, rf"^[^\n]+\n\n!\[.+\]\(assets/{figure}{suffix}\.svg\)")
                 for title, paragraphs in report[language].items():
                     self.assertIn(f"\n## {title}\n", detail)
                     self.assertIn(f"\n### {title}\n", site)
@@ -105,6 +112,13 @@ class BuildDemoTests(unittest.TestCase):
                         self.assertIn(paragraph, detail)
                         self.assertIn(paragraph, site)
                         self.assertNotIn(paragraph, readme)
+            self.assertIn("```recordings", site)
+            self.assertNotIn("```recordings", readme)
+            for clip in site_config["recordings"]["agibot-d1-sim"]:
+                self.assertIn(f"{clip['file']}\t{clip[language]}", site)
+                video = ROOT / "assets/videos" / clip["file"]
+                self.assertTrue(video.is_file())
+                self.assertTrue(video.with_suffix(".webp").is_file())
 
     def test_public_pages_place_translated_progress_after_english(self):
         update = self.progress["updates"][0]

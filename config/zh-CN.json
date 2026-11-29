@@ -17,5 +17,14 @@
       "The team outlined a multi-quadruped stair-climbing benchmark for water delivery and agreed on responsibilities for simulation, algorithms, and hardware experiments.": "团队初步拟定了多台四足机器人爬楼送水的基准测试方案，并明确了仿真、算法和真机实验的分工。",
       "Discussed the research direction and outlined a public benchmark for multi-robot stair-climbing and water delivery.": "团队讨论了下一阶段的研究方向，并初步拟定了多机器人爬楼送水的公开基准方案。"
     }
+  },
+  "agibot-d1-sim": {
+    "name": "Agibot-D1 爬楼原型验证",
+    "text": {
+      "We tested the Agibot-D1 stair-climbing prototype in PhysX with a 5 kg payload. Each training run used 1,000 PPO iterations.": "我们在 PhysX 中验证了 Agibot-D1 爬楼原型的负载表现。训练负载为 5 公斤，每轮训练进行 1,000 次 PPO 迭代。",
+      "Build the loaded stair-climbing prototype in PhysX": "在 PhysX 中搭建负载爬楼原型",
+      "Train and evaluate the prototype on the simulated stair flight": "训练爬楼策略并在仿真楼梯上评估",
+      "Completed the prototype evaluation in simulation. At a 0.56 m/s command, the policy completed 10 of 10 ascents on 16 cm risers with a 5 kg payload.": "完成原型的仿真评估。在 0.56 米/秒的速度指令下，机器人背负 5 公斤，连续 10 次尝试均走完了台阶高 16 厘米的楼梯。"
+    }
   }
 }
