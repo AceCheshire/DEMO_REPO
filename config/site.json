@@ -9,8 +9,8 @@
     "agibot-d1-sim": [
       {
         "file": "d1-policy-1.12mps-cmd-1.12mps-5kg-physx.mp4",
-        "en": "Stair climbing at a 1.12 m/s command · 5 kg payload",
-        "zh-CN": "爬楼演示 · 指令速度 1.12 米/秒 · 负载 5 公斤"
+        "en": "Stair 0 · 1.12 m/s command · 5 kg payload",
+        "zh-CN": "Stair 0 爬楼演示 · 指令速度 1.12 米/秒 · 负载 5 公斤"
       }
     ]
   },

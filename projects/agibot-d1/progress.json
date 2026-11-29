@@ -18,9 +18,9 @@
       "title": "Validate AprilTag-guided approach on D1 hardware"
     }
   ],
-  "revision": 3,
+  "revision": 4,
   "status": "in-progress",
-  "summary": "Waypoint walking has been validated. The ROS 2 mission also supports AprilTag detection and an optional tag-guided approach.",
+  "summary": "Waypoint walking has been validated, with optional AprilTag-guided approach available in ROS 2. A separate ROS 2 launch now runs the Stair 1 policy in Isaac Sim.",
   "updates": [
     {
       "date": "2026-11-28",

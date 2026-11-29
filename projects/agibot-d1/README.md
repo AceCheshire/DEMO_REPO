@@ -12,9 +12,11 @@ Can the Agibot-D1 follow a predefined route and use a visual landmark to guide i
 
 The ROS 2 mission uses a configurable three-waypoint route to evaluate waypoint walking. The next experiment will add an AprilTag at a waypoint and test how the robot uses it to guide its final approach.
 
+The ROS 2 workspace now also launches the trained Stair 1 policy in Isaac Sim. The stair runner loads the checkpoint and its metadata, then records ascent and foot-support data during headless simulation.
+
 ## Evidence
 
-Waypoint walking has been validated. The ROS 2 mission also supports AprilTag detection and an optional tag-guided approach.
+Waypoint walking has been validated, with optional AprilTag-guided approach available in ROS 2. A separate ROS 2 launch now runs the Stair 1 policy in Isaac Sim.
 
 **Current status.** In progress
 
@@ -49,9 +51,11 @@ Waypoint walking has been validated. The ROS 2 mission also supports AprilTag de
 
 我们先在 ROS 2 中用一条可配置的三航点路线验证行走能力。接下来将在其中一个航点设置 AprilTag，测试机器人能否借助标签接近目标。
 
+ROS 2 工作区现在也能在 Isaac Sim 中运行已训练的 Stair 1 策略。启动程序会读取策略权重和训练参数，并在无界面仿真中记录爬楼过程与足部支撑数据。
+
 ## 验证结果
 
-机器人已通过航点行走验证。现有 ROS 2 任务也能检测 AprilTag，并在需要时利用它引导机器人接近目标。
+机器人已通过航点行走验证，ROS 2 任务也支持按需使用 AprilTag 引导接近目标。现在还可以通过独立的 ROS 2 启动入口，在 Isaac Sim 中运行 Stair 1 策略。
 
 **当前状态** 进行中
 

@@ -2,7 +2,7 @@
   "agibot-d1": {
     "name": "Agibot-D1 基础运动验证",
     "text": {
-      "Waypoint walking has been validated. The ROS 2 mission also supports AprilTag detection and an optional tag-guided approach.": "机器人已通过航点行走验证。现有 ROS 2 任务也能检测 AprilTag，并在需要时利用它引导机器人接近目标。",
+      "Waypoint walking has been validated, with optional AprilTag-guided approach available in ROS 2. A separate ROS 2 launch now runs the Stair 1 policy in Isaac Sim.": "机器人已通过航点行走验证，ROS 2 任务也支持按需使用 AprilTag 引导接近目标。现在还可以通过独立的 ROS 2 启动入口，在 Isaac Sim 中运行 Stair 1 策略。",
       "Implement ROS 2 waypoint routing and a sample mission": "实现 ROS 2 航点导航并编写示例任务",
       "Implement AprilTag detection and optional tag approach": "实现 AprilTag 检测与标签引导接近",
       "Validate waypoint walking": "验证机器人能否沿航点行走",
@@ -21,7 +21,7 @@
   "agibot-d1-sim": {
     "name": "Agibot-D1 爬楼原型验证",
     "text": {
-      "We trained the Agibot-D1 stair-climbing policy in PhysX at commanded speeds from 0.28 to 1.16 m/s.": "我们在 PhysX 中训练了 Agibot-D1 的爬楼策略，指令速度覆盖 0.28 至 1.16 米/秒。",
+      "Stair 0 training covered commands from 0.28 to 1.16 m/s with a 5 kg payload. Stair 1 adds an unloaded 14-riser flight with foot-support measurements.": "Stair 0 的训练采用 5 公斤负载，指令速度覆盖 0.28 至 1.16 米/秒。Stair 1 新增了空载的 14 级楼梯场景，并测量足部支撑。",
       "Build the loaded stair-climbing prototype in PhysX": "在 PhysX 中搭建负载爬楼原型",
       "Train the stair-climbing policy in simulation": "在仿真中训练爬楼策略",
       "Trained the stair-climbing policy with a 5 kg simulated payload at commanded speeds from 0.28 to 1.16 m/s.": "我们在仿真中让机器人背负 5 公斤，按 0.28 至 1.16 米/秒的指令速度训练爬楼策略。"

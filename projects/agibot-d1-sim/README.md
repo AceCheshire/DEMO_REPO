@@ -6,21 +6,20 @@
 
 ## Prototype verification
 
-The simulation models a single Agibot-D1 carrying a 5 kg payload on a stair flight for the proposed water-delivery benchmark.
+The simulation models a single Agibot-D1 on two stair flights for the proposed water-delivery benchmark. Stair 0 is the loaded setup shown in the figure and video. Stair 1 uses a longer flight and measures front-foot support during the ascent.
 
 ## Simulation conditions
 
-| Condition | Setting |
-| --- | --- |
-| Simulator | Isaac Sim 6.2 with the PhysX backend |
-| Stair flight | Eight 16 cm risers, 28 cm treads, and 1.12 m width |
-| Payload and start | Simulated 5 kg backpack. The robot starts 1.40 m before the first riser. |
-| Surface model | Rigid, dry stair mesh with static friction 0.80, dynamic friction 0.65, and zero restitution |
-| Control rates | 200 Hz physics and 50 Hz joint-position control |
+| Condition | Stair 0 | Stair 1 |
+| --- | --- | --- |
+| Stair flight | Eight 16 cm risers and 28 cm treads | Fourteen 15 cm risers and 32 cm treads |
+| Payload | 5 kg backpack | Unloaded |
+
+Both setups use Isaac Sim 6.2 with PhysX, a 1.12 m flight width, and a nominal start 1.40 m before the first riser. The rigid stair mesh uses dry contact with static friction 0.80, dynamic friction 0.65, and zero restitution. Physics runs at 200 Hz and joint-position control at 50 Hz.
 
 ## Progress
 
-We trained the Agibot-D1 stair-climbing policy in PhysX at commanded speeds from 0.28 to 1.16 m/s.
+Stair 0 training covered commands from 0.28 to 1.16 m/s with a 5 kg payload. Stair 1 adds an unloaded 14-riser flight with foot-support measurements.
 
 **Current status.** In progress
 
@@ -47,21 +46,20 @@ We trained the Agibot-D1 stair-climbing policy in PhysX at commanded speeds from
 
 ## 原型验证
 
-为后续的送水任务基准测试，我们在仿真中搭建了单台 Agibot-D1 背负 5 公斤的爬楼场景。
+为后续的送水任务基准测试，我们在仿真中搭建了两种单台 Agibot-D1 爬楼场景。图示和录像展示的是负载场景 Stair 0。Stair 1 使用更长的梯段，并测量爬楼过程中的前足支撑。
 
 ## 仿真条件
 
-| 条件 | 设置 |
-| --- | --- |
-| 仿真平台 | Isaac Sim 6.2，使用 PhysX 后端 |
-| 楼梯 | 共八级台阶，高 16 厘米，踏面深 28 厘米，梯段宽 1.12 米。 |
-| 负载与起点 | 仿真背包重 5 公斤，机器人从第一级台阶前 1.40 米处出发。 |
-| 接触模型 | 刚性干燥楼梯网格，静摩擦系数 0.80，动摩擦系数 0.65，恢复系数为 0 |
-| 控制频率 | 物理仿真 200 Hz，关节位置控制 50 Hz |
+| 条件 | Stair 0 | Stair 1 |
+| --- | --- | --- |
+| 梯段 | 8 级，台阶高 16 厘米，踏面深 28 厘米 | 14 级，台阶高 15 厘米，踏面深 32 厘米 |
+| 负载 | 5 公斤背包 | 空载 |
+
+两个场景均使用 Isaac Sim 6.2 和 PhysX。梯段宽 1.12 米，机器人从第一级台阶前约 1.40 米处出发。楼梯采用干燥刚性接触模型，静摩擦系数为 0.80，动摩擦系数为 0.65，恢复系数为 0。物理仿真频率为 200 Hz，关节位置控制频率为 50 Hz。
 
 ## 项目进展
 
-我们在 PhysX 中训练了 Agibot-D1 的爬楼策略，指令速度覆盖 0.28 至 1.16 米/秒。
+Stair 0 的训练采用 5 公斤负载，指令速度覆盖 0.28 至 1.16 米/秒。Stair 1 新增了空载的 14 级楼梯场景，并测量足部支撑。
 
 **当前状态** 进行中
 

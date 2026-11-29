@@ -10,9 +10,9 @@
       "title": "Train the stair-climbing policy in simulation"
     }
   ],
-  "revision": 3,
+  "revision": 4,
   "status": "in-progress",
-  "summary": "We trained the Agibot-D1 stair-climbing policy in PhysX at commanded speeds from 0.28 to 1.16 m/s.",
+  "summary": "Stair 0 training covered commands from 0.28 to 1.16 m/s with a 5 kg payload. Stair 1 adds an unloaded 14-riser flight with foot-support measurements.",
   "updates": [
     {
       "date": "2026-11-29",

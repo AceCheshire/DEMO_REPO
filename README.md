@@ -6,7 +6,7 @@
 
 ![Schematic of the example walking route and the current milestone counts](assets/milestone.svg)
 
-Waypoint walking has been validated. The ROS 2 mission also supports AprilTag detection and an optional tag-guided approach.
+Waypoint walking has been validated, with optional AprilTag-guided approach available in ROS 2. A separate ROS 2 launch now runs the Stair 1 policy in Isaac Sim.
 
 [Read the project report ↗](projects/agibot-d1/README.md)
 
@@ -14,7 +14,7 @@ Waypoint walking has been validated. The ROS 2 mission also supports AprilTag de
 
 ![Simulated stair geometry, payload, and training speed range](assets/agibot-d1-sim.svg)
 
-We trained the Agibot-D1 stair-climbing policy in PhysX at commanded speeds from 0.28 to 1.16 m/s.
+Stair 0 training covered commands from 0.28 to 1.16 m/s with a 5 kg payload. Stair 1 adds an unloaded 14-riser flight with foot-support measurements.
 
 [Read the project report ↗](projects/agibot-d1-sim/README.md)
 
@@ -46,7 +46,7 @@ The team outlined a multi-quadruped stair-climbing benchmark for water delivery 
 
 ![步行路线示例与当前研究进展](assets/milestone.zh-CN.svg)
 
-机器人已通过航点行走验证。现有 ROS 2 任务也能检测 AprilTag，并在需要时利用它引导机器人接近目标。
+机器人已通过航点行走验证，ROS 2 任务也支持按需使用 AprilTag 引导接近目标。现在还可以通过独立的 ROS 2 启动入口，在 Isaac Sim 中运行 Stair 1 策略。
 
 [查看项目报告 ↗](projects/agibot-d1/README.md)
 
@@ -54,7 +54,7 @@ The team outlined a multi-quadruped stair-climbing benchmark for water delivery 
 
 ![仿真楼梯尺寸、负载与训练速度范围](assets/agibot-d1-sim.zh-CN.svg)
 
-我们在 PhysX 中训练了 Agibot-D1 的爬楼策略，指令速度覆盖 0.28 至 1.16 米/秒。
+Stair 0 的训练采用 5 公斤负载，指令速度覆盖 0.28 至 1.16 米/秒。Stair 1 新增了空载的 14 级楼梯场景，并测量足部支撑。
 
 [查看项目报告 ↗](projects/agibot-d1-sim/README.md)
 
