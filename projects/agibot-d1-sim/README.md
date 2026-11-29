@@ -25,7 +25,7 @@ Each training run used 1,000 PPO iterations. The initial runs used 16 parallel e
 
 The follow-up used 128 parallel GPU PhysX environments and a curriculum spanning flat ground, 2 cm risers, and stages up to 16 cm. We trained policies for ten speed commands from 0.20 to 0.56 m/s in sequence, using the previous checkpoint to initialize each run after the first. We evaluated each checkpoint in ten attempts on the full-size stairs.
 
-The policy evaluated at a 0.56 m/s command completed all ten ascents and averaged 0.548 m/s on the stair flight. This was the highest command tested in the sweep that met the repeatability criterion of at least eight ascents in ten attempts. The result covers a single robot in the simulated stair configuration.
+At its final training command of 0.56 m/s, the checkpoint completed all ten ascents and averaged 0.548 m/s on the stairs. We then held that checkpoint fixed in CUDA PhysX. Commands of 0.60, 0.62, and 0.64 m/s yielded 9/10, 6/10, and 6/10 completed ascents, with corresponding mean stair speeds of 0.576, 0.588, and 0.606 m/s among successful trials. The 0.60 m/s command was the only one of the three to meet the repeatability criterion of at least eight ascents in ten attempts.
 
 ## Progress
 
@@ -42,7 +42,7 @@ We tested the Agibot-D1 stair-climbing prototype in PhysX with a 5 kg payload. E
 
 ## Research log
 
-**2026-11-29** · Completed the prototype evaluation in simulation. At a 0.56 m/s command, the policy completed 10 of 10 ascents on 16 cm risers with a 5 kg payload.
+**2026-11-29** · Evaluated the fixed 0.56 m/s policy in CUDA PhysX with a 5 kg payload on 16 cm risers. At commands of 0.60, 0.62, and 0.64 m/s, it completed 9/10, 6/10, and 6/10 ascents, respectively. At 0.60 m/s, the policy met the repeatability threshold and averaged 0.576 m/s across completed ascents.
 
 ---
 
@@ -75,7 +75,7 @@ We tested the Agibot-D1 stair-climbing prototype in PhysX with a 5 kg payload. E
 
 后续试验使用 128 个并行的 GPU PhysX 环境。训练从平地和 2 厘米台阶起步，最高难度设为 16 厘米台阶。我们依次训练 0.20 至 0.56 米/秒范围内的十个速度档位。从第二个档位起，沿用上一个档位的策略权重继续训练。每个策略都在全尺寸楼梯上接受了十次评估。
 
-在 0.56 米/秒的速度指令下，机器人十次均成功登顶，在楼梯段的平均实测速度为 0.548 米/秒。该档位是本轮测试中满足十次至少成功八次这一标准的最高指令速度。结果适用于本次仿真楼梯配置下的单台机器人。
+在最后一个训练档位 0.56 米/秒，机器人十次均成功登顶，楼梯段平均实测速度为 0.548 米/秒。随后，我们在 CUDA PhysX 中固定使用这组权重。在 0.60、0.62 和 0.64 米/秒的速度指令下，机器人十次分别成功 9、6 和 6 次，成功试次的楼梯段平均实测速度分别为 0.576、0.588 和 0.606 米/秒。三档中只有 0.60 米/秒达到了十次至少成功八次的重复性标准。
 
 ## 项目进展
 
@@ -92,4 +92,4 @@ We tested the Agibot-D1 stair-climbing prototype in PhysX with a 5 kg payload. E
 
 ## 研究日志
 
-**2026-11-29** · 完成原型的仿真评估。在 0.56 米/秒的速度指令下，机器人背负 5 公斤，连续 10 次尝试均走完了台阶高 16 厘米的楼梯。
+**2026-11-29** · 我们固定使用 0.56 米/秒阶段的策略，在 CUDA PhysX 中测试负重 5 公斤、台阶高 16 厘米时的爬楼表现。速度指令为 0.60、0.62 和 0.64 米/秒时，十次试验分别成功 9、6 和 6 次。其中仅 0.60 米/秒档位达到重复性标准，成功试次在楼梯段的平均实测速度为 0.576 米/秒。

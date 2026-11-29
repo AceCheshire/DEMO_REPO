@@ -29,8 +29,6 @@ Waypoint walking has been validated. The ROS 2 mission also supports AprilTag de
 
 ## Research log
 
-**2026-11-28** · Discussed the research direction and outlined a public benchmark for multi-robot stair-climbing and water delivery.
-
 **2026-11-27** · Validated waypoint walking and documented the ROS 2 mission setup. Offline tests cover motion logic, tag recognition, and launch configuration.
 
 ---
@@ -67,7 +65,5 @@ Waypoint walking has been validated. The ROS 2 mission also supports AprilTag de
 | 在 D1 真机上验证机器人能否借助 AprilTag 接近目标 | 计划中 |
 
 ## 研究日志
-
-**2026-11-28** · 团队讨论了下一阶段的研究方向，并初步拟定了多机器人爬楼送水的公开基准方案。
 
 **2026-11-27** · 完成航点行走验证后，我们记录了 ROS 2 任务的配置方法。离线测试覆盖运动逻辑、标签识别和启动配置。

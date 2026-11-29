@@ -78,6 +78,25 @@ class BuildDemoTests(unittest.TestCase):
         self.assertIn("0 of 1 are marked complete", description.text)
         self.assertIn("(assets/milestone.svg)", self.read("README.md"))
 
+    def test_misfiled_log_entry_is_hidden_without_changing_the_snapshot(self):
+        discussion = self.progress["updates"][0]
+        motion = {"date": discussion["date"], "text": "Verified the walking route."}
+        site = json.loads(self.read("config/site.json"))
+        site["research_log_exclusions"] = {"agibot-d1": [discussion]}
+        (self.root / "config/site.json").write_text(json.dumps(site), encoding="utf-8")
+
+        progress = dict(self.progress, updates=[discussion, motion])
+        self.publish("agibot-d1", progress)
+        combined = self.publish("second-source", self.progress)
+
+        motion_page = self.read("projects/agibot-d1/README.md")
+        self.assertIn(motion["text"], motion_page)
+        self.assertNotIn(discussion["text"], motion_page)
+        self.assertIn(discussion["text"], self.read("projects/second-source/README.md"))
+        english, _ = split_markdown(combined)
+        self.assertEqual(english.count(discussion["text"]), 1)
+        self.assertEqual(json.loads(self.read("projects/agibot-d1/progress.json")), progress)
+
     def test_overview_is_brief_and_combined_report_includes_all_projects(self):
         combined = build(ROOT, self.root)
         self.assertFalse((self.root / "project.md").exists())

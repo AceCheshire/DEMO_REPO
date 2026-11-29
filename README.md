@@ -28,7 +28,7 @@ The team outlined a multi-quadruped stair-climbing benchmark for water delivery 
 
 ## Research log
 
-**2026-11-29** · Completed the prototype evaluation in simulation. At a 0.56 m/s command, the policy completed 10 of 10 ascents on 16 cm risers with a 5 kg payload.
+**2026-11-29** · Evaluated the fixed 0.56 m/s policy in CUDA PhysX with a 5 kg payload on 16 cm risers. At commands of 0.60, 0.62, and 0.64 m/s, it completed 9/10, 6/10, and 6/10 ascents, respectively. At 0.60 m/s, the policy met the repeatability threshold and averaged 0.576 m/s across completed ascents.
 
 **2026-11-28** · Discussed the research direction and outlined a public benchmark for multi-robot stair-climbing and water delivery.
 
@@ -68,7 +68,7 @@ The team outlined a multi-quadruped stair-climbing benchmark for water delivery 
 
 ## 研究日志
 
-**2026-11-29** · 完成原型的仿真评估。在 0.56 米/秒的速度指令下，机器人背负 5 公斤，连续 10 次尝试均走完了台阶高 16 厘米的楼梯。
+**2026-11-29** · 我们固定使用 0.56 米/秒阶段的策略，在 CUDA PhysX 中测试负重 5 公斤、台阶高 16 厘米时的爬楼表现。速度指令为 0.60、0.62 和 0.64 米/秒时，十次试验分别成功 9、6 和 6 次。其中仅 0.60 米/秒档位达到重复性标准，成功试次在楼梯段的平均实测速度为 0.576 米/秒。
 
 **2026-11-28** · 团队讨论了下一阶段的研究方向，并初步拟定了多机器人爬楼送水的公开基准方案。
 

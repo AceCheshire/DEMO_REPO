@@ -190,6 +190,13 @@ def build(root, output, payload=None):
             raise ValueError("The revision already exists with different content. Increase the revision.")
 
     site = read_json(root / "config/site.json")
+    for source_id, exclusions in site.get("research_log_exclusions", {}).items():
+        if source_id in records:
+            progress = records[source_id]
+            records[source_id] = {
+                **progress,
+                "updates": [update for update in progress["updates"] if update not in exclusions],
+            }
     translation_path = root / "config/zh-CN.json"
     translations = read_json(translation_path) if translation_path.is_file() else {}
     chinese_sources = {source_id: translations.get(source_id, {}).get("name", name) for source_id, name in sources.items()}

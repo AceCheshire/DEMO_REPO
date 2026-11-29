@@ -75,8 +75,8 @@ HTML = """<!doctype html>
   img {{ display: block; max-width: 100%; height: auto; margin: 1.75rem 0; }}
   table {{ border-collapse: collapse; width: 100%; }}
   th, td {{ text-align: left; padding: .5rem .75rem; border: 1px solid var(--rule); overflow-wrap: anywhere; }}
-  .recordings {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    gap: 1rem; margin: 1rem 0 1.5rem; }}
+  .recordings {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(.5rem, 2vw, 1rem); margin: 1rem 0 1.5rem; }}
   .recordings figure {{ min-width: 0; margin: 0; }}
   .recordings video {{ display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
     border-radius: .55rem; background: #0c1b19; }}

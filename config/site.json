@@ -8,19 +8,32 @@
   "recordings": {
     "agibot-d1-sim": [
       {
-        "file": "d1-0.40mps-5kg-physx.mp4",
-        "en": "0.40 m/s command · 5 kg payload",
-        "zh-CN": "指令速度 0.40 米/秒 · 负载 5 公斤"
+        "file": "d1-policy-0.56mps-cmd-0.60mps-5kg-physx.mp4",
+        "en": "0.60 m/s command · Completed ascent",
+        "zh-CN": "指令速度 0.60 米/秒 · 成功登顶"
       },
       {
-        "file": "d1-0.56mps-5kg-physx.mp4",
-        "en": "0.56 m/s command · 5 kg payload",
-        "zh-CN": "指令速度 0.56 米/秒 · 负载 5 公斤"
+        "file": "d1-policy-0.56mps-cmd-0.62mps-5kg-physx.mp4",
+        "en": "0.62 m/s command · Completed ascent",
+        "zh-CN": "指令速度 0.62 米/秒 · 成功登顶"
       },
       {
-        "file": "d1-0.60mps-5kg-physx.mp4",
-        "en": "0.60 m/s command · 5 kg payload",
-        "zh-CN": "指令速度 0.60 米/秒 · 负载 5 公斤"
+        "file": "d1-policy-0.56mps-cmd-0.64mps-5kg-physx.mp4",
+        "en": "0.64 m/s command · Completed ascent",
+        "zh-CN": "指令速度 0.64 米/秒 · 成功登顶"
+      },
+      {
+        "file": "d1-policy-0.56mps-cmd-0.64mps-5kg-physx-failed.mp4",
+        "en": "0.64 m/s command · Failed ascent (base contact)",
+        "zh-CN": "指令速度 0.64 米/秒 · 机身触碰台阶，爬楼失败"
+      }
+    ]
+  },
+  "research_log_exclusions": {
+    "agibot-d1": [
+      {
+        "date": "2026-11-28",
+        "text": "Discussed the research direction and outlined a public benchmark for multi-robot stair-climbing and water delivery."
       }
     ]
   }
