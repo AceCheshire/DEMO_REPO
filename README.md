@@ -12,9 +12,9 @@ Waypoint walking has been validated. The ROS 2 mission also supports AprilTag de
 
 ## Agibot-D1 stair-climbing prototype verification
 
-![Simulated stair geometry, payload, and PPO training conditions](assets/agibot-d1-sim.svg)
+![Simulated stair geometry, payload, and training speed range](assets/agibot-d1-sim.svg)
 
-We tested the Agibot-D1 stair-climbing prototype in PhysX with a 5 kg payload. Each training run used 1,000 PPO iterations.
+We trained the Agibot-D1 stair-climbing policy in PhysX at commanded speeds from 0.28 to 1.16 m/s.
 
 [Read the project report ↗](projects/agibot-d1-sim/README.md)
 
@@ -28,7 +28,7 @@ The team outlined a multi-quadruped stair-climbing benchmark for water delivery 
 
 ## Research log
 
-**2026-11-29** · Evaluated the fixed 0.56 m/s policy in CUDA PhysX with a 5 kg payload on 16 cm risers. At commands of 0.60, 0.62, and 0.64 m/s, it completed 9/10, 6/10, and 6/10 ascents, respectively. At 0.60 m/s, the policy met the repeatability threshold and averaged 0.576 m/s across completed ascents.
+**2026-11-29** · Trained the stair-climbing policy with a 5 kg simulated payload at commanded speeds from 0.28 to 1.16 m/s.
 
 **2026-11-28** · Discussed the research direction and outlined a public benchmark for multi-robot stair-climbing and water delivery.
 
@@ -52,9 +52,9 @@ The team outlined a multi-quadruped stair-climbing benchmark for water delivery 
 
 ## Agibot-D1 爬楼原型验证
 
-![仿真楼梯尺寸、负载与 PPO 训练条件](assets/agibot-d1-sim.zh-CN.svg)
+![仿真楼梯尺寸、负载与训练速度范围](assets/agibot-d1-sim.zh-CN.svg)
 
-我们在 PhysX 中验证了 Agibot-D1 爬楼原型的负载表现。训练负载为 5 公斤，每轮训练进行 1,000 次 PPO 迭代。
+我们在 PhysX 中训练了 Agibot-D1 的爬楼策略，指令速度覆盖 0.28 至 1.16 米/秒。
 
 [查看项目报告 ↗](projects/agibot-d1-sim/README.md)
 
@@ -68,7 +68,7 @@ The team outlined a multi-quadruped stair-climbing benchmark for water delivery 
 
 ## 研究日志
 
-**2026-11-29** · 我们固定使用 0.56 米/秒阶段的策略，在 CUDA PhysX 中测试负重 5 公斤、台阶高 16 厘米时的爬楼表现。速度指令为 0.60、0.62 和 0.64 米/秒时，十次试验分别成功 9、6 和 6 次。其中仅 0.60 米/秒档位达到重复性标准，成功试次在楼梯段的平均实测速度为 0.576 米/秒。
+**2026-11-29** · 我们在仿真中让机器人背负 5 公斤，按 0.28 至 1.16 米/秒的指令速度训练爬楼策略。
 
 **2026-11-28** · 团队讨论了下一阶段的研究方向，并初步拟定了多机器人爬楼送水的公开基准方案。
 

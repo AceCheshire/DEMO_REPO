@@ -56,7 +56,7 @@ def append_figure(lines, source_id, language, asset_prefix=""):
         alt = MILESTONE_ALT
         asset = milestone_asset(language)
     elif source_id == SIMULATION_PROJECT:
-        alt = "Simulated stair geometry, payload, and PPO training conditions"
+        alt = "Simulated stair geometry, payload, and training speed range"
         asset = simulation_asset(language)
     elif source_id == RESPONSIBILITY_PROJECT:
         alt = "Research workstreams and team responsibilities"
@@ -132,7 +132,7 @@ def overview(site, sources, records, reports, language, full=False):
             append_project_details(lines, source_id, progress, reports.get(source_id, {}), language, "###")
             recordings = site.get("recordings", {}).get(source_id, [])
             if recordings:
-                lines.extend(["", f"### {label(language, 'Simulation recordings')}", "", "```recordings"])
+                lines.extend(["", f"### {label(language, 'Simulation footage')}", "", "```recordings"])
                 lines.extend(f"{clip['file']}\t{clip[language]}" for clip in recordings)
                 lines.append("```")
         elif progress:

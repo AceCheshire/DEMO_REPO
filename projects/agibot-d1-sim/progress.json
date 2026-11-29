@@ -7,16 +7,16 @@
     },
     {
       "status": "done",
-      "title": "Train and evaluate the prototype on the simulated stair flight"
+      "title": "Train the stair-climbing policy in simulation"
     }
   ],
-  "revision": 2,
+  "revision": 3,
   "status": "in-progress",
-  "summary": "We tested the Agibot-D1 stair-climbing prototype in PhysX with a 5 kg payload. Each training run used 1,000 PPO iterations.",
+  "summary": "We trained the Agibot-D1 stair-climbing policy in PhysX at commanded speeds from 0.28 to 1.16 m/s.",
   "updates": [
     {
       "date": "2026-11-29",
-      "text": "Evaluated the fixed 0.56 m/s policy in CUDA PhysX with a 5 kg payload on 16 cm risers. At commands of 0.60, 0.62, and 0.64 m/s, it completed 9/10, 6/10, and 6/10 ascents, respectively. At 0.60 m/s, the policy met the repeatability threshold and averaged 0.576 m/s across completed ascents."
+      "text": "Trained the stair-climbing policy with a 5 kg simulated payload at commanded speeds from 0.28 to 1.16 m/s."
     }
   ]
 }

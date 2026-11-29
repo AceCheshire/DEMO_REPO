@@ -78,6 +78,7 @@ HTML = """<!doctype html>
   .recordings {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(.5rem, 2vw, 1rem); margin: 1rem 0 1.5rem; }}
   .recordings figure {{ min-width: 0; margin: 0; }}
+  .recordings figure:only-child {{ grid-column: 1 / -1; }}
   .recordings video {{ display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
     border-radius: .55rem; background: #0c1b19; }}
   .recordings figcaption {{ margin: .4rem 0 0; font-size: .9rem; }}

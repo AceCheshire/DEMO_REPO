@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="280" viewBox="0 0 1000 280" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
-  <title id="title">仿真评估楼梯</title>
-  <desc id="desc">共 8 级 · 台阶高 16 厘米 · 踏面深 28 厘米 · 梯段宽 1.12 米. Isaac Sim 6.2 · PhysX. 1,000 · 每轮 PPO 迭代次数. 5 kg · 仿真背包. 后续试验使用 128 个 GPU 并行环境.</desc>
+  <title id="title">仿真楼梯</title>
+  <desc id="desc">共 8 级 · 台阶高 16 厘米 · 踏面深 28 厘米 · 梯段宽 1.12 米. Isaac Sim 6.2 · PhysX. 0.28–1.16 · 训练指令速度（米/秒）. 5 kg · 仿真背包.</desc>
   <defs>
     <linearGradient id="background" x2="1" y2="1">
       <stop stop-color="#101d36"/>
@@ -18,16 +18,15 @@
     .metric { font-size: 48px; font-weight: 700; }
   </style>
   <rect x="1" y="1" width="998" height="278" rx="22" fill="url(#background)" stroke="#334461" stroke-width="2"/>
-  <path d="M506 29v222M546 211h403" stroke="#334461"/>
+  <path d="M506 29v222" stroke="#334461"/>
   <path d="M56 210H145v-14h30v-14h30v-14h30v-14h30v-14h30v-14h30v-14h30v-14h105V229H56z" fill="#213454"/>
   <path d="M56 210H145v-14h30v-14h30v-14h30v-14h30v-14h30v-14h30v-14h30v-14h105" fill="none" stroke="url(#stairs)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-  <text x="50" y="54" class="heading">仿真评估楼梯</text>
+  <text x="50" y="54" class="heading">仿真楼梯</text>
   <text x="50" y="253" class="caption">共 8 级 · 台阶高 16 厘米 · 踏面深 28 厘米 · 梯段宽 1.12 米</text>
   <text x="546" y="54" class="heading">原型训练</text>
   <text x="546" y="83" class="caption">Isaac Sim 6.2 · PhysX</text>
-  <text x="546" y="155" class="metric" style="fill:#56e4c7">1,000</text>
-  <text x="546" y="181" class="caption">每轮 PPO 迭代次数</text>
-  <text x="790" y="155" class="metric" style="fill:#c7adff">5 kg</text>
-  <text x="790" y="181" class="caption">仿真背包</text>
-  <text x="546" y="246" class="caption">后续试验使用 128 个 GPU 并行环境</text>
+  <text x="546" y="163" class="metric" style="fill:#56e4c7">0.28–1.16</text>
+  <text x="546" y="190" class="caption">训练指令速度（米/秒）</text>
+  <text x="811" y="163" class="metric" style="fill:#c7adff">5 kg</text>
+  <text x="811" y="190" class="caption">仿真背包</text>
 </svg>

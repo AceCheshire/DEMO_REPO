@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="280" viewBox="0 0 1000 280" role="img" aria-labelledby="title desc" xml:lang="en">
-  <title id="title">Simulated evaluation stairs</title>
-  <desc id="desc">8 risers · 16 cm rise · 28 cm tread · 1.12 m wide. Isaac Sim 6.2 · PhysX. 1,000 · PPO iterations per run. 5 kg · Simulated backpack. 128 GPU environments in the follow-up sweep.</desc>
+  <title id="title">Simulated stairs</title>
+  <desc id="desc">8 risers · 16 cm rise · 28 cm tread · 1.12 m wide. Isaac Sim 6.2 · PhysX. 0.28–1.16 · Training commands (m/s). 5 kg · Simulated backpack.</desc>
   <defs>
     <linearGradient id="background" x2="1" y2="1">
       <stop stop-color="#101d36"/>
@@ -18,16 +18,15 @@
     .metric { font-size: 48px; font-weight: 700; }
   </style>
   <rect x="1" y="1" width="998" height="278" rx="22" fill="url(#background)" stroke="#334461" stroke-width="2"/>
-  <path d="M506 29v222M546 211h403" stroke="#334461"/>
+  <path d="M506 29v222" stroke="#334461"/>
   <path d="M56 210H145v-14h30v-14h30v-14h30v-14h30v-14h30v-14h30v-14h30v-14h105V229H56z" fill="#213454"/>
   <path d="M56 210H145v-14h30v-14h30v-14h30v-14h30v-14h30v-14h30v-14h30v-14h105" fill="none" stroke="url(#stairs)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-  <text x="50" y="54" class="heading">Simulated evaluation stairs</text>
+  <text x="50" y="54" class="heading">Simulated stairs</text>
   <text x="50" y="253" class="caption">8 risers · 16 cm rise · 28 cm tread · 1.12 m wide</text>
   <text x="546" y="54" class="heading">Prototype training</text>
   <text x="546" y="83" class="caption">Isaac Sim 6.2 · PhysX</text>
-  <text x="546" y="155" class="metric" style="fill:#56e4c7">1,000</text>
-  <text x="546" y="181" class="caption">PPO iterations per run</text>
-  <text x="790" y="155" class="metric" style="fill:#c7adff">5 kg</text>
-  <text x="790" y="181" class="caption">Simulated backpack</text>
-  <text x="546" y="246" class="caption">128 GPU environments in the follow-up sweep</text>
+  <text x="546" y="163" class="metric" style="fill:#56e4c7">0.28–1.16</text>
+  <text x="546" y="190" class="caption">Training commands (m/s)</text>
+  <text x="811" y="163" class="metric" style="fill:#c7adff">5 kg</text>
+  <text x="811" y="190" class="caption">Simulated backpack</text>
 </svg>

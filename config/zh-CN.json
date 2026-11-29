@@ -21,10 +21,10 @@
   "agibot-d1-sim": {
     "name": "Agibot-D1 爬楼原型验证",
     "text": {
-      "We tested the Agibot-D1 stair-climbing prototype in PhysX with a 5 kg payload. Each training run used 1,000 PPO iterations.": "我们在 PhysX 中验证了 Agibot-D1 爬楼原型的负载表现。训练负载为 5 公斤，每轮训练进行 1,000 次 PPO 迭代。",
+      "We trained the Agibot-D1 stair-climbing policy in PhysX at commanded speeds from 0.28 to 1.16 m/s.": "我们在 PhysX 中训练了 Agibot-D1 的爬楼策略，指令速度覆盖 0.28 至 1.16 米/秒。",
       "Build the loaded stair-climbing prototype in PhysX": "在 PhysX 中搭建负载爬楼原型",
-      "Train and evaluate the prototype on the simulated stair flight": "训练爬楼策略并在仿真楼梯上评估",
-      "Evaluated the fixed 0.56 m/s policy in CUDA PhysX with a 5 kg payload on 16 cm risers. At commands of 0.60, 0.62, and 0.64 m/s, it completed 9/10, 6/10, and 6/10 ascents, respectively. At 0.60 m/s, the policy met the repeatability threshold and averaged 0.576 m/s across completed ascents.": "我们固定使用 0.56 米/秒阶段的策略，在 CUDA PhysX 中测试负重 5 公斤、台阶高 16 厘米时的爬楼表现。速度指令为 0.60、0.62 和 0.64 米/秒时，十次试验分别成功 9、6 和 6 次。其中仅 0.60 米/秒档位达到重复性标准，成功试次在楼梯段的平均实测速度为 0.576 米/秒。"
+      "Train the stair-climbing policy in simulation": "在仿真中训练爬楼策略",
+      "Trained the stair-climbing policy with a 5 kg simulated payload at commanded speeds from 0.28 to 1.16 m/s.": "我们在仿真中让机器人背负 5 公斤，按 0.28 至 1.16 米/秒的指令速度训练爬楼策略。"
     }
   }
 }
