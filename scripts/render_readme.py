@@ -55,6 +55,9 @@ HTML = """<!doctype html>
     .report-backdrop + .report-card {{ background: var(--glass);
       -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }}
   }}
+  .report-card.report-intro {{
+    -webkit-mask-image: linear-gradient(to bottom, #000 var(--intro-clear), transparent var(--intro-hidden));
+    mask-image: linear-gradient(to bottom, #000 var(--intro-clear), transparent var(--intro-hidden)); }}
   .report-toolbar {{ display: flex; justify-content: end; margin: 0 0 1.3rem; }}
   .language-menu {{ position: relative; font-size: .95rem; }}
   .language-menu summary {{ display: flex; gap: .65rem; align-items: center; list-style: none;
@@ -74,7 +77,16 @@ HTML = """<!doctype html>
   h2 > a[href^="#"] {{ color: inherit; text-decoration: none; }}
   h2 > a[href^="#"]:is(:hover, :focus-visible) {{ text-decoration: underline; }}
   p {{ max-width: 72ch; }}
-  p:has(> img) {{ max-width: none; }}
+  .report-card p:has(> img) {{ max-width: none; margin: 1.75rem 0; }}
+  .report-card p > img {{ width: 100%; margin: 0; border-radius: clamp(.65rem, 1.5vw, 1rem);
+    --picture-feather: clamp(1rem, 3.6vw, 2.25rem);
+    --picture-feather-y: min(var(--picture-feather), 12%);
+    --picture-mask: linear-gradient(to right, transparent, #000 var(--picture-feather),
+      #000 calc(100% - var(--picture-feather)), transparent),
+      linear-gradient(to bottom, transparent, #000 var(--picture-feather-y),
+      #000 calc(100% - var(--picture-feather-y)), transparent);
+    -webkit-mask-image: var(--picture-mask); -webkit-mask-composite: source-in;
+    mask-image: var(--picture-mask); mask-composite: intersect; }}
   img {{ display: block; max-width: 100%; height: auto; margin: 1.75rem 0; }}
   table {{ border-collapse: collapse; width: 100%; }}
   th, td {{ text-align: left; padding: .5rem .75rem; border: 1px solid var(--rule); overflow-wrap: anywhere; }}
@@ -87,6 +99,14 @@ HTML = """<!doctype html>
   .recordings figcaption {{ margin: .4rem 0 0; font-size: .9rem; }}
   @media screen and (prefers-reduced-motion: no-preference) {{
     .report-picture {{ transform-origin: center; }}
+    .report-card p:has(> img) {{ transition: transform 350ms cubic-bezier(.2, .75, .25, 1); }}
+  }}
+  @media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {{
+    .report-card p:has(> img):hover {{ transform: translateY(-2px); }}
+  }}
+  @media print {{
+    .report-card.report-intro {{ -webkit-mask-image: none; mask-image: none; }}
+    .report-card p > img {{ -webkit-mask-image: none; mask-image: none; }}
   }}
 </style>
 </head>
@@ -129,6 +149,14 @@ TEXT_MOTION = """<script>
 
   const running = new Map();
   const items = new Map();
+  const introStart = window.innerHeight * .62;
+  let introActive = motion.matches && window.scrollY === 0 && !window.location.hash;
+  if (introActive) {
+    const top = card.getBoundingClientRect().top;
+    card.style.setProperty("--intro-clear", `${Math.max(0, introStart - top)}px`);
+    card.style.setProperty("--intro-hidden", `${Math.max(0, window.innerHeight * .9 - top)}px`);
+    card.classList.add("report-intro");
+  }
   let section = {picture: null};
   card.querySelectorAll("h1, h2, h3, h4, h5, h6, p, li, th, td, figcaption, img").forEach(element => {
     if (element.closest(".report-toolbar") || element.querySelector("img, video, svg, p, ul, ol")) return;
@@ -141,7 +169,8 @@ TEXT_MOTION = """<script>
     const bounds = element.getBoundingClientRect();
     items.set(element, {
       picture, section,
-      visible: bounds.bottom > 0 && bounds.top < window.innerHeight,
+      revealed: bounds.bottom > 0 && bounds.top < window.innerHeight &&
+        (!introActive || bounds.top < introStart),
     });
   });
 
@@ -150,47 +179,77 @@ TEXT_MOTION = """<script>
     running.delete(element);
   }
 
-  // Effects have a fixed end. The underlying document is always fully visible.
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(({target, isIntersecting, boundingClientRect}) => {
-      const item = items.get(target);
-      if (!isIntersecting) {
-        item.visible = false;
-        stop(target);
-        return;
-      }
-      if (item.visible) return;
-      item.visible = true;
-      if (!motion.matches || target.matches(":focus-within, :target")) return;
+  // Reveal once, then stop observing before transforms can change intersection.
+  // After the opening gesture, the underlying document is always fully visible.
+  function reveal(target, boundingClientRect, animate = true) {
+    const item = items.get(target);
+    if (item.revealed) return;
+    item.revealed = true;
+    observer.unobserve(target);
+    if (!animate || !motion.matches || target.matches(":focus-within, :target")) return;
 
-      const distance = desktop.matches ? 56 : 24;
-      const picture = item.picture;
-      const offset = boundingClientRect.top < 0 ? -distance / 2 : distance;
-      const delay = !picture && running.has(item.section.picture) ? 180 : 0;
-      const animation = target.animate([
-        {opacity: .06, transform: `translateY(${offset}px) scale(${picture ? .96 : 1})`,
-          filter: `blur(${desktop.matches ? 8 : 3}px)`},
-        {offset: .7, opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0)"},
-        {opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0)"},
-      ], {
-        duration: picture ? 1000 : 750,
-        delay, easing: "cubic-bezier(.2, .75, .25, 1)", fill: "backwards",
-      });
-      running.set(target, animation);
-      animation.finished.then(() => {
-        if (running.get(target) === animation) running.delete(target);
-      }, () => {});
+    const largeScreen = desktop.matches;
+    const distance = largeScreen ? 96 : 24;
+    const picture = item.picture;
+    const offset = boundingClientRect.top < 0 ? -distance / 2 : distance;
+    const delay = !picture && running.has(item.section.picture) ? 180 : 0;
+    const animation = target.animate([
+      {opacity: largeScreen ? .02 : .06,
+        transform: `translateY(${offset}px) scale(${picture ? (largeScreen ? .92 : .96) : 1})`,
+        filter: `blur(${largeScreen ? 16 : 3}px)`},
+      {offset: largeScreen ? .85 : .7, opacity: 1,
+        transform: "translateY(0) scale(1)", filter: "blur(0)"},
+      {opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0)"},
+    ], {
+      duration: largeScreen ? (picture ? 1900 : 1500) : (picture ? 1000 : 750),
+      delay, easing: largeScreen ? "cubic-bezier(.22, .55, .3, 1)" : "cubic-bezier(.2, .75, .25, 1)",
+      fill: "backwards",
+    });
+    running.set(target, animation);
+    animation.finished.then(() => {
+      if (running.get(target) === animation) running.delete(target);
+    }, () => {});
+  }
+  const observer = new IntersectionObserver(entries => {
+    if (introActive) return;
+    entries.forEach(({target, isIntersecting, boundingClientRect}) => {
+      if (isIntersecting) reveal(target, boundingClientRect);
     });
   }, {threshold: 0});
-  items.forEach((item, element) => observer.observe(element));
+  items.forEach((item, element) => {
+    if (!item.revealed) observer.observe(element);
+  });
+
+  function releaseIntro(animate = true) {
+    if (!introActive) return;
+    introActive = false;
+    card.classList.remove("report-intro");
+    ["wheel", "touchmove", "scroll"].forEach(name => window.removeEventListener(name, firstScroll));
+    window.removeEventListener("resize", skipIntro);
+    items.forEach((item, element) => {
+      const bounds = element.getBoundingClientRect();
+      if (!item.revealed && bounds.bottom > 0 && bounds.top < window.innerHeight) {
+        reveal(element, bounds, animate);
+      }
+    });
+  }
+  function firstScroll() { releaseIntro(); }
+  function skipIntro() { releaseIntro(false); }
+  if (introActive) {
+    ["wheel", "touchmove", "scroll"].forEach(name =>
+      window.addEventListener(name, firstScroll, {passive: true}));
+    window.addEventListener("resize", skipIntro, {passive: true});
+  }
 
   // Keyboard focus and section links take priority over a reveal in progress.
   card.addEventListener("focusin", event => {
+    releaseIntro(false);
     running.forEach((animation, element) => {
       if (element.contains(event.target)) stop(element);
     });
   });
   function revealTarget() {
+    releaseIntro(false);
     let target;
     try { target = document.getElementById(decodeURIComponent(window.location.hash.slice(1))); }
     catch { return; }
@@ -200,7 +259,10 @@ TEXT_MOTION = """<script>
   }
   window.addEventListener("hashchange", revealTarget);
   motion.addEventListener?.("change", () => {
-    if (!motion.matches) running.forEach((animation, element) => stop(element));
+    if (!motion.matches) {
+      releaseIntro(false);
+      running.forEach((animation, element) => stop(element));
+    }
   });
 })();
 </script>"""
@@ -226,7 +288,7 @@ def link_section_headings(tokens):
         opening.attrSet("id", anchor)
         used_ids.add(anchor)
 
-        if not any(child.type == "link_open" for child in children):
+        if opening.tag == "h2" and not any(child.type == "link_open" for child in children):
             link = Token("link_open", "a", 1)
             link.attrSet("href", f"#{quote(anchor)}")
             inline.children = [link, *children, Token("link_close", "a", -1)]

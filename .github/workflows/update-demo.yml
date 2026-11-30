@@ -51,6 +51,7 @@ jobs:
           preview="$RUNNER_TEMP/readme-preview"
           mkdir -p "$preview"
           cp -R assets "$preview/"
+          python3 scripts/style_site_images.py assets "$preview/assets"
           render() {
             python3 scripts/render_readme.py "$1" "$2" --html-links \
               --background "$preview/assets/report-background.webp"
