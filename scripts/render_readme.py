@@ -88,11 +88,15 @@ HTML = """<!doctype html>
   @media screen and (prefers-reduced-motion: no-preference) {{
     .report-card h1 {{ animation: report-title-arrival 1100ms cubic-bezier(.2, .8, .2, 1); }}
     @keyframes report-title-arrival {{
-      from {{ opacity: .05; transform: translateY(28px); filter: blur(6px); }}
+      from {{ opacity: .05; transform: translateY(var(--title-lift, 28px));
+        filter: blur(var(--title-blur, 6px)); }}
     }}
     .report-text {{ opacity: var(--report-text-opacity, 1); translate: var(--report-text-offset, none);
       filter: var(--report-text-focus, none); }}
     .report-text:is(:focus-within, :target) {{ opacity: 1; filter: none; animation: none; }}
+  }}
+  @media screen and (min-width: 64rem) and (prefers-reduced-motion: no-preference) {{
+    .report-card h1 {{ --title-lift: 64px; --title-blur: 14px; animation-duration: 1800ms; }}
   }}
 </style>
 </head>
@@ -129,6 +133,7 @@ if (new URLSearchParams(window.location.search).get('lang') === 'zh-CN') {
 TEXT_MOTION = """<script>
 (() => {
   const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+  const desktop = window.matchMedia("(min-width: 64rem)");
   const card = document.querySelector(".report-card");
   const blocks = Array.from(card.querySelectorAll("h1, h2, h3, h4, h5, h6, p, li, th, td, figcaption"))
     .filter(element => !element.querySelector("img, video, svg, p, ul, ol"))
@@ -143,7 +148,13 @@ TEXT_MOTION = """<script>
     if (!motion.matches) return;
 
     const viewportHeight = window.innerHeight;
-    const fadeDistance = Math.min(240, Math.max(88, viewportHeight * .28));
+    const fadeDistance = desktop.matches
+      ? Math.min(360, viewportHeight * .36)
+      : Math.min(240, Math.max(88, viewportHeight * .28));
+    const enterOffset = desktop.matches ? 80 : 30;
+    const exitOffset = desktop.matches ? -44 : -18;
+    const opacityDrop = desktop.matches ? .98 : .92;
+    const blurRadius = desktop.matches ? 10 : 4;
     const bounds = blocks.map(({element}) => element.getBoundingClientRect());
 
     blocks.forEach((block, index) => {
@@ -155,14 +166,14 @@ TEXT_MOTION = """<script>
       const progress = Math.max(0, Math.min(1, (Math.min(fromTop, fromBottom) - inset) / fadeDistance));
       const eased = progress * progress * (3 - 2 * progress);
       const fade = Math.round((1 - eased) * 96) / 96;
-      const offset = Math.round(fade * (fromTop < fromBottom ? -18 : 30));
+      const offset = Math.round(fade * (fromTop < fromBottom ? exitOffset : enterOffset));
       if (fade === block.fade && offset === block.offset) return;
 
       block.fade = fade;
       block.offset = offset;
-      block.element.style.setProperty("--report-text-opacity", (1 - .92 * fade).toFixed(3));
+      block.element.style.setProperty("--report-text-opacity", (1 - opacityDrop * fade).toFixed(3));
       block.element.style.setProperty("--report-text-offset", offset ? `0 ${offset}px` : "none");
-      block.element.style.setProperty("--report-text-focus", fade ? `blur(${(fade * fade * 4).toFixed(2)}px)` : "none");
+      block.element.style.setProperty("--report-text-focus", fade ? `blur(${(fade * fade * blurRadius).toFixed(2)}px)` : "none");
     });
   }
 
