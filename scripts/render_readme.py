@@ -86,9 +86,9 @@ HTML = """<!doctype html>
     border-radius: .55rem; background: #0c1b19; }}
   .recordings figcaption {{ margin: .4rem 0 0; font-size: .9rem; }}
   @media screen and (prefers-reduced-motion: no-preference) {{
-    .report-card h1 {{ animation: report-title-arrival 680ms cubic-bezier(.2, .8, .2, 1); }}
+    .report-card h1 {{ animation: report-title-arrival 1100ms cubic-bezier(.2, .8, .2, 1); }}
     @keyframes report-title-arrival {{
-      from {{ opacity: .22; transform: translateY(10px); }}
+      from {{ opacity: .05; transform: translateY(28px); filter: blur(6px); }}
     }}
     .report-text {{ opacity: var(--report-text-opacity, 1); translate: var(--report-text-offset, none);
       filter: var(--report-text-focus, none); }}
@@ -143,7 +143,7 @@ TEXT_MOTION = """<script>
     if (!motion.matches) return;
 
     const viewportHeight = window.innerHeight;
-    const fadeDistance = Math.min(132, Math.max(56, viewportHeight * .16));
+    const fadeDistance = Math.min(240, Math.max(88, viewportHeight * .28));
     const bounds = blocks.map(({element}) => element.getBoundingClientRect());
 
     blocks.forEach((block, index) => {
@@ -154,15 +154,15 @@ TEXT_MOTION = """<script>
       const inset = Math.min(height * .4, 30);
       const progress = Math.max(0, Math.min(1, (Math.min(fromTop, fromBottom) - inset) / fadeDistance));
       const eased = progress * progress * (3 - 2 * progress);
-      const fade = Math.round((1 - eased) * 48) / 48;
-      const offset = Math.round(fade * (fromTop < fromBottom ? -6 : 10));
+      const fade = Math.round((1 - eased) * 96) / 96;
+      const offset = Math.round(fade * (fromTop < fromBottom ? -18 : 30));
       if (fade === block.fade && offset === block.offset) return;
 
       block.fade = fade;
       block.offset = offset;
-      block.element.style.setProperty("--report-text-opacity", (1 - .65 * fade).toFixed(3));
+      block.element.style.setProperty("--report-text-opacity", (1 - .92 * fade).toFixed(3));
       block.element.style.setProperty("--report-text-offset", offset ? `0 ${offset}px` : "none");
-      block.element.style.setProperty("--report-text-focus", fade ? `blur(${(fade * fade * 1.35).toFixed(2)}px)` : "none");
+      block.element.style.setProperty("--report-text-focus", fade ? `blur(${(fade * fade * 4).toFixed(2)}px)` : "none");
     });
   }
 
