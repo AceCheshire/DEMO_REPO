@@ -86,17 +86,7 @@ HTML = """<!doctype html>
     border-radius: .55rem; background: #0c1b19; }}
   .recordings figcaption {{ margin: .4rem 0 0; font-size: .9rem; }}
   @media screen and (prefers-reduced-motion: no-preference) {{
-    .report-card h1 {{ animation: report-title-arrival 1100ms cubic-bezier(.2, .8, .2, 1); }}
-    @keyframes report-title-arrival {{
-      from {{ opacity: .05; transform: translateY(var(--title-lift, 28px));
-        filter: blur(var(--title-blur, 6px)); }}
-    }}
-    .report-text {{ opacity: var(--report-text-opacity, 1); translate: var(--report-text-offset, none);
-      filter: var(--report-text-focus, none); }}
-    .report-text:is(:focus-within, :target) {{ opacity: 1; filter: none; animation: none; }}
-  }}
-  @media screen and (min-width: 64rem) and (prefers-reduced-motion: no-preference) {{
-    .report-card h1 {{ --title-lift: 64px; --title-blur: 14px; animation-duration: 1800ms; }}
+    .report-picture {{ transform-origin: center; }}
   }}
 </style>
 </head>
@@ -132,61 +122,86 @@ if (new URLSearchParams(window.location.search).get('lang') === 'zh-CN') {
 
 TEXT_MOTION = """<script>
 (() => {
+  const card = document.querySelector(".report-card");
   const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
   const desktop = window.matchMedia("(min-width: 64rem)");
-  const card = document.querySelector(".report-card");
-  const blocks = Array.from(card.querySelectorAll("h1, h2, h3, h4, h5, h6, p, li, th, td, figcaption"))
-    .filter(element => !element.querySelector("img, video, svg, p, ul, ol"))
-    .map(element => {
-      element.classList.add("report-text");
-      return {element, offset: 0, fade: 0};
+  if (!card || !("IntersectionObserver" in window) || !("animate" in Element.prototype)) return;
+
+  const running = new Map();
+  const items = new Map();
+  let section = {picture: null};
+  card.querySelectorAll("h1, h2, h3, h4, h5, h6, p, li, th, td, figcaption, img").forEach(element => {
+    if (element.closest(".report-toolbar") || element.querySelector("img, video, svg, p, ul, ol")) return;
+    if (element.tagName === "H2") section = {picture: null};
+    const picture = element.tagName === "IMG";
+    if (picture) {
+      element.classList.add("report-picture");
+      section.picture = element;
+    }
+    const bounds = element.getBoundingClientRect();
+    items.set(element, {
+      picture, section,
+      visible: bounds.bottom > 0 && bounds.top < window.innerHeight,
     });
-  let frame = null;
+  });
 
-  function update() {
-    frame = null;
-    if (!motion.matches) return;
-
-    const viewportHeight = window.innerHeight;
-    const fadeDistance = desktop.matches
-      ? Math.min(360, viewportHeight * .36)
-      : Math.min(240, Math.max(88, viewportHeight * .28));
-    const enterOffset = desktop.matches ? 80 : 30;
-    const exitOffset = desktop.matches ? -44 : -18;
-    const opacityDrop = desktop.matches ? .98 : .92;
-    const blurRadius = desktop.matches ? 10 : 4;
-    const bounds = blocks.map(({element}) => element.getBoundingClientRect());
-
-    blocks.forEach((block, index) => {
-      const {top, bottom, height} = bounds[index];
-      // Remove the previous visual shift before measuring distance from each viewport edge.
-      const fromTop = bottom - block.offset;
-      const fromBottom = viewportHeight - top + block.offset;
-      const inset = Math.min(height * .4, 30);
-      const progress = Math.max(0, Math.min(1, (Math.min(fromTop, fromBottom) - inset) / fadeDistance));
-      const eased = progress * progress * (3 - 2 * progress);
-      const fade = Math.round((1 - eased) * 96) / 96;
-      const offset = Math.round(fade * (fromTop < fromBottom ? exitOffset : enterOffset));
-      if (fade === block.fade && offset === block.offset) return;
-
-      block.fade = fade;
-      block.offset = offset;
-      block.element.style.setProperty("--report-text-opacity", (1 - opacityDrop * fade).toFixed(3));
-      block.element.style.setProperty("--report-text-offset", offset ? `0 ${offset}px` : "none");
-      block.element.style.setProperty("--report-text-focus", fade ? `blur(${(fade * fade * blurRadius).toFixed(2)}px)` : "none");
-    });
+  function stop(element) {
+    running.get(element)?.cancel();
+    running.delete(element);
   }
 
-  function schedule() {
-    if (motion.matches && frame === null) frame = window.requestAnimationFrame(update);
-  }
+  // Effects have a fixed end. The underlying document is always fully visible.
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(({target, isIntersecting, boundingClientRect}) => {
+      const item = items.get(target);
+      if (!isIntersecting) {
+        item.visible = false;
+        stop(target);
+        return;
+      }
+      if (item.visible) return;
+      item.visible = true;
+      if (!motion.matches || target.matches(":focus-within, :target")) return;
 
-  window.addEventListener("scroll", schedule, {passive: true});
-  window.addEventListener("resize", schedule);
-  window.addEventListener("pageshow", schedule);
-  motion.addEventListener?.("change", schedule);
-  if ("ResizeObserver" in window) new ResizeObserver(schedule).observe(card);
-  schedule();
+      const distance = desktop.matches ? 56 : 24;
+      const picture = item.picture;
+      const offset = boundingClientRect.top < 0 ? -distance / 2 : distance;
+      const delay = !picture && running.has(item.section.picture) ? 180 : 0;
+      const animation = target.animate([
+        {opacity: .06, transform: `translateY(${offset}px) scale(${picture ? .96 : 1})`,
+          filter: `blur(${desktop.matches ? 8 : 3}px)`},
+        {offset: .7, opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0)"},
+        {opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0)"},
+      ], {
+        duration: picture ? 1000 : 750,
+        delay, easing: "cubic-bezier(.2, .75, .25, 1)", fill: "backwards",
+      });
+      running.set(target, animation);
+      animation.finished.then(() => {
+        if (running.get(target) === animation) running.delete(target);
+      }, () => {});
+    });
+  }, {threshold: 0});
+  items.forEach((item, element) => observer.observe(element));
+
+  // Keyboard focus and section links take priority over a reveal in progress.
+  card.addEventListener("focusin", event => {
+    running.forEach((animation, element) => {
+      if (element.contains(event.target)) stop(element);
+    });
+  });
+  function revealTarget() {
+    let target;
+    try { target = document.getElementById(decodeURIComponent(window.location.hash.slice(1))); }
+    catch { return; }
+    running.forEach((animation, element) => {
+      if (target && (element.contains(target) || target.contains(element))) stop(element);
+    });
+  }
+  window.addEventListener("hashchange", revealTarget);
+  motion.addEventListener?.("change", () => {
+    if (!motion.matches) running.forEach((animation, element) => stop(element));
+  });
 })();
 </script>"""
 
