@@ -85,6 +85,15 @@ HTML = """<!doctype html>
   .recordings video {{ display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
     border-radius: .55rem; background: #0c1b19; }}
   .recordings figcaption {{ margin: .4rem 0 0; font-size: .9rem; }}
+  @media screen and (prefers-reduced-motion: no-preference) {{
+    .report-card h1 {{ animation: report-title-arrival 680ms cubic-bezier(.2, .8, .2, 1); }}
+    @keyframes report-title-arrival {{
+      from {{ opacity: .22; transform: translateY(10px); }}
+    }}
+    .report-text {{ opacity: var(--report-text-opacity, 1); translate: var(--report-text-offset, none);
+      filter: var(--report-text-focus, none); }}
+    .report-text:is(:focus-within, :target) {{ opacity: 1; filter: none; animation: none; }}
+  }}
 </style>
 </head>
 <body>
@@ -94,6 +103,7 @@ HTML = """<!doctype html>
 {body}
 </main>
 {script}
+{text_motion}
 </body>
 </html>
 """
@@ -113,6 +123,60 @@ if (new URLSearchParams(window.location.search).get('lang') === 'zh-CN') {
   const target = document.querySelector('link[rel="alternate"][hreflang="zh-CN"]');
   window.location.replace(target.href + window.location.hash);
 }
+</script>"""
+
+
+TEXT_MOTION = """<script>
+(() => {
+  const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+  const card = document.querySelector(".report-card");
+  const blocks = Array.from(card.querySelectorAll("h1, h2, h3, h4, h5, h6, p, li, th, td, figcaption"))
+    .filter(element => !element.querySelector("img, video, svg, p, ul, ol"))
+    .map(element => {
+      element.classList.add("report-text");
+      return {element, offset: 0, fade: 0};
+    });
+  let frame = null;
+
+  function update() {
+    frame = null;
+    if (!motion.matches) return;
+
+    const viewportHeight = window.innerHeight;
+    const fadeDistance = Math.min(132, Math.max(56, viewportHeight * .16));
+    const bounds = blocks.map(({element}) => element.getBoundingClientRect());
+
+    blocks.forEach((block, index) => {
+      const {top, bottom, height} = bounds[index];
+      // Remove the previous visual shift before measuring distance from each viewport edge.
+      const fromTop = bottom - block.offset;
+      const fromBottom = viewportHeight - top + block.offset;
+      const inset = Math.min(height * .4, 30);
+      const progress = Math.max(0, Math.min(1, (Math.min(fromTop, fromBottom) - inset) / fadeDistance));
+      const eased = progress * progress * (3 - 2 * progress);
+      const fade = Math.round((1 - eased) * 48) / 48;
+      const offset = Math.round(fade * (fromTop < fromBottom ? -6 : 10));
+      if (fade === block.fade && offset === block.offset) return;
+
+      block.fade = fade;
+      block.offset = offset;
+      block.element.style.setProperty("--report-text-opacity", (1 - .65 * fade).toFixed(3));
+      block.element.style.setProperty("--report-text-offset", offset ? `0 ${offset}px` : "none");
+      block.element.style.setProperty("--report-text-focus", fade ? `blur(${(fade * fade * 1.35).toFixed(2)}px)` : "none");
+    });
+  }
+
+  function schedule() {
+    if (motion.matches && frame === null) frame = window.requestAnimationFrame(update);
+  }
+
+  window.addEventListener("scroll", schedule, {passive: true});
+  window.addEventListener("resize", schedule);
+  window.addEventListener("pageshow", schedule);
+  motion.addEventListener?.("change", schedule);
+  if ("ResizeObserver" in window) new ResizeObserver(schedule).observe(card);
+  schedule();
+})();
 </script>"""
 
 
@@ -228,7 +292,8 @@ def render_pages(source, output, html_links=False, background=None):
                 script = LEGACY_REDIRECT
         outputs[path] = HTML.format(
             language=language, title=title, body=body, picker=picker, script=script,
-            alternates=alternates, build_id=escape(os.environ.get("GITHUB_RUN_ID", "local")), backdrop=backdrop,
+            alternates=alternates, build_id=escape(os.environ.get("GITHUB_RUN_ID", "local")),
+            backdrop=backdrop, text_motion=TEXT_MOTION,
         )
     return outputs
 
