@@ -18,6 +18,12 @@ Stair 0 training covered commands from 0.28 to 1.16 m/s with a 5 kg payload. Sta
 
 [Read the project report ↗](projects/agibot-d1-sim/README.md)
 
+## December 7, 2026 Research Meeting
+
+![December 7 meeting illustration with a calendar, notes, and a staircase](assets/meeting-2026-12-07-overview.svg)
+
+[Read the project report ↗](projects/meeting-2026-12-07/README.md)
+
 ## Expected Responsibility Division
 
 ![Research workstreams and team responsibilities](assets/responsibility-division.svg)
@@ -27,6 +33,8 @@ The team outlined a multi-quadruped stair-climbing benchmark for water delivery 
 [Read the project report ↗](projects/responsibility-division/README.md)
 
 ## Research log
+
+**2026-12-07** · December 7 research meeting abstracts archived.
 
 **2026-11-29** · Added a ROS 2 launch for Stair 1 in Isaac Sim. The runner loads the selected checkpoint and records ascent and foot-support data in headless simulation.
 
@@ -60,6 +68,12 @@ Stair 0 的训练采用 5 公斤负载，指令速度覆盖 0.28 至 1.16 米/�
 
 [查看项目报告 ↗](projects/agibot-d1-sim/README.md)
 
+## 2026 年 12 月 7 日研究会议
+
+![12 月 7 日会议图示：日历、会议记录与楼梯](assets/meeting-2026-12-07-overview.svg)
+
+[查看项目报告 ↗](projects/meeting-2026-12-07/README.md)
+
 ## 研究分工
 
 ![研究任务分工示意图](assets/responsibility-division.zh-CN.svg)
@@ -69,6 +83,8 @@ Stair 0 的训练采用 5 公斤负载，指令速度覆盖 0.28 至 1.16 米/�
 [查看项目报告 ↗](projects/responsibility-division/README.md)
 
 ## 研究日志
+
+**2026-12-07** · 12 月 7 日研究会议的中英文摘要已归档。
 
 **2026-11-29** · 为 Isaac Sim 中的 Stair 1 场景新增了 ROS 2 启动入口。启动程序会加载指定的策略权重，并在无界面仿真中记录爬楼与足部支撑数据。
 

@@ -5,10 +5,9 @@ from html import escape
 import os
 from pathlib import Path
 import re
-from urllib.parse import quote, urlsplit, urlunsplit
+from urllib.parse import urlsplit, urlunsplit
 
 from markdown_it import MarkdownIt
-from markdown_it.token import Token
 
 from report_language import CHINESE, ENGLISH, split_markdown
 
@@ -74,8 +73,6 @@ HTML = """<!doctype html>
   h1 {{ font-size: clamp(2.2rem, 6vw, 4rem); letter-spacing: -.045em; margin: 0 0 .5rem; }}
   h2 {{ border-top: 1px solid var(--rule); font-size: 1.625rem; margin-top: 2rem; padding-top: 1.25rem; }}
   a {{ color: var(--accent); text-underline-offset: .18em; }}
-  h2 > a[href^="#"] {{ color: inherit; text-decoration: none; }}
-  h2 > a[href^="#"]:is(:hover, :focus-visible) {{ text-decoration: underline; }}
   p {{ max-width: 72ch; }}
   .report-card p:has(> img) {{ max-width: none; margin: 1.75rem 0; }}
   .report-card p > img {{ width: 100%; margin: 0; border-radius: clamp(.65rem, 1.5vw, 1rem);
@@ -272,7 +269,7 @@ def html_suffix(language):
     return ".zh-CN.html" if language == CHINESE else ".html"
 
 
-def link_section_headings(tokens):
+def format_section_headings(tokens):
     used_ids = set()
     for opening, inline in zip(tokens, tokens[1:]):
         if opening.type != "heading_open" or opening.tag == "h1" or not inline.children:
@@ -287,11 +284,7 @@ def link_section_headings(tokens):
             suffix += 1
         opening.attrSet("id", anchor)
         used_ids.add(anchor)
-
-        if opening.tag == "h2" and not any(child.type == "link_open" for child in children):
-            link = Token("link_open", "a", 1)
-            link.attrSet("href", f"#{quote(anchor)}")
-            inline.children = [link, *children, Token("link_close", "a", -1)]
+        inline.children = [child for child in children if child.type not in {"link_open", "link_close"}]
 
 
 def render_recordings(renderer, tokens, index, options, env):
@@ -330,7 +323,7 @@ def render_article(source, html_links, language):
     )
     default_title = "机器人研究里程碑" if language == CHINESE else "Robot Research Milestone"
     title = heading.content if heading else default_title
-    link_section_headings(tokens)
+    format_section_headings(tokens)
 
     if html_links:
         for token in tokens:

@@ -4,7 +4,6 @@ import shutil
 import subprocess
 import sys
 import unittest
-from urllib.parse import quote
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -192,23 +191,27 @@ assert.equal(scene(true, true, true, '#evidence').classes.has('report-intro'), f
         self.assertIn('href="index.html" lang="en"', chinese)
         self.assertIn('href="project.zh-CN.html"', chinese)
 
-    def test_main_headings_are_linked_and_subheadings_are_plain(self):
+    def test_section_headings_are_plain_and_report_links_remain(self):
         source = bilingual_markdown(
-            "# Milestone\n\n## [Project](project.md)\n\n### Approach\n\n#### Detail\n\n## Research log",
-            "# 里程碑\n\n## [项目](project.md)\n\n### 实验方法\n\n#### 细节\n\n## 研究日志",
+            "# Milestone\n\n## [Project](project.md)\n\n### Approach\n\n#### Detail\n\n"
+            "[Read report](project.md)\n\n## Research log",
+            "# 里程碑\n\n## [项目](project.md)\n\n### 实验方法\n\n#### 细节\n\n"
+            "[查看报告](project.md)\n\n## 研究日志",
         )
         pages = render_pages(source, Path("index.html"), html_links=True)
         english = pages[Path("index.html")]
         chinese = pages[Path("index.zh-CN.html")]
 
-        self.assertIn('<h2 id="project"><a href="project.html">Project</a></h2>', english)
+        self.assertIn('<h2 id="project">Project</h2>', english)
         self.assertIn('<h3 id="approach">Approach</h3>', english)
         self.assertIn('<h4 id="detail">Detail</h4>', english)
-        self.assertIn('<h2 id="research-log"><a href="#research-log">Research log</a></h2>', english)
-        self.assertIn('<h2 id="项目"><a href="project.zh-CN.html">项目</a></h2>', chinese)
+        self.assertIn('<h2 id="research-log">Research log</h2>', english)
+        self.assertIn('<a href="project.html">Read report</a>', english)
+        self.assertIn('<h2 id="项目">项目</h2>', chinese)
         self.assertIn('<h3 id="实验方法">实验方法</h3>', chinese)
         self.assertIn('<h4 id="细节">细节</h4>', chinese)
-        self.assertIn(f'<h2 id="研究日志"><a href="#{quote("研究日志")}">研究日志</a></h2>', chinese)
+        self.assertIn('<h2 id="研究日志">研究日志</h2>', chinese)
+        self.assertIn('<a href="project.zh-CN.html">查看报告</a>', chinese)
 
     def test_background_resolves_from_nested_pages_in_both_languages(self):
         source = bilingual_markdown("# Project", "# 项目")

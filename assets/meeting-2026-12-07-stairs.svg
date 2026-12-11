@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="299" viewBox="0 0 1000 299" role="img" aria-labelledby="title desc">
+  <title id="title">5 kg · Agibot-D1</title>
+  <desc id="desc">A conceptual side view of a loaded quadruped climbing a stair flight.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1">
+      <stop stop-color="#101d36"/>
+      <stop offset="1" stop-color="#10182b"/>
+    </linearGradient>
+  </defs>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #eef4ff; font-weight: 650; }
+  </style>
+  <rect x="1" y="1" width="998" height="297" rx="22" fill="url(#background)" stroke="#334461" stroke-width="2"/>
+  <path d="M76 251h111v-36h108v-36h108v-36h108v-36h108V71h108V35h197v229H76Z" fill="#213454"/>
+  <path d="M76 251h111v-36h108v-36h108v-36h108v-36h108V71h108V35h197" fill="none" stroke="#56e4c7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="9">
+    <path d="M299 116l-34 45 10 50m166-133-27 37 29 24" stroke="#2e425f"/>
+    <path d="M310 119l-8 29 29 26m121-89 22 23 51-6" stroke="#86b5ff"/>
+  </g>
+  <path d="m279 105 158-39 24 4 17 20-172 45-23-9Z" fill="#14243e" stroke="#86b5ff" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="310" cy="119" r="8" fill="#56e4c7"/>
+  <circle cx="452" cy="85" r="8" fill="#56e4c7"/>
+  <path d="m458 74 15-13 27-3 9 12-8 16-23 4Z" fill="#14243e" stroke="#86b5ff" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m498 66 7 3" stroke="#56e4c7" stroke-width="4" stroke-linecap="round"/>
+  <rect x="321" y="44" width="100" height="43" rx="10" transform="rotate(-14 371 65)" fill="#14243e" stroke="#c7adff" stroke-width="3"/>
+  <path d="M233 66h65l27-9" fill="none" stroke="#c7adff" stroke-width="2"/>
+  <text x="219" y="76" text-anchor="end" font-size="34">5 kg</text>
+  <path d="m513 88 73-29m-19-2 19 2-12 15" fill="none" stroke="#c7adff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

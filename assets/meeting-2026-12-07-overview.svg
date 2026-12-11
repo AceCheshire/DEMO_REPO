@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="256" viewBox="0 0 1000 256" role="img" aria-labelledby="title desc">
+  <title id="title">2026-12-07</title>
+  <desc id="desc">A calendar and meeting notes beside a stair schematic.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1">
+      <stop stop-color="#101d36"/>
+      <stop offset="1" stop-color="#10182b"/>
+    </linearGradient>
+  </defs>
+  <style>
+    text { font-family: system-ui, sans-serif; fill: #eef4ff; font-variant-numeric: tabular-nums; }
+  </style>
+  <rect x="1" y="1" width="998" height="254" rx="22" fill="url(#background)" stroke="#334461" stroke-width="2"/>
+  <path d="M391 36v184" stroke="#334461"/>
+  <g transform="translate(69 59)">
+    <rect width="252" height="140" rx="20" fill="#14243e" stroke="#2e425f" stroke-width="2"/>
+    <path d="M1 44h250" stroke="#2e425f" stroke-width="2"/>
+    <path d="M54 16V-10m144 26V-10" stroke="#56e4c7" stroke-width="7" stroke-linecap="round"/>
+    <text x="126" y="105" text-anchor="middle" font-size="39" font-weight="700">2026.12.07</text>
+  </g>
+  <g transform="translate(442 47)">
+    <path d="M2 4h114l35 35v120H2Z" fill="#14243e" stroke="#86b5ff" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M116 4v35h35" fill="none" stroke="#86b5ff" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+      <path d="m22 65 6 6 11-12m-17 37 6 6 11-12m-17 37 6 6 11-12" stroke="#56e4c7"/>
+      <path d="M55 66h66m-66 31h66m-66 31h45" stroke="#86b5ff"/>
+    </g>
+  </g>
+  <g transform="translate(623 58)">
+    <path d="M0 70h39" stroke="#334461" stroke-width="2" stroke-dasharray="5 7"/>
+    <path d="M50 141h47v-29h47V83h47V54h47V25h65v116Z" fill="#213454"/>
+    <path d="M50 141h47v-29h47V83h47V54h47V25h65" fill="none" stroke="#56e4c7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m73 100 126-79m-23 2 23-2-10 20" fill="none" stroke="#c7adff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -6,6 +6,7 @@
 /demo-payload.json
 /payload.json
 /public-progress.json
+/meeting/meeting_1207/
 
 # Python local environments and bytecode
 /.venv/

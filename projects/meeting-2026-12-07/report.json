@@ -1,0 +1,25 @@
+{
+  "abstract": {
+    "en": "abstract.en.md",
+    "zh-CN": "abstract.zh-CN.md"
+  },
+  "figures": [
+    {
+      "asset": "assets/meeting-2026-12-07-overview.svg",
+      "en": "December 7 meeting illustration with a calendar, notes, and a staircase",
+      "zh-CN": "12 月 7 日会议图示：日历、会议记录与楼梯"
+    },
+    {
+      "asset": "assets/meeting-2026-12-07-stairs.svg",
+      "en": "Schematic of a quadruped carrying a 5 kg backpack up stairs",
+      "zh-CN": "四足机器人背负 5 公斤背包爬楼示意图"
+    }
+  ],
+  "research_log": [
+    {
+      "date": "2026-12-07",
+      "en": "December 7 research meeting abstracts archived.",
+      "zh-CN": "12 月 7 日研究会议的中英文摘要已归档。"
+    }
+  ]
+}

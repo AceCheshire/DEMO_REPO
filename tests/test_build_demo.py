@@ -1,6 +1,7 @@
 import copy
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -119,11 +120,11 @@ class BuildDemoTests(unittest.TestCase):
                 path = f"projects/{source}/README.md"
                 english, chinese = split_markdown(self.read(path))
                 detail = english if language == "en" else chinese
-                for page in (readme, site):
-                    section = next(
-                        part for part in page.split("\n## ") if part.rstrip().endswith(f"]({path})")
-                    )
-                    self.assertRegex(section, rf"^[^\n]+\n\n!\[.+\]\(assets/{figure}{suffix}\.svg\)")
+                cover = rf"^[^\n]+\n\n!\[.+\]\(assets/{figure}{suffix}\.svg\)"
+                section = next(part for part in readme.split("\n## ") if part.rstrip().endswith(f"]({path})"))
+                self.assertRegex(section, cover)
+                self.assertTrue(any(re.match(cover, part) for part in site.split("\n## ")))
+                self.assertNotIn(f"]({path})", site)
                 for title, paragraphs in report[language].items():
                     self.assertIn(f"\n## {title}\n", detail)
                     self.assertIn(f"\n### {title}\n", site)

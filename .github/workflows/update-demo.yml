@@ -61,7 +61,8 @@ jobs:
             fi
           }
           render "$RUNNER_TEMP/site-report.md" "$preview/index.html"
-          for page in README.md projects/*/README.md; do
+          render "$RUNNER_TEMP/site-report.md" "$preview/README.html"
+          for page in projects/*/README.md; do
             render "$page" "$preview/${page%.md}.html"
           done
       - name: Upload the rendered report preview

@@ -15,6 +15,7 @@ CHINESE_LABELS = {
     "Example walking route": "步行路线示例",
     "Example walking route and research milestones": "步行路线与研究进展",
     "In progress": "进行中",
+    "Meeting abstract": "会议摘要",
     "Milestone": "里程碑",
     "Milestone status": "里程碑进度",
     "Milestones": "里程碑",

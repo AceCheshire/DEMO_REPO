@@ -11,7 +11,7 @@ IMAGE_NAMES = tuple(
     f"{name}{language}.svg"
     for name in ("milestone", "agibot-d1-sim", "responsibility-division")
     for language in ("", ".zh-CN")
-)
+) + ("meeting-2026-12-07-overview.svg", "meeting-2026-12-07-stairs.svg")
 COLORS = {
     "#101d36": "surface", "#10182b": "surface",
     "#eef4ff": "text", "#e1ebfb": "text", "#bacbe4": "muted",

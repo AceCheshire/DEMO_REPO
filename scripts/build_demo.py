@@ -51,7 +51,20 @@ def append_research_log(lines, updates, language, limit=None):
         lines.extend(["", f"**{day}** · {markdown_text(text)}"])
 
 
-def append_figure(lines, source_id, language, asset_prefix=""):
+def project_updates(progress, report, language):
+    updates = progress["updates"] if progress else []
+    notes = [{"date": note["date"], "text": note[language]} for note in report.get("research_log", [])]
+    return [*updates, *notes]
+
+
+def append_report_figure(lines, figure, language, asset_prefix):
+    lines.extend(["", f"![{markdown_text(figure[language])}]({asset_prefix}{figure['asset']})"])
+
+
+def append_figure(lines, source_id, report, language, asset_prefix=""):
+    if report.get("figures"):
+        append_report_figure(lines, report["figures"][0], language, asset_prefix)
+        return
     if source_id == WALKING_PROJECT:
         alt = MILESTONE_ALT
         asset = milestone_asset(language)
@@ -66,8 +79,15 @@ def append_figure(lines, source_id, language, asset_prefix=""):
     lines.extend(["", f"![{label(language, alt)}]({asset_prefix}{asset})"])
 
 
-def append_project_details(lines, source_id, progress, report, language, heading):
+def append_project_details(lines, source_id, progress, report, language, heading, asset_prefix=""):
     translate = partial(label, language)
+    if "abstract" in report:
+        if heading == "##":
+            lines.extend(["", f"## {translate('Meeting abstract')}"])
+        lines.extend(["", report["abstract"][language]])
+        for figure in report.get("figures", [])[1:]:
+            append_report_figure(lines, figure, language, asset_prefix)
+        return
     for title, paragraphs in report.get(language, {}).items():
         lines.extend(["", f"{heading} {markdown_text(title)}"])
         for paragraph in paragraphs:
@@ -103,11 +123,10 @@ def append_project_details(lines, source_id, progress, report, language, heading
 
 def project_page(source_id, name, progress, report, language):
     lines = [f"# {markdown_text(name)}"]
-    append_figure(lines, source_id, language, "../../")
+    append_figure(lines, source_id, report, language, "../../")
     lines.extend(["", f"[{label(language, '← Research overview')}](../../README.md)"])
-    append_project_details(lines, source_id, progress, report, language, "##")
-    if progress:
-        append_research_log(lines, progress["updates"], language)
+    append_project_details(lines, source_id, progress, report, language, "##", "../../")
+    append_research_log(lines, project_updates(progress, report, language), language)
     return "\n".join(lines)
 
 
@@ -124,22 +143,23 @@ def overview(site, sources, records, reports, language, full=False):
 
     updates = []
     for source_id, name in sorted(sources.items()):
-        path = (project_dir(source_id) / "README.md").as_posix()
         progress = records.get(source_id)
+        report = reports.get(source_id, {})
         lines.extend(["", f"## {markdown_text(name)}"])
-        append_figure(lines, source_id, language)
+        append_figure(lines, source_id, report, language)
         if full:
-            append_project_details(lines, source_id, progress, reports.get(source_id, {}), language, "###")
+            append_project_details(lines, source_id, progress, report, language, "###")
             recordings = site.get("recordings", {}).get(source_id, [])
             if recordings:
                 lines.extend(["", f"### {label(language, 'Simulation footage')}", "", "```recordings"])
                 lines.extend(f"{clip['file']}\t{clip[language]}" for clip in recordings)
                 lines.append("```")
-        elif progress:
-            lines.extend(["", markdown_text(progress["summary"])])
-        lines.extend(["", f"[{label(language, 'Read the project report ↗')}]({path})"])
-        if progress:
-            updates.extend(progress["updates"])
+        else:
+            if progress:
+                lines.extend(["", markdown_text(progress["summary"])])
+            path = (project_dir(source_id) / "README.md").as_posix()
+            lines.extend(["", f"[{label(language, 'Read the project report ↗')}]({path})"])
+        updates.extend(project_updates(progress, report, language))
     append_research_log(lines, updates, language, limit=None if full else 5)
     return "\n".join(lines)
 
@@ -172,7 +192,13 @@ def build(root, output, payload=None):
             validate_progress(records[source_id])
         report = directory / "report.json"
         if report.is_file():
-            reports[source_id] = read_json(report)
+            details = read_json(report)
+            if "abstract" in details:
+                details["abstract"] = {
+                    language: (directory / details["abstract"][language]).read_text(encoding="utf-8").rstrip("\n")
+                    for language in LANGUAGES
+                }
+            reports[source_id] = details
 
     if payload is not None:
         validate_payload(payload)
