@@ -1,0 +1,205 @@
+import csv
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from bs4 import BeautifulSoup
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from build_demo import load_projects
+from build_site import build_site, calendar, dispatched_report, localized, rebase, target
+from check_site import check_site
+from report_language import LANGUAGES, split_markdown
+
+
+class SiteTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.scratch = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.scratch.cleanup)
+        cls.output = Path(cls.scratch.name)
+        cls.site = json.loads((ROOT / "config/site.json").read_text(encoding="utf-8"))
+        cls.count = build_site(ROOT, cls.output)
+
+    def page(self, filename, language="en"):
+        path = self.output / localized(filename, language)
+        return BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
+
+    def test_archive_is_self_contained_and_localized(self):
+        pages, links, pdfs = check_site(self.output)
+        self.assertGreater(links, pages)
+        self.assertEqual(pdfs, self.count)
+        self.assertFalse(any(p.is_symlink() for p in self.output.rglob("*")))
+        for name in ("assets/report-background.jpg", "meeting", "deploy.md", ".git", "config"):
+            self.assertFalse((self.output / name).exists())
+        picture = Path("assets/report-background.webp")
+        self.assertEqual((ROOT / picture).read_bytes(), (self.output / picture).read_bytes())
+        for source in (ROOT / "studies").rglob("*"):
+            if source.is_file() and source.suffix in (".mp4", ".webm", ".csv", ".jpg", ".py", ".md"):
+                self.assertEqual(source.read_bytes(), (self.output / source.relative_to(ROOT)).read_bytes())
+
+    def test_calendar_and_meetings(self):
+        folders = {path.name for path in (ROOT / "studies").iterdir() if path.is_dir()}
+        self.assertEqual(folders, set(self.site["studies"]))
+        for lang in LANGUAGES:
+            home = self.page("index.html", lang)
+            self.assertEqual(home.html["lang"], lang)
+            self.assertEqual(home.select_one(".site-title").text, self.site["title"][lang])
+            days = [a.text for a in home.select(".dates a")]
+            self.assertEqual(days[:-1], sorted(set(days[:-1]), reverse=True))
+            self.assertTrue(set(self.site["studies"]).issubset(days[:-1]))
+            self.assertEqual(days[-1], "Meetings" if lang == "en" else "会议")
+            self.assertNotIn("2026-11-28", days)
+            self.assertNotIn("2026-12-07", days)
+            self.assertEqual(len(home.select("#log-2026-11-29 > span")), 2)
+            self.assertIn("2026-11-28", home.select_one("#log-meetings").text)
+            self.assertIn("2026-12-07", home.select_one("#log-meetings").text)
+            self.assertEqual(home.select_one(".dates [aria-current]").text, days[0])
+            self.assertTrue(home.select_one("details#report-language"))
+            self.assertEqual("window.location.replace" in str(home.head), lang == "en")
+            self.assertEqual(len(home.select("#report-language a[hreflang]")), 2)
+            self.assertIsNone(home.select_one("h2 a"))
+            meeting = self.page("meetings.html", lang)
+            self.assertEqual(len(meeting.select("main > section")), 2)
+            self.assertEqual(meeting.select_one(".dates [aria-current]").text, days[-1])
+            self.assertIn("Tianle", meeting.main.get_text())
+            self.assertIn("Yafei", meeting.main.get_text())
+            self.assertIn("Baixiang", meeting.main.get_text())
+            self.assertEqual(len(meeting.select(".report-card img")), 3)
+            for index, source in enumerate(self.site["meetings"], 1):
+                redirect = self.page(f"projects/{source}/README.html", lang)
+                expected = "../../" + localized("meetings.html", lang) + f"#part-{index}"
+                self.assertEqual(redirect.a["href"], expected)
+                self.assertTrue(redirect.meta.find_next_sibling("meta")["content"].endswith(expected))
+
+    def test_video_files_are_unique_and_used_in_both_languages(self):
+        media = {p for p in self.output.rglob("*") if p.suffix in {".mp4", ".webm"}}
+        self.assertTrue(media)
+        self.assertEqual(len(media), len({hashlib.sha256(p.read_bytes()).digest() for p in media}))
+        for language in LANGUAGES:
+            playable = set()
+            for path in (self.output / "studies").rglob(localized("index.html", language)):
+                page = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
+                for video in page.select("video"):
+                    self.assertIn("controls", video.attrs)
+                    self.assertIn("playsinline", video.attrs)
+                    src = video.get("src") or video.source["src"]
+                    playable.add((path.parent / src).resolve())
+            self.assertEqual(playable, media)
+
+    def test_method_export_restores_per_task_source_files(self):
+        directory = self.output / "studies/2026-12-20"
+        scripts = [p for p in directory.rglob("*") if p.suffix in {".py", ".sh"}]
+        self.assertEqual(len(scripts), len({p.read_bytes() for p in scripts}))
+        with tempfile.TemporaryDirectory() as scratch:
+            dest = Path(scratch) / "methods"
+            subprocess.run([sys.executable, "-B", directory / "export_methods.py", dest], check=True)
+            for stage in ("standup", "climb"):
+                for name in ("d1_stairs.py", "stair_assets.py", "show_d1.sh"):
+                    ascent = dest / stage / "stair" / name
+                    prep = dest / stage / "stair_prep" / name
+                    self.assertEqual(ascent.read_bytes(), prep.read_bytes())
+            for study in ("midway-recovery", "load-info-sufficiency"):
+                for name in ("bottle.py", "landing.py", "stone.py"):
+                    self.assertTrue((dest / "branch" / study / "method" / name).is_file())
+            for study in ("balance", "basket-bottle"):
+                self.assertTrue((dest / "branch" / study / "method/learning.py").is_file())
+
+    def test_interactive_package_and_earlier_reports(self):
+        for lang in LANGUAGES:
+            for day, record in self.site["studies"].items():
+                path = f"studies/{day}/index.html"
+                page = self.page(path, lang)
+                self.assertEqual(page.select_one(".dates [aria-current]").text, day)
+                self.assertTrue(page.select_one('script[src$="motion.js"]'))
+                if record.get("interactive"):
+                    self.assertTrue(page.select_one("#findRef"))
+                    self.assertTrue(page.select_one(".study-nav"))
+                    self.assertTrue(page.select_one('a[href*="basket-bottle/"]'))
+                    self.assertFalse(page.select_one("iframe"))
+                    self.assertFalse(page.select_one("#lang"))
+                else:
+                    self.assertTrue(page.select_one('[data-check="' + record["figure"] + '"]'))
+                    self.assertGreaterEqual(len(page.select("main > section")), 4)
+                    self.assertGreater(len(page.main.get_text()), 700)
+            basket = self.page("studies/2026-12-20/branch/basket-bottle/index.html", lang)
+            self.assertEqual(len(basket.select("video")), 2)
+            self.assertTrue(basket.select_one("[data-sim]"))
+            self.assertIn("basket", basket.select_one("header").text)
+            self.assertIn("载物篮", basket.select_one("header").text)
+            bookmark = self.page("index.html", lang).select_one(".dates [data-footage]")
+            self.assertEqual(bookmark["href"], localized("studies/2026-11-29/index.html", lang))
+            recording = self.page("studies/2026-11-29/index.html", lang)
+            self.assertTrue(recording.select_one("#simulation-footage video[controls]"))
+            self.assertEqual(len(recording.select("video")), 1)
+            self.assertIn("1.12", recording.video["poster"])
+
+    def test_measurements_match_the_earlier_studies(self):
+        def data(filename):
+            with (self.output / "studies" / filename).open(encoding="utf-8") as stream:
+                return list(csv.DictReader(stream))
+
+        trial_groups = data("2026-11-29/front-support.csv")
+        self.assertEqual([int(row["completed"]) for row in trial_groups], [6, 6, 9])
+        layout = data("2026-12-11/actor-layout.csv")
+        slots = [i for row in layout for i in range(int(row["first_index"]), int(row["last_index"]) + 1)]
+        self.assertEqual(slots, list(range(45)))
+        tests = data("2026-12-11/test-results.csv")
+        self.assertEqual(len(tests), 43)
+        self.assertEqual(len(set(case["package"] for case in tests)), 6)
+        for markdown in (ROOT / "studies").rglob("*.md"):
+            self.assertTrue(all(split_markdown(markdown.read_text(encoding="utf-8"))), markdown)
+
+    @unittest.skipUnless(shutil.which("pdftotext"), "Poppler is needed to verify PDF text")
+    def test_downloads_are_searchable_in_the_selected_language(self):
+        for pdf in (self.output / "pdf").glob("*.pdf"):
+            text = subprocess.check_output(["pdftotext", str(pdf), "-"], text=True)
+            lang = "zh-CN" if ".zh-CN." in pdf.name else "en"
+            self.assertIn(self.site["title"][lang], text, pdf)
+            self.assertGreater(len(text), 550, pdf)
+            if pdf.name.startswith("2026-12-11"):
+                self.assertIn("43", text)
+            if "basket-bottle" in pdf.name:
+                self.assertIn("篮" if lang == "zh-CN" else "basket", text)
+
+    def test_dispatch_day_combines_sources_without_duplicating_entries(self):
+        site, projects, reports, _ = load_projects(ROOT)
+        names, records = projects["en"]
+        day = "2099-06-12"
+        for source in ("agibot-d1", "agibot-d1-sim"):
+            note = {"date": day, "text": f"Report for {source} <sample>"}
+            records[source]["updates"] = [note, note]
+        dates = calendar(site, names, records, reports, "en")
+        self.assertEqual(next(iter(dates)), day)
+        self.assertEqual(len(dates[day]), 2)
+        self.assertIn("2026-11-27", dates)
+        article = dispatched_report(day, dates[day], names, records, reports, "en")
+        self.assertEqual(article.body.count("<section "), 2)
+        self.assertIn("&lt;sample&gt;", article.body)
+        self.assertNotIn("<sample>", article.body)
+        for output in (Path("index.html"), target(day)):
+            html = rebase(article.body, Path("projects/agibot-d1/README.md"), output, "zh-CN")
+            section = BeautifulSoup(html, "html.parser")
+            ids = [tag["id"] for tag in section.select("[id]")]
+            self.assertEqual(len(ids), len(set(ids)))
+            for node in section.select("[href],[src]"):
+                url = node.get("href") or node["src"]
+                if url.startswith("https://"):
+                    continue
+                if url.startswith("#"):
+                    self.assertIsNotNone(section.find(id=url[1:]), url)
+                    continue
+                self.assertTrue((self.output / output.parent / url).resolve().is_file(), url)
+                if url.endswith(".html"):
+                    self.assertTrue(url.endswith(".zh-CN.html"), url)
+
+
+if __name__ == "__main__":
+    unittest.main()

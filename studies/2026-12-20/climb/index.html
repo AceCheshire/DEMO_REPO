@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Three policies operate the same robot in one continuous episode. Compare two checkpoints on the same 20 starts, down to the last foot on the last tread."><title>A moving handoff to the first landing · D1</title><style>
+:root{--fg:#152f34;--dim:#436066;--paper:#f5f5ef;--nav:#0e2f36;--mint:#9de3c1;--green:#07645e;--warn:#994722;--blue:#305e86;--mist:#e4f1ea;--line:#c8d5ce;--accent:#08675e;--panel:#fff;--measure:81ch;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding:24px}
+body{margin:0;background:var(--paper);color:var(--fg);font:17px/1.65 system-ui,-apple-system,"Segoe UI","Noto Sans CJK SC",sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+html[lang=en] [lang=zh-CN],html[lang=zh-CN] [lang=en],[hidden]{display:none!important}
+nav,.top,.sheet,.bottom,.indexer{width:min(1200px,92%);margin:auto}
+header,footer{background:var(--nav);color:#f7fff9}
+nav,.navset,.bottom,.actions,.row,.legend,.switch,.statusrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav,.bottom,.statusrow{justify-content:space-between}
+nav{padding:14px 0;border-bottom:1px solid #ffffff26}
+nav a,footer a{color:inherit;text-decoration:none}
+nav a{font-size:14px;font-weight:600}
+.brand{display:flex;align-items:center;gap:10px;font:700 14px ui-monospace,monospace;letter-spacing:.08em}
+.brand i{font:760 16px/37px system-ui;background:var(--mint);width:37px;text-align:center;border-radius:10px;color:var(--nav)}
+.navset{gap:20px}
+nav a[aria-current=page]{color:#a5f1cc;text-decoration:underline;text-underline-offset:6px}
+button,input,select{font:inherit;color:inherit}
+button,select,.file{background:white;border:1px solid #a4b9b1;padding:8px 13px;font:inherit;font-size:14px;font-weight:600;line-height:1.45;border-radius:8px;cursor:pointer;max-width:100%}
+button:hover,button[aria-pressed=true],.file:hover,select:focus{background:var(--mist);border-color:#55968b;color:#063c36}
+button[aria-pressed=true]{box-shadow:inset 0 -2px 0 var(--green)}
+nav button,#compact{background:transparent;color:#efffff;border-color:#ffffff75;padding:7px 12px}
+nav button:hover,#compact:hover{background:#417162}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:.21em}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #d87a2d;outline-offset:4px}
+#skip{position:absolute;top:-100px;background:white;padding:8px;z-index:6}
+#skip:focus{top:5px}
+.top{padding:clamp(29px,4.3vw,58px) 0 28px}
+.lead{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,1fr);align-items:center;gap:4%}
+.lead .cover{width:100%;border-radius:12px;overflow:hidden;background:#143a40;position:relative}
+.cover img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover}
+.cover small{position:absolute;left:10px;bottom:10px;background:#102e34e8;border:1px solid #ffffff26;color:#fff;border-radius:4px;padding:4px 9px;font-size:12px}
+.kicker,.no,.tag,.toc>strong,.caps{font:670 13px/1.45 ui-monospace,"Noto Sans CJK SC",monospace;letter-spacing:.075em;text-transform:uppercase;color:var(--green)}
+.kicker{color:var(--mint)}
+h1,h2,h3,h4{line-height:1.17;margin:0;text-wrap:balance}
+h1{font:normal clamp(40px,4.85vw,67px)/1.04 Georgia,"Times New Roman",serif;letter-spacing:-.038em;margin:.23em 0}
+h2{font-size:clamp(26px,2.5vw,35px);letter-spacing:-.035em}
+h3{font-size:21px;letter-spacing:-.017em;margin:1.15em 0 .45em}
+h4{font-size:17px;margin:14px 0 5px}
+p{max-width:var(--measure);margin:.72em 0}
+.lead p{max-width:65ch;font-size:clamp(17px,1.57vw,20px);color:#d1e7e4;line-height:1.48;margin:0}
+.scores,.numbers{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:15px;margin-top:26px}
+.scores{border-top:1px solid #ffffff35;padding-top:17px}
+.scores>div,.numbers>div{font-size:14px;color:#c5dbd9;line-height:1.35}
+.scores b,.numbers b{font-size:clamp(23px,2.2vw,30px);font-weight:620;line-height:1.23;display:block;color:white;margin-bottom:4px;letter-spacing:-.03em}
+.numbers{margin:16px 0}
+.numbers>div{color:var(--dim);border-left:2px solid var(--line);padding-left:11px}
+.numbers b{color:var(--fg);font-size:23px}
+.sheet{display:grid;grid-template-columns:218px minmax(0,1fr);gap:clamp(26px,4.8vw,70px);align-items:start}
+.toc{position:sticky;top:18px;margin:38px 0 25px;max-height:calc(100vh - 46px);overflow-y:auto;scrollbar-width:thin}
+.toc>strong{display:block;margin-bottom:11px}
+.toc a,.toc .focus-link{font-size:14px;line-height:1.35;display:grid;gap:9px;grid-template-columns:21px 1fr;text-decoration:none;color:var(--dim);padding:8px 4px 8px 11px;border-left:2px solid var(--line)}
+.toc a:hover,.toc a[aria-current=true],.toc .focus-link{color:var(--green);font-weight:650;border-color:var(--green);background:var(--mist)}
+.toc .other{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+.toc .other a{display:block;font-size:13px;padding:6px 11px}
+.toc em{font:12px/1.6 monospace;font-style:normal}
+.toc .foot{margin-top:14px;font-size:12px;line-height:1.5;color:var(--dim)}
+.indexer{display:none}
+main{min-width:0;padding-bottom:35px}
+section{padding:36px 0 32px;border-bottom:1px solid var(--line)}
+section:last-child{border:none}
+.sectionhead{display:flex;align-items:baseline;gap:13px;margin-bottom:18px}
+.no{font-weight:760;border-top:2px solid;padding:6px 0 0;min-width:28px}
+section>:last-child,.item>:last-child,.card>:last-child{margin-bottom:0}
+section>:first-child+h3,.card>h3:first-child{margin-top:0}
+strong,b{font-weight:675}
+small,.small,.note,figcaption{font-size:14px;line-height:1.5;color:var(--dim)}
+.note{font-size:15px}
+blockquote,.callout{padding:15px 20px;margin:18px 0;background:var(--mist);border-left:4px solid var(--green);border-radius:0 9px 9px 0}
+.callout.warn{background:#fcf0e6;border-color:var(--warn)}
+.callout b{display:block;margin:0 0 4px;color:var(--green)}
+.callout.warn b{color:var(--warn)}
+ul,ol{padding-left:1.32em}li{margin:.32em 0}
+li::marker{color:var(--green);font-weight:700}
+.grid,.cards,.flow,.shelf{display:grid;gap:14px;margin:18px 0;align-items:stretch}
+.grid,.cards,.shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid>*{min-width:0}
+.flow{grid-template-columns:repeat(auto-fit,minmax(min(168px,100%),1fr));counter-reset:seq;gap:8px}
+.card,.flow>div,.panel,.paper,.blocklink{border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:17px 19px}
+.flow>div{padding:14px;counter-increment:seq;font-size:15px;line-height:1.53;color:var(--dim)}
+.flow>div:before{display:block;content:'0' counter(seq);color:var(--green);font:650 13px monospace;margin-bottom:6px}
+.flow b{display:block;color:var(--fg);font-size:17px;margin-bottom:4px}
+.blocklink{display:block;color:inherit;text-decoration:none;line-height:1.5}
+.blocklink b{color:var(--green);font-size:19px;display:flex;justify-content:space-between;gap:7px;margin-bottom:7px}
+.blocklink:hover{background:#ecf6ec;border-color:var(--green);text-decoration:none}
+.blocklink p{font-size:15px;margin:0}
+.panel{margin:16px 0;padding:18px 20px}
+.panel h3{margin:0 0 12px}
+.panel>p:last-child{margin-bottom:0}
+.panel label{font-weight:600;font-size:15px}
+.legend{font-size:13px;line-height:1.42;color:var(--dim);gap:6px 15px;margin:6px 0 10px}
+.key{display:inline-block;vertical-align:middle;width:10px;height:10px;border-radius:2px;margin-right:6px}
+input[type=range]{min-width:0;width:100%;accent-color:var(--green);cursor:pointer;margin:6px 0 2px}
+output{font-weight:bold;color:var(--green)}
+.rangebox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;margin:12px 0}
+.rangebox input{grid-column:1/-1}
+.chart{width:100%;display:block;overflow:visible;margin:12px auto;max-width:100%}
+.chart text{font:14px system-ui,"Noto Sans CJK SC",sans-serif;fill:#436066}
+.chart .label{font-size:16px;font-weight:640;fill:var(--fg)}
+figure{border:1px solid var(--line);background:#fff;border-radius:12px;overflow:hidden;margin:17px 0}
+.grid>figure,.grid>.panel,.card>figure:first-child{margin:0}
+figure img,figure video,figure svg{display:block;width:100%;height:auto}
+figure video{background:var(--nav);aspect-ratio:16/9;object-fit:contain;max-height:70vh}
+figcaption{padding:10px 14px}
+figure>img{max-height:480px;object-fit:contain}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:11px;background:#fff;margin:16px 0}
+table{width:100%;text-align:left;border-collapse:collapse;line-height:1.48;font-size:15px}
+th,td{padding:11px 13px;vertical-align:top;min-width:5.8em}
+td:first-child{font-weight:620;color:#173f42;min-width:7em}
+th{background:#e5eee8;vertical-align:middle;font-size:14px}
+tr+tr td{border-top:1px solid #e1e8e3}
+tbody tr:nth-child(even){background:#fcfdfb}
+tbody tr:hover{background:#eff7f3}
+tbody tr.highlight{background:#daf1e6}
+.barset{background:#fff;border:1px solid var(--line);border-radius:11px;padding:15px 19px;margin:15px 0}
+.bar{display:grid;grid-template-columns:minmax(156px,39%) minmax(0,1fr) auto;align-items:center;gap:14px;font-size:15px;line-height:1.4}
+.bar+.bar{margin-top:12px}
+.bar b{min-width:85px;text-align:right;letter-spacing:-.01em}
+.track{height:11px;background:#e4eae5;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--green);border-radius:3px}
+.bar:nth-child(even) i{background:var(--blue)}
+.status{background:#f9e8da;color:#91421e;display:inline-block;padding:4px 10px;border-radius:6px;font-size:14px;font-weight:640}
+.status.keep{color:#095645;background:#d7eee3}
+.pairrow{display:flex;gap:4px;margin:13px 0}
+.pairrow i{display:block;flex:1;min-width:0;height:26px;border-radius:3px}
+.matrix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}
+.matrix>div{border-radius:7px;line-height:1.4;border-top:4px solid;min-width:0;padding:8px 10px;background:#f4f7f4;font-size:14px}
+.matrix strong{display:block;font-size:23px}
+.switch,.actions{gap:7px;margin:12px 0}
+a.file{display:inline-block;text-decoration:none;color:var(--green)}
+.pill{display:inline-block;font:620 12px/1.45 ui-monospace,monospace;letter-spacing:.03em;text-transform:uppercase;background:#e9f2ee;color:var(--green);border-radius:5px;padding:3px 7px}
+.paper{min-width:0;padding:16px 17px 13px}
+.paper .source{font-size:13px;font-weight:650;color:var(--dim);line-height:1.45}
+.paper h3{font-size:17px;line-height:1.35;margin:.29em 0;letter-spacing:0}
+.paper p{font-size:15px;line-height:1.56;margin:.42em 0}
+.paper a{font-size:14px}
+.paper .lesson{border-top:1px solid #dde6df;padding-top:8px;margin-top:8px}
+code{font: .9em/1.48 ui-monospace,monospace;overflow-wrap:anywhere}
+.kbox{background:#10383d;color:#f4fbf7;border-radius:11px;padding:12px 16px;margin:16px 0;overflow-x:auto}
+.kbox .katex-display{margin:.6em 0}.kbox .katex{font-size:1.17em}.kbox .katex *{box-sizing:content-box}
+.kbox .katex-display>.katex{width:max-content;margin-inline:auto}
+details{margin:12px 0;background:white;border:1px solid var(--line);border-radius:9px;padding:12px 16px}
+summary{font-weight:640;cursor:pointer;line-height:1.4}
+details a{font-weight:550}
+.bottom{padding:21px 0;font-size:14px}
+.bottom a{text-decoration:underline}
+figure.strip{box-shadow:none}
+.dash{display:grid;grid-template-columns:1fr 1fr;gap:7px 15px}
+.dash b{display:block;font-size:17px;line-height:1.28}
+.dash small{font-size:12px}
+.seen{color:#803c1c;background:#ffede2!important}
+.possible{background:#e1f1ea!important;color:#134f47}
+.warntext{color:var(--warn)}
+html[lang=zh-CN]{--measure:56em}
+html[lang=zh-CN] body{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:16px;line-height:1.63;text-spacing-trim:trim-start;letter-spacing:0;line-break:strict}
+html[lang=zh-CN] h1{font:650 clamp(32px,3.45vw,48px)/1.24 "Noto Serif CJK SC","Songti SC","SimSun",serif;letter-spacing:-.025em;margin:.18em 0 .25em}
+html[lang=zh-CN] h2{font-size:clamp(23px,2.1vw,29px);line-height:1.35;letter-spacing:-.01em}
+html[lang=zh-CN] h3{font-size:19px;line-height:1.42;letter-spacing:0;margin:.8em 0 .24em}
+html[lang=zh-CN] .top{padding:25px 0 18px}
+html[lang=zh-CN] .lead{grid-template-columns:minmax(0,1.9fr) minmax(255px,1fr);gap:24px}
+html[lang=zh-CN] .lead p{font-size:17px;line-height:1.62;max-width:46em}
+html[lang=zh-CN] .lead .cover{max-width:372px;justify-self:end}
+html[lang=zh-CN] .scores{margin-top:17px;padding-top:12px}
+html[lang=zh-CN] .scores b{font-size:24px;margin-bottom:1px}
+html[lang=zh-CN] section{padding:23px 0 19px}
+html[lang=zh-CN] .sectionhead{gap:10px;margin-bottom:9px}
+html[lang=zh-CN] p{margin:.45em 0}
+html[lang=zh-CN] .sheet{grid-template-columns:185px minmax(0,1fr);gap:clamp(22px,3.5vw,50px)}
+html[lang=zh-CN] .toc{margin-top:26px}
+html[lang=zh-CN] .toc a{padding:6px 7px 6px 10px}
+html[lang=zh-CN] .toc .other{margin-top:14px;padding-top:6px}
+html[lang=zh-CN] .callout,html[lang=zh-CN] details{padding:10px 15px;margin:11px 0}
+html[lang=zh-CN] .card,html[lang=zh-CN] .paper,html[lang=zh-CN] .panel,html[lang=zh-CN] .blocklink{padding:13px 15px}
+html[lang=zh-CN] .card>h3:first-child,html[lang=zh-CN] .panel>h3:first-child{margin-top:0}
+html[lang=zh-CN] .paper h3{font-size:17px;margin:.2em 0}
+html[lang=zh-CN] .paper p{margin:.28em 0;font-size:15px;line-height:1.6}
+html[lang=zh-CN] .shelf,html[lang=zh-CN] .grid,html[lang=zh-CN] .flow,html[lang=zh-CN] .cards{margin:12px 0;gap:11px}
+html[lang=zh-CN] .panel,html[lang=zh-CN] .scroll,html[lang=zh-CN] .barset{margin:11px 0}
+html[lang=zh-CN] .grid>figure,html[lang=zh-CN] .grid>.panel{margin:0}
+html[lang=zh-CN] .barset{padding:13px 15px}
+html[lang=zh-CN] .bar+.bar{margin-top:9px}
+html[lang=zh-CN] td,html[lang=zh-CN] th{padding:8px 11px}
+html[lang=zh-CN] figure{margin:12px 0}
+html[lang=zh-CN] figcaption{padding:8px 12px}
+html[lang=zh-CN] .flow>div{padding:11px 12px}
+html[lang=zh-CN] .flow b{line-height:1.42}
+html[lang=zh-CN] .numbers{margin:10px 0}
+html[lang=zh-CN] .kicker,html[lang=zh-CN] .caps,html[lang=zh-CN] .tag{letter-spacing:.025em}
+html[lang=zh-CN] .blocklink b{font-size:17px;margin-bottom:3px}
+html[lang=zh-CN] .switch,html[lang=zh-CN] .actions{margin:9px 0}
+@media(max-width:935px){
+ html[lang=zh-CN] .sheet,.sheet{display:block}
+ .toc{display:none}
+ .indexer{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:4;box-shadow:0 1px var(--line);background:var(--paper);padding:8px 0}
+ .indexer select{flex:1;min-width:0}
+ html{scroll-padding:64px}
+}
+@media(max-width:720px){
+ body{font-size:16px}
+ .navset{order:3;width:100%;gap:7px 15px}
+ nav{padding:11px 0;gap:11px}
+ nav a{font-size:13px}
+ .top{padding:26px 0 20px}
+ .lead,html[lang=zh-CN] .lead{grid-template-columns:minmax(0,1fr);gap:14px}
+ .lead .cover{display:none}
+ h1{font-size:clamp(35px,7vw,47px)}
+ .scores,.numbers{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .scores{margin-top:16px;padding-top:14px}
+ .scores b,.numbers b{font-size:22px}
+ .scores>div,.numbers>div{font-size:13px}
+ section,html[lang=zh-CN] section{padding:22px 0}
+ h2{font-size:25px}
+ .sectionhead{gap:9px;margin-bottom:11px}
+ .grid,.grid.three,.shelf,.cards{grid-template-columns:minmax(0,1fr);gap:10px}
+ .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .flow>div:last-child:nth-child(odd){grid-column:1/-1}
+ .matrix{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .panel,html[lang=zh-CN] .panel,.barset,.card{padding:12px}
+ figure{margin:12px 0}
+ .chart text{font-size:17px}
+ .bar{grid-template-columns:1fr auto;gap:5px}
+ .track{grid-area:2/1/3/3}
+ .bar b{grid-area:1/2/2/3}
+ .scroll{font-size:14px}
+ th,td,html[lang=zh-CN] th,html[lang=zh-CN] td{padding:8px 10px;font-size:14px}
+ td:first-child{min-width:6em}
+ .kbox{padding:7px 9px;font-size:14px}
+ .pairrow{gap:2px}.pairrow i{height:22px}
+ html[lang=zh-CN] .scores b{font-size:21px}
+ html[lang=zh-CN] .top{padding:20px 0 15px}
+ html[lang=zh-CN] .lead p{font-size:16px}
+ html[lang=zh-CN] body{font-size:15.5px}
+ html[lang=zh-CN] section{padding:17px 0}
+ .kicker{font-size:12px}
+}
+@media print{
+ @page{size:A4;margin:14mm}
+ body,html[lang=zh-CN] body{font-size:10.5pt}
+ nav,.toc,#skip,.indexer,button,input,video,select,.rangebox,.actions,.other,.bottom a{display:none!important}
+ .sheet,html[lang=zh-CN] .sheet{display:block;width:100%}
+ .top,.bottom{width:100%;padding:0}
+ header,footer,.scores>div,.scores b,.lead p,.kicker,.kbox,.cover small{color:#143a40;background:white}
+ .cover small{display:none}
+ .scores{padding:8px 0;border-color:#ccc}
+ .sectionhead,h3,h4,summary{break-after:avoid}
+ figure,.card,tr,.barset,.paper,.callout,.blocklink{break-inside:avoid}
+ section,html[lang=zh-CN] section{padding:12px 0}
+ .scroll{overflow:visible;border:none}
+ .scroll table{table-layout:fixed}
+ td,th,html[lang=zh-CN] td,html[lang=zh-CN] th{font-size:9pt;min-width:0;padding:5px}
+ .flow>div,.paper p,html[lang=zh-CN] .paper p,.note{font-size:10pt}
+ .lead .cover{display:block}
+ .kbox{overflow:visible;font-size:10pt}
+}
+
+#comparison .cmp-preamble{margin:0 0 16px}
+.cmp-list{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;margin:15px 0}
+.cmp-entry{display:grid;grid-template-columns:minmax(158px,25%) minmax(0,1fr);gap:clamp(13px,2.3vw,28px);padding:19px 20px;break-inside:avoid}
+.cmp-entry+.cmp-entry{border-top:1px solid var(--line)}
+.cmp-entry>div{min-width:0}
+.cmp-ref{font-size:15px;font-weight:650;line-height:1.44}
+.cmp-ref small{display:block;margin-top:6px;font-size:13px;font-weight:500}
+.cmp-entry h3,html[lang=zh-CN] .cmp-entry h3{margin:0 0 5px;font-size:18px;line-height:1.36;letter-spacing:0}
+.cmp-entry p,html[lang=zh-CN] .cmp-entry p{margin:0;font-size:15.5px;line-height:1.58}
+.cmp-cta,.cmp-entry .cmp-ctas{font-size:14px;line-height:1.45;font-weight:600;margin-top:8px}
+.cmp-entry .cmp-ctas{display:flex;gap:4px 18px;flex-wrap:wrap}
+.cmp-meta{font-size:13px;color:var(--dim);margin:12px 0 0}
+html[lang=zh-CN] .cmp-meta{font-size:13px;line-height:1.55}
+html[lang=zh-CN] .cmp-entry{padding:14px 17px}
+html[lang=zh-CN] .cmp-entry p{font-size:15px;line-height:1.63}
+html[lang=zh-CN] .cmp-entry h3{font-size:17px}
+html[lang=zh-CN] #comparison .cmp-preamble{margin:0 0 11px}
+html[lang=zh-CN] .cmp-list{margin:10px 0}
+.cmp-detail{margin:14px 0;padding:0 5px}
+.cmp-detail h3,html[lang=zh-CN] .cmp-detail h3{font-size:18px}
+.cmp-detail p,html[lang=zh-CN] .cmp-detail p{font-size:15.5px;line-height:1.57;margin:7px 0}
+@media(max-width:700px){
+ .cmp-entry,html[lang=zh-CN] .cmp-entry{grid-template-columns:minmax(0,1fr);padding:14px 15px;gap:8px}
+ .cmp-ref{display:flex;gap:4px 14px;align-items:baseline;flex-wrap:wrap;font-size:14px}
+ .cmp-ref small{margin:0;font-size:12px}
+}
+@media print{
+ .cmp-list{overflow:visible;border-radius:0}
+ .cmp-entry,html[lang=zh-CN] .cmp-entry{padding:10px;gap:16px;grid-template-columns:24% 1fr}
+ .cmp-entry p,html[lang=zh-CN] .cmp-entry p,.cmp-entry .cmp-ref{font-size:10pt}
+ .cmp-entry h3,html[lang=zh-CN] .cmp-entry h3{font-size:11pt}
+}
+</style></head>
+<body><a href="#main" id="skip"><span lang="en">Skip to article</span><span lang="zh-CN">跳到正文</span></a><header id="top"><nav><a href="../index.html" class="brand"><i>D1</i> STAIR LAB</a><div class="navset"><a href="../index.html"><span lang="en">Home</span><span lang="zh-CN">入门</span></a><a href="../model/index.html"><span lang="en">Model</span><span lang="zh-CN">模型</span></a><a href="../standup/index.html"><span lang="en">6.2 Stand</span><span lang="zh-CN">6.2 起立</span></a><a aria-current="page" href="../climb/index.html"><span lang="en">6.3 Climb</span><span lang="zh-CN">6.3 登阶</span></a><a href="../branch/index.html"><span lang="en">Five studies</span><span lang="zh-CN">五个分支</span></a></div><button type="button" id="lang">中文</button></nav><div class="top"><div class="lead"><div><div class="kicker"><span lang="en">6.3 / From approach to ascent</span><span lang="zh-CN">6.3 / 助走与登阶</span></div><h1><span lang="en">A moving handoff to the first landing</span><span lang="zh-CN">从助走到登阶，怎样边走边切换策略？</span></h1><p><span lang="en">Three policies operate the same robot in one continuous episode. Compare two checkpoints on the same 20 starts, down to the last foot on the last tread.</span><span lang="zh-CN">从趴卧起身，到走近第一级，再到登上中间平台，三套策略接力控制同一台 D1。我们让两个训练阶段的策略从相同的 20 个起点出发，逐足核对受力，最后看机器人能否在平台上停稳。</span></p></div><div class="cover"><img width="640" height="360" src="../model/standing.jpg" alt="Reference pose · D1 EDU" data-en="Reference pose · D1 EDU" data-zh="D1 EDU 站姿示意" data-attr="alt"><small><span lang="en">Reference pose · D1 EDU</span><span lang="zh-CN">D1 EDU 站姿示意</span></small></div></div><div  class="scores" style="--n:4"><div><b>18/20</b><span lang="en">Selected controlled stops</span><span lang="zh-CN">选定策略在平台停稳</span></div><div><b>16/20</b><span lang="en">Last controlled stops</span><span lang="zh-CN">末轮策略在平台停稳</span></div><div><b>1.122 m/s</b><span lang="en">Successful ascent mean</span><span lang="zh-CN">成功登阶均速</span></div><div><b>0.50 m/s</b><span lang="en">Command</span><span lang="zh-CN">指令速度</span></div></div></div></header><div class="indexer"><label for="jump"><span lang="en">Section</span><span lang="zh-CN">目录</span></label><select id="jump"><option value="handoff" data-e="01  Policy handoff" data-z="01  行进中交接">Policy handoff</option><option value="comparison" data-e="02  Prior results" data-z="02  文献对照">Prior results</option><option value="budget" data-e="03  Lineage" data-z="03  权重从哪来">Lineage</option><option value="curve" data-e="04  Training curve" data-z="04  学习曲线">Training curve</option><option value="trials" data-e="05  Matched starts" data-z="05  同一起点对照">Matched starts</option><option value="limits" data-e="06  Speed &amp; gait" data-z="06  速度与步态">Speed &amp; gait</option><option value="papers" data-e="07  Papers" data-z="07  延伸阅读">Papers</option><option value="evidence" data-e="08  Data &amp; code" data-z="08  数据与代码">Data &amp; code</option></select></div><div class="sheet"><aside class="toc"><strong><span lang="en">On this page</span><span lang="zh-CN">本页目录</span></strong><a href="#handoff" data-to="handoff"><em>01</em><span lang="en">Policy handoff</span><span lang="zh-CN">行进中交接</span></a><a href="#comparison" data-to="comparison"><em>02</em><span lang="en">Prior results</span><span lang="zh-CN">文献对照</span></a><a href="#budget" data-to="budget"><em>03</em><span lang="en">Lineage</span><span lang="zh-CN">权重从哪来</span></a><a href="#curve" data-to="curve"><em>04</em><span lang="en">Training curve</span><span lang="zh-CN">学习曲线</span></a><a href="#trials" data-to="trials"><em>05</em><span lang="en">Matched starts</span><span lang="zh-CN">同一起点对照</span></a><a href="#limits" data-to="limits"><em>06</em><span lang="en">Speed & gait</span><span lang="zh-CN">速度与步态</span></a><a href="#papers" data-to="papers"><em>07</em><span lang="en">Papers</span><span lang="zh-CN">延伸阅读</span></a><a href="#evidence" data-to="evidence"><em>08</em><span lang="en">Data & code</span><span lang="zh-CN">数据与代码</span></a><div class="other"><a href="../index.html"><span lang="en">Home</span><span lang="zh-CN">入门</span> ↗</a><a href="../model/index.html"><span lang="en">Model</span><span lang="zh-CN">模型</span> ↗</a><a href="../standup/index.html"><span lang="en">6.2 Stand</span><span lang="zh-CN">6.2 起立</span> ↗</a><a href="../branch/index.html"><span lang="en">Five studies</span><span lang="zh-CN">五个分支</span> ↗</a></div><div class="foot"><span lang="en">Simulation archive · 20 Dec 2026</span><span lang="zh-CN">仿真档案 · 2026 年 12 月 20 日</span></div></aside><main id="main">
+<section id="handoff"><div class="sectionhead"><span class="no">01</span><h2><span lang="en">Changing the controller without stopping</span><span lang="zh-CN">走着走着，怎样换控制器？</span></h2></div>
+<p><span lang="en">A walking policy approaches with one foot already swinging. If the next policy expects all four feet to be still, it can ask the same leg to move in the opposite direction. The handoff has to preserve momentum, contact and joint motion. A reset to a convenient stance would avoid the very transition we want to test.</span><span lang="zh-CN">交接时，一只脚可能已经迈到半空。若登阶策略以为四脚都停在地上，就可能突然要求这条腿往回摆。交接时需要保留机器人的速度、关节角和足底接触，才能看出下一套策略能否在行进中平稳接管。</span></p><div class="flow"><div><b><span lang="en">01 · Stand</span><span lang="zh-CN">起立</span></b><span lang="en">The frozen 6.2 actor supplies the rise.</span><span lang="zh-CN">由 6.2 的固定权重负责起身。</span></div><div><b><span lang="en">02 · Walk</span><span lang="zh-CN">助走</span></b><span lang="en">The walking actor has 3,360 new relay updates.</span><span lang="zh-CN">步行策略在原权重上续训 3,360 次。</span></div><div><b><span lang="en">03 · Hand off</span><span lang="zh-CN">交接</span></b><span lang="en">About 1.64 m before the stair, blend joint targets for 60 ms.</span><span lang="zh-CN">距首级约 1.64 米时，用 60 毫秒过渡到登阶指令。</span></div><div><b><span lang="en">04 · Ascend</span><span lang="zh-CN">登阶</span></b><span lang="en">Step, transfer weight and slow down on the landing.</span><span lang="zh-CN">逐级迈步、转移重心，在平台减速停稳。</span></div></div><p><span lang="en">The final leg uses a learned policy together with a step controller that knows the location of the stair. The controller checks foot loading, helps lift and place the foot and provides a braking cue. The selected settings include 0.10 m swing clearance and a 0.25 m braking distance parameter. The parameter is a command setting. Actual stopping distance depends on contact and speed.</span><span lang="zh-CN">登阶时，学习策略与已知台阶位置的迈步控制器配合。控制器检查足底承重，辅助抬脚和落脚，并在接近终点时提示制动。选定配置的摆腿净空为 0.10 米，制动距离参数为 0.25 米。实际能在多远内停下，还取决于接触和速度。</span></p><details><summary><span lang="en">How abrupt was the switch?</span><span lang="zh-CN">交接时关节会突然跳动吗？</span></summary><div class="scroll" tabindex="0"><table><thead><tr><th><span lang="en">Blend duration</span><span lang="zh-CN">过渡时间</span></th><th><span lang="en">Transfers</span><span lang="zh-CN">交接成功</span></th><th><span lang="en">Peak target change</span><span lang="zh-CN">目标角最大变化</span></th><th><span lang="en">Measured change</span><span lang="zh-CN">实际角最大变化</span></th><th><span lang="en">Slip</span><span lang="zh-CN">滑移速度</span></th></tr></thead><tbody><tr><td><span lang="en">Direct</span><span lang="zh-CN">直接切换</span></td><td>20/20</td><td>1.103 rad</td><td>0.362 rad</td><td>0.148 m/s</td></tr><tr><td>60 ms</td><td>20/20</td><td>0.965 rad</td><td>0.262 rad</td><td>0.210 m/s</td></tr><tr><td>100 ms</td><td>20/20</td><td>1.002 rad</td><td>0.225 rad</td><td>0.210 m/s</td></tr></tbody></table></div><p class="note"><span lang="en">An early development comparison measured the first 25 control samples. Each change is the trial maximum across joints and steps, averaged over starts. A smoother joint transition coincided with more foot slip. The early comparison kept the direct switch. The later selected full-flight trial used 60 ms.</span><span lang="zh-CN">早期对照取交接后的前 25 个控制采样点。角度数据先取每次试验中所有关节相邻两帧变化量的最大值，再对起点取平均。延长过渡时间减小了角度突变，却伴随更多脚底滑移。早期试验保留直接切换，后续选定的全程配置使用 60 毫秒。</span></p></details></section>
+<section id="comparison"><div class="sectionhead"><span class="no">02</span><h2><span lang="en">What counts as a completed ascent in the literature?</span><span lang="zh-CN">其他研究怎样判定登阶成功？</span></h2></div><p class="cmp-preamble"><span lang="en">These studies test climbing on a single flight and reaching a goal after a turn. A common percentage would hide differences in starting state, contacts and stopping rules.</span><span lang="zh-CN">单跑登顶和折返到达都能算成功，起点、允许的接触和终点要求却各不相同。</span></p><div class="cmp-list"><article class="cmp-entry"><div class="cmp-ref"><a href="https://arxiv.org/pdf/2206.14049#page=13" rel="noreferrer" target="_blank"><span lang="en">TAMOLS · Table III</span><span lang="zh-CN">TAMOLS · 表三</span> ↗</a><small><span lang="en">ANYmal · simulation</span><span lang="zh-CN">ANYmal 仿真</span></small></div><div><h3><span lang="en">18/18 up and 18/18 down at a trot</span><span lang="zh-CN">小跑上楼和下楼，分别 18 次全过</span></h3><p><span lang="en">On a 12-tread staircase, the planner sometimes recovered from knee contact with a step edge. With a crawl the ascent score was 16/18. The score depends on both gait and the treatment of a knee strike.</span><span lang="zh-CN">在 12 级楼梯上，小跑时偶尔碰到台阶边缘，机器人仍能保持平衡。换用慢爬步态，上楼为 16/18。步态和膝碰判法都会影响结果。</span></p></div></article><article class="cmp-entry"><div class="cmp-ref"><a href="https://arxiv.org/pdf/2602.14473#page=6" rel="noreferrer" target="_blank"><span lang="en">Huang et al. · Table 1</span><span lang="zh-CN">Huang 等 · 表 1</span> ↗</a><small><span lang="en">Go2 · simulation · 2026 preprint</span><span lang="zh-CN">Go2 仿真 · 2026 预印本</span></small></div><div><h3><span lang="en">97.2% straight, 89.5% U-shaped</span><span lang="zh-CN">直梯 97.2%，折返梯 89.5%</span></h3><p><span lang="en">A policy trained on U-shaped stairs reached the goal on L-shaped and spiral stairs at 73.9% and 35.3%. These are averages of difficulty levels 3 and 4. The endpoint is goal reaching, with no timed stop midway.</span><span lang="zh-CN">在折返梯上训练的策略迁移到 L 形梯和螺旋梯，到达率分别为 73.9% 和 35.3%。四项均取第 3、4 档难度的平均值，按到达目标计分，途中没有限时停驻考核。</span></p></div></article></div><div class="callout"><b><span lang="en">What a fair comparison would require</span><span lang="zh-CN">怎样才能公平比较</span></b><span lang="en">D1 starts belly down, switches controllers in motion and needs all four feet to load the landing. The selected policy passed 18/20, the last policy 16/20. Give both planners the same map, approach and contact rules, then count knee strikes and controlled stops separately.</span><span lang="zh-CN">D1 从趴卧出发，在行走中切换控制器，到平台后四脚都要承重。选定策略通过 18/20，末次策略为 16/20。对照试验要统一地图、助走和接触判据，再分开统计膝碰与停稳到达。</span><div class="cmp-cta"><a href="#trials"><span lang="en">Inspect paired starts</span><span lang="zh-CN">按相同起点核对</span> →</a></div></div><p class="cmp-meta"><span lang="en">Selected results checked against the cited sources on 20 December 2026. Different robots and scoring rules preclude a direct ranking.</span><span lang="zh-CN">2026 年 12 月 20 日核对原文。所列结果来自不同机器人和判据，不能据此直接排名。</span></p></section>
+
+<section id="budget"><div class="sectionhead"><span class="no">03</span><h2><span lang="en">Why 60,000 updates left a 53,600-update actor</span><span lang="zh-CN">花了六万次更新，为什么只继承了 53,600 次？</span></h2></div>
+<p><span lang="en">When a training stage ends, we can start the next stage from an earlier checkpoint. Later updates still count against the budget, even if that part of the training path is abandoned. The rows below count only the climbing actor.</span><span lang="zh-CN">每个阶段结束时，都可以从更早的一份权重继续训练。之后没有被继承的更新也消耗了预算。下表只追踪登阶策略这一条线。</span></p><div class="scroll" tabindex="0"><table><thead><tr><th><span lang="en">Stage</span><span lang="zh-CN">阶段</span></th><th><span lang="en">Spent</span><span lang="zh-CN">实际更新</span></th><th><span lang="en">Retained</span><span lang="zh-CN">本阶段继承</span></th><th><span lang="en">Cumulative</span><span lang="zh-CN">沿途累计</span></th><th><span lang="en">Hash prefix</span><span lang="zh-CN">指纹前缀</span></th></tr></thead><tbody><tr><td>6.2</td><td>20,000</td><td>20,000</td><td>20,000</td><td>9d55496995e6</td></tr><tr><td><span lang="en">6.3 relay</span><span lang="zh-CN">6.3 接力</span></td><td>20,000</td><td>19,680</td><td>39,680</td><td>13ea754681cd</td></tr><tr class="highlight"><td><span lang="en">6.3 ascent</span><span lang="zh-CN">6.3 续训</span></td><td>20,000</td><td>13,920</td><td>53,600</td><td>104eca587e38</td></tr></tbody></table></div><p><span lang="en">In the relay curriculum, the first pass at a new height required 18 of 20 starts to finish at least one step. For example at 10 cm, 18 cleared one step but just two finished the mission. At the 15 cm held-out test the selected relay policy loaded a front foot in 19 starts, completed one step in six and stopped on the landing in none.</span><span lang="zh-CN">接力训练升档时，20 个起点至少要有 18 个迈完第一级。以 10 厘米的台阶为例，18 次过了首级，只有两次完成全程。换到 15 厘米的留出测试，选定的接力策略有 19 次前脚成功承重，6 次四只脚都上了一级，没有一次在平台停稳。</span></p><div class="callout"><b><span lang="en">The next experiment</span><span lang="zh-CN">下一步怎么练</span></b><span lang="en">Keep the stand and walking actors fixed. Spend a further 20,000 updates on the staircase. Check the entire sequence from belly down each time, including failures before the first riser.</span><span lang="zh-CN">冻结起立和步行策略，把接下来的两万次更新都用于登阶。评估仍从趴卧开始，碰到第一阶之前的失败也计入总数。</span></div></section>
+
+<section id="curve"><div class="sectionhead"><span class="no">04</span><h2><span lang="en">When did the first full flight appear?</span><span lang="zh-CN">第一次完整登阶出现在哪一轮？</span></h2></div>
+<p><span lang="en">The first regular 15 cm review with a controlled landing appeared at +7,680. All 20 starts in that review got a front foot onto the stairs. Only one reached the finish. Later batches fluctuated even after the controller had learned to reach the top.</span><span lang="zh-CN">在第 7,680 次续训更新后的常规评估里，第一次出现了完整登阶并停稳的记录。那一轮 20 次都能让前脚在台阶上承重，最后只有一次完成任务。学会走到顶以后，各轮成绩仍有明显波动。</span></p><div class="panel"><h3><span lang="en">Explore the 67 development reviews</span><span lang="zh-CN">查看 67 轮开发阶段评估</span></h3><div class="legend"><span><i class="key" style="background:#11685e"></i><span lang="en">Controlled landings</span><span lang="zh-CN">到达并停稳</span></span><span><i class="key" style="background:#356999"></i><span lang="en">Front foot loaded</span><span lang="zh-CN">前脚承重</span></span></div><svg role="img" class="chart" id="growth" viewBox="0 0 760 217" aria-label="Stair review counts from zero to 20,000 updates" data-en="Stair review counts from zero to 20,000 updates" data-zh="从初始权重到续训两万次，各轮通过的次数" data-attr="aria-label"></svg><div class="rangebox"><label for="review"><span lang="en">Review number</span><span lang="zh-CN">评估轮次</span></label><output id="reviewread" for="review"></output><input id="review" type="range" min="1" max="67" value="46" step="1"></div><div id="reviewCount" class="numbers"></div><script type="application/json" id="climb-reviews">[{"updates":0,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":320,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":640,"riser_cm":15.0,"stable_handoff":19,"first_front_load":19,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":960,"riser_cm":15.0,"stable_handoff":19,"first_front_load":17,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":1280,"riser_cm":15.0,"stable_handoff":18,"first_front_load":18,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":1600,"riser_cm":15.0,"stable_handoff":19,"first_front_load":18,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":1920,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":2240,"riser_cm":15.0,"stable_handoff":20,"first_front_load":19,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":2560,"riser_cm":15.0,"stable_handoff":17,"first_front_load":16,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":2720,"riser_cm":15.0,"stable_handoff":18,"first_front_load":17,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":3040,"riser_cm":15.0,"stable_handoff":19,"first_front_load":18,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":3360,"riser_cm":15.0,"stable_handoff":18,"first_front_load":18,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":3680,"riser_cm":15.0,"stable_handoff":20,"first_front_load":19,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":4000,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":4320,"riser_cm":15.0,"stable_handoff":19,"first_front_load":19,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":4640,"riser_cm":15.0,"stable_handoff":19,"first_front_load":17,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":4960,"riser_cm":15.0,"stable_handoff":18,"first_front_load":18,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":5280,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":5600,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":5920,"riser_cm":15.0,"stable_handoff":16,"first_front_load":14,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":6080,"riser_cm":15.0,"stable_handoff":19,"first_front_load":19,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":6400,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":6720,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":7040,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":7360,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":7680,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":1,"ascent_if_success_m_s":1.1332,"trials":20},{"updates":8000,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":8320,"riser_cm":15.0,"stable_handoff":19,"first_front_load":18,"landings":4,"ascent_if_success_m_s":1.1176,"trials":20},{"updates":8640,"riser_cm":15.0,"stable_handoff":19,"first_front_load":19,"landings":1,"ascent_if_success_m_s":1.1472,"trials":20},{"updates":8960,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":8,"ascent_if_success_m_s":1.1394,"trials":20},{"updates":9280,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":13,"ascent_if_success_m_s":1.1597,"trials":20},{"updates":9520,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":16,"ascent_if_success_m_s":1.2073,"trials":20},{"updates":9760,"riser_cm":15.0,"stable_handoff":18,"first_front_load":18,"landings":9,"ascent_if_success_m_s":1.2163,"trials":20},{"updates":10080,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":2,"ascent_if_success_m_s":1.2521,"trials":20},{"updates":10400,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":0,"ascent_if_success_m_s":null,"trials":20},{"updates":10720,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":6,"ascent_if_success_m_s":1.1319,"trials":20},{"updates":11040,"riser_cm":15.0,"stable_handoff":18,"first_front_load":18,"landings":11,"ascent_if_success_m_s":1.1196,"trials":20},{"updates":11360,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":8,"ascent_if_success_m_s":1.0679,"trials":20},{"updates":11680,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":14,"ascent_if_success_m_s":1.1352,"trials":20},{"updates":12000,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":15,"ascent_if_success_m_s":1.0844,"trials":20},{"updates":12320,"riser_cm":15.0,"stable_handoff":19,"first_front_load":19,"landings":9,"ascent_if_success_m_s":1.0407,"trials":20},{"updates":12640,"riser_cm":15.0,"stable_handoff":19,"first_front_load":19,"landings":8,"ascent_if_success_m_s":1.0712,"trials":20},{"updates":12960,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":5,"ascent_if_success_m_s":1.0718,"trials":20},{"updates":13280,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":1,"ascent_if_success_m_s":1.0494,"trials":20},{"updates":13600,"riser_cm":15.0,"stable_handoff":19,"first_front_load":19,"landings":15,"ascent_if_success_m_s":1.1378,"trials":20},{"updates":13920,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":13,"ascent_if_success_m_s":1.0699,"trials":20},{"updates":14240,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":14,"ascent_if_success_m_s":1.0292,"trials":20},{"updates":14560,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":11,"ascent_if_success_m_s":1.1133,"trials":20},{"updates":14880,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":12,"ascent_if_success_m_s":1.0637,"trials":20},{"updates":15200,"riser_cm":15.0,"stable_handoff":17,"first_front_load":15,"landings":8,"ascent_if_success_m_s":1.1169,"trials":20},{"updates":15360,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":14,"ascent_if_success_m_s":1.1193,"trials":20},{"updates":15680,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":8,"ascent_if_success_m_s":1.0796,"trials":20},{"updates":16000,"riser_cm":15.0,"stable_handoff":19,"first_front_load":19,"landings":12,"ascent_if_success_m_s":1.0598,"trials":20},{"updates":16320,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":10,"ascent_if_success_m_s":1.0429,"trials":20},{"updates":16640,"riser_cm":15.0,"stable_handoff":19,"first_front_load":19,"landings":13,"ascent_if_success_m_s":1.0899,"trials":20},{"updates":16960,"riser_cm":15.0,"stable_handoff":16,"first_front_load":16,"landings":6,"ascent_if_success_m_s":1.0789,"trials":20},{"updates":17120,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":7,"ascent_if_success_m_s":1.085,"trials":20},{"updates":17440,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":17,"ascent_if_success_m_s":1.0686,"trials":20},{"updates":17760,"riser_cm":15.0,"stable_handoff":19,"first_front_load":19,"landings":16,"ascent_if_success_m_s":1.0469,"trials":20},{"updates":18080,"riser_cm":15.0,"stable_handoff":11,"first_front_load":11,"landings":9,"ascent_if_success_m_s":1.1143,"trials":20},{"updates":18240,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":17,"ascent_if_success_m_s":1.1013,"trials":20},{"updates":18560,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":12,"ascent_if_success_m_s":1.0781,"trials":20},{"updates":18880,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":12,"ascent_if_success_m_s":1.097,"trials":20},{"updates":19200,"riser_cm":15.0,"stable_handoff":20,"first_front_load":20,"landings":11,"ascent_if_success_m_s":1.0888,"trials":20},{"updates":19520,"riser_cm":15.0,"stable_handoff":19,"first_front_load":19,"landings":13,"ascent_if_success_m_s":1.0763,"trials":20},{"updates":19840,"riser_cm":15.0,"stable_handoff":19,"first_front_load":19,"landings":8,"ascent_if_success_m_s":1.092,"trials":20},{"updates":20000,"riser_cm":15.0,"stable_handoff":20,"first_front_load":19,"landings":12,"ascent_if_success_m_s":1.0793,"trials":20}]</script><p class="note"><span lang="en">Each point is a separate 20-start batch. The horizontal axis shows review order with the update count at selected ticks. Different batches used different starts.</span><span lang="zh-CN">每个点来自 20 次试验。横轴按评估轮次等距排列，刻度标出当时已更新的次数。各轮的起点不同。</span></p></div><p><span lang="en">The +13,920 routine review scored 13/20. A later review at +17,440 scored 17/20. Checkpoint selection also used controller comparisons during development. In the independent test below, the selected weight scored 18/20. Reading the highest point on a development curve as validation would conflate two different tests.</span><span lang="zh-CN">第 13,920 次更新的常规评估是 13/20，之后第 17,440 次更新有过 17/20。挑选权重时还做了控制器参数比较。下方用另一批起点复测，选定权重得到 18/20。曲线最高点和独立评估用的并非同一批试验。</span></p></section>
+
+<section id="trials"><div class="sectionhead"><span class="no">05</span><h2><span lang="en">One foot short of a full flight</span><span lang="zh-CN">差一只脚，也算没爬完</span></h2></div>
+<p><span lang="en">For each start the evaluator records the highest level reached under load by each foot. It takes the lowest of those four values and the number of risers passed by the base. At seed 200000 the base crossed 14 risers, but the rear left foot only reached 13. The left rear knee registered an 83.3 N contact.</span><span lang="zh-CN">每只脚都有一个记录，表示它最高曾在哪一级承重。评估器再把这四个数字和机身越过的级数放在一起，取最小值。种子 200000 的试验里，机身过了第 14 级，左后脚却只承重到第 13 级，左后膝碰撞峰值达到 83.3 牛。</span></p><div class="panel"><h3><span lang="en">Compare the same start twice</span><span lang="zh-CN">选同一个起点，看两套策略走到哪一级</span></h3><div class="legend"><span><i class="key" style="background:#1d6862"></i><span lang="en">Both passed</span><span lang="zh-CN">都成功</span></span><span><i class="key" style="background:#3073b0"></i><span lang="en">Selected only</span><span lang="zh-CN">仅选定策略成功</span></span><span><i class="key" style="background:#b4602b"></i><span lang="en">Last only</span><span lang="zh-CN">仅末次策略成功</span></span><span><i class="key" style="background:#9fadab"></i><span lang="en">Neither</span><span lang="zh-CN">都失败</span></span></div><div id="allstarts" class=""></div><div class="rangebox"><label for="cseed"><span lang="en">Held-out seed</span><span lang="zh-CN">留出测试种子</span></label><output id="cseedread" for="cseed"></output><input id="cseed" type="range" min="200000" max="200019" value="200000" step="1"></div><div id="climbPick" class=""></div><script type="application/json" id="climb-table">[{"ascent_update":13920,"seed":200000,"yaw_rad":-0.10127,"lateral_m":-0.025178,"transfer":1,"success":0,"steps":13,"cruise_m_s":0.475072,"ascent_if_success_m_s":null,"peak_joint_rad_s":28.107374,"clip_fraction":0.2527744,"contact":"RL_KNEE_LINK","peak_nonfoot_N":83.309,"highest_loaded_FR_FL_RR_RL":"14 14 14 13","end":"body_support"},{"ascent_update":13920,"seed":200001,"yaw_rad":0.097777,"lateral_m":0.019996,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.487129,"ascent_if_success_m_s":1.127294,"peak_joint_rad_s":28.120161,"clip_fraction":0.2451869,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":13920,"seed":200002,"yaw_rad":-0.145302,"lateral_m":0.004976,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.482245,"ascent_if_success_m_s":1.105302,"peak_joint_rad_s":28.116817,"clip_fraction":0.2350993,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":13920,"seed":200003,"yaw_rad":0.035374,"lateral_m":0.014482,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.508207,"ascent_if_success_m_s":1.107744,"peak_joint_rad_s":28.119509,"clip_fraction":0.2606322,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":13920,"seed":200004,"yaw_rad":-0.057795,"lateral_m":0.038426,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.497276,"ascent_if_success_m_s":1.100315,"peak_joint_rad_s":28.413391,"clip_fraction":0.2425799,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":13920,"seed":200005,"yaw_rad":-0.077899,"lateral_m":-0.012185,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.491636,"ascent_if_success_m_s":1.135962,"peak_joint_rad_s":28.44478,"clip_fraction":0.2425201,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":13920,"seed":200006,"yaw_rad":0.014987,"lateral_m":0.04166,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.495447,"ascent_if_success_m_s":1.122427,"peak_joint_rad_s":28.118412,"clip_fraction":0.2422945,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":13920,"seed":200007,"yaw_rad":0.037688,"lateral_m":0.016999,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.490242,"ascent_if_success_m_s":1.108789,"peak_joint_rad_s":28.129379,"clip_fraction":0.2368274,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":13920,"seed":200008,"yaw_rad":-0.134742,"lateral_m":-0.065247,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.480317,"ascent_if_success_m_s":1.128816,"peak_joint_rad_s":28.147638,"clip_fraction":0.2424749,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":13920,"seed":200009,"yaw_rad":-0.063823,"lateral_m":0.025046,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.503771,"ascent_if_success_m_s":1.153143,"peak_joint_rad_s":28.549433,"clip_fraction":0.2391429,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":13920,"seed":200010,"yaw_rad":0.052382,"lateral_m":-0.066942,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.481892,"ascent_if_success_m_s":1.136956,"peak_joint_rad_s":28.77755,"clip_fraction":0.2347898,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":13920,"seed":200011,"yaw_rad":-0.021944,"lateral_m":0.02531,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.494496,"ascent_if_success_m_s":1.112726,"peak_joint_rad_s":28.770885,"clip_fraction":0.2525656,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":13920,"seed":200012,"yaw_rad":-0.092021,"lateral_m":0.022596,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.486662,"ascent_if_success_m_s":1.119022,"peak_joint_rad_s":28.627176,"clip_fraction":0.2377369,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":13920,"seed":200013,"yaw_rad":0.039671,"lateral_m":0.044564,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.499044,"ascent_if_success_m_s":1.131206,"peak_joint_rad_s":28.126343,"clip_fraction":0.2346491,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":13920,"seed":200014,"yaw_rad":-0.144923,"lateral_m":-0.007147,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.483323,"ascent_if_success_m_s":1.099043,"peak_joint_rad_s":28.297523,"clip_fraction":0.2395833,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":13920,"seed":200015,"yaw_rad":0.112782,"lateral_m":-0.009722,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.507761,"ascent_if_success_m_s":1.097227,"peak_joint_rad_s":28.117392,"clip_fraction":0.2438133,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":13920,"seed":200016,"yaw_rad":-0.080605,"lateral_m":-0.0197,"transfer":1,"success":0,"steps":1,"cruise_m_s":0.485421,"ascent_if_success_m_s":null,"peak_joint_rad_s":28.097321,"clip_fraction":0.0891473,"contact":"FR_KNEE_LINK","peak_nonfoot_N":5.237,"highest_loaded_FR_FL_RR_RL":"3 3 1 1","end":"body_support"},{"ascent_update":13920,"seed":200017,"yaw_rad":0.083698,"lateral_m":0.007921,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.498976,"ascent_if_success_m_s":1.123927,"peak_joint_rad_s":28.11887,"clip_fraction":0.25,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":13920,"seed":200018,"yaw_rad":0.139782,"lateral_m":-0.045071,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.506126,"ascent_if_success_m_s":1.143162,"peak_joint_rad_s":28.116005,"clip_fraction":0.2393018,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":13920,"seed":200019,"yaw_rad":0.115855,"lateral_m":-0.00616,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.574499,"ascent_if_success_m_s":1.137136,"peak_joint_rad_s":28.421371,"clip_fraction":0.2697291,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":20000,"seed":200000,"yaw_rad":-0.10127,"lateral_m":-0.025178,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.511268,"ascent_if_success_m_s":1.060131,"peak_joint_rad_s":28.129992,"clip_fraction":0.2525539,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":20000,"seed":200001,"yaw_rad":0.097777,"lateral_m":0.019996,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.508033,"ascent_if_success_m_s":1.049968,"peak_joint_rad_s":28.136965,"clip_fraction":0.2321232,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":20000,"seed":200002,"yaw_rad":-0.145302,"lateral_m":0.004976,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.49496,"ascent_if_success_m_s":1.076819,"peak_joint_rad_s":28.104134,"clip_fraction":0.2387115,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":20000,"seed":200003,"yaw_rad":0.035374,"lateral_m":0.014482,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.510107,"ascent_if_success_m_s":1.068511,"peak_joint_rad_s":28.130169,"clip_fraction":0.2440544,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":20000,"seed":200004,"yaw_rad":-0.057795,"lateral_m":0.038426,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.50614,"ascent_if_success_m_s":1.051633,"peak_joint_rad_s":28.128843,"clip_fraction":0.2491582,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":20000,"seed":200005,"yaw_rad":-0.077899,"lateral_m":-0.012185,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.508595,"ascent_if_success_m_s":1.082086,"peak_joint_rad_s":28.154634,"clip_fraction":0.2396417,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":20000,"seed":200006,"yaw_rad":0.014987,"lateral_m":0.04166,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.516496,"ascent_if_success_m_s":1.051052,"peak_joint_rad_s":28.150282,"clip_fraction":0.2516911,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":20000,"seed":200007,"yaw_rad":0.037688,"lateral_m":0.016999,"transfer":1,"success":0,"steps":9,"cruise_m_s":0.499111,"ascent_if_success_m_s":null,"peak_joint_rad_s":28.165333,"clip_fraction":0.2279315,"contact":"RL_KNEE_LINK","peak_nonfoot_N":5.129,"highest_loaded_FR_FL_RR_RL":"12 12 9 11","end":"body_support"},{"ascent_update":20000,"seed":200008,"yaw_rad":-0.134742,"lateral_m":-0.065247,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.509594,"ascent_if_success_m_s":1.093471,"peak_joint_rad_s":28.138168,"clip_fraction":0.2440341,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":20000,"seed":200009,"yaw_rad":-0.063823,"lateral_m":0.025046,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.509906,"ascent_if_success_m_s":1.092649,"peak_joint_rad_s":28.13414,"clip_fraction":0.2412231,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":20000,"seed":200010,"yaw_rad":0.052382,"lateral_m":-0.066942,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.50589,"ascent_if_success_m_s":1.101475,"peak_joint_rad_s":28.111526,"clip_fraction":0.2390449,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":20000,"seed":200011,"yaw_rad":-0.021944,"lateral_m":0.02531,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.514976,"ascent_if_success_m_s":1.112338,"peak_joint_rad_s":28.112942,"clip_fraction":0.2392655,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":20000,"seed":200012,"yaw_rad":-0.092021,"lateral_m":0.022596,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.502163,"ascent_if_success_m_s":1.087618,"peak_joint_rad_s":28.124086,"clip_fraction":0.2374442,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":20000,"seed":200013,"yaw_rad":0.039671,"lateral_m":0.044564,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.524563,"ascent_if_success_m_s":1.062408,"peak_joint_rad_s":28.151056,"clip_fraction":0.2433259,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":20000,"seed":200014,"yaw_rad":-0.144923,"lateral_m":-0.007147,"transfer":1,"success":0,"steps":1,"cruise_m_s":0.486467,"ascent_if_success_m_s":null,"peak_joint_rad_s":28.049944,"clip_fraction":0.0590333,"contact":"FR_KNEE_LINK","peak_nonfoot_N":9.917,"highest_loaded_FR_FL_RR_RL":"2 1 1 1","end":"body_support"},{"ascent_update":20000,"seed":200015,"yaw_rad":0.112782,"lateral_m":-0.009722,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.499637,"ascent_if_success_m_s":1.0681,"peak_joint_rad_s":28.145346,"clip_fraction":0.2416944,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":20000,"seed":200016,"yaw_rad":-0.080605,"lateral_m":-0.0197,"transfer":1,"success":0,"steps":3,"cruise_m_s":0.49142,"ascent_if_success_m_s":null,"peak_joint_rad_s":28.414022,"clip_fraction":0.1209559,"contact":"RL_KNEE_LINK","peak_nonfoot_N":41.937,"highest_loaded_FR_FL_RR_RL":"3 3 3 3","end":"body_support"},{"ascent_update":20000,"seed":200017,"yaw_rad":0.083698,"lateral_m":0.007921,"transfer":1,"success":0,"steps":2,"cruise_m_s":0.509985,"ascent_if_success_m_s":null,"peak_joint_rad_s":28.13912,"clip_fraction":0.0782504,"contact":"FR_KNEE_LINK","peak_nonfoot_N":5.602,"highest_loaded_FR_FL_RR_RL":"2 3 2 2","end":"body_support"},{"ascent_update":20000,"seed":200018,"yaw_rad":0.139782,"lateral_m":-0.045071,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.501717,"ascent_if_success_m_s":1.087864,"peak_joint_rad_s":28.121529,"clip_fraction":0.2494279,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"},{"ascent_update":20000,"seed":200019,"yaw_rad":0.115855,"lateral_m":-0.00616,"transfer":1,"success":1,"steps":14,"cruise_m_s":0.505703,"ascent_if_success_m_s":1.083362,"peak_joint_rad_s":28.122444,"clip_fraction":0.2437853,"contact":"","peak_nonfoot_N":null,"highest_loaded_FR_FL_RR_RL":"14 14 14 14","end":"landing_reached"}]</script><p class="note"><span lang="en">The four levels are the highest loaded positions seen during a run, ordered front right, front left, rear right and rear left. They can occur at different moments.</span><span lang="zh-CN">四个数字依次为右前、左前、右后、左后脚曾承重的最高一级。它们可能出现在不同的时刻。</span></p></div><div class="scroll" tabindex="0"><table><thead><tr><th><span lang="en">Policy</span><span lang="zh-CN">策略</span></th><th><span lang="en">Transfer</span><span lang="zh-CN">交接</span></th><th><span lang="en">Landing</span><span lang="zh-CN">到达停稳</span></th><th><span lang="en">Cruise</span><span lang="zh-CN">助走均速</span></th><th><span lang="en">Ascent</span><span lang="zh-CN">登阶均速</span></th></tr></thead><tbody><tr class="highlight"><td><span lang="en">+13,920 · selected</span><span lang="zh-CN">+13,920 选定</span></td><td>20/20</td><td>18/20</td><td>0.496 m/s</td><td>1.122 m/s</td></tr><tr><td><span lang="en">+20,000 · last</span><span lang="zh-CN">+20,000 末次</span></td><td>20/20</td><td>16/20</td><td>0.506 m/s</td><td>1.077 m/s</td></tr></tbody></table></div><p><span lang="en">Fifteen starts passed with both policies. Three favored the selected one and one favored the last. Both failed at seed 200016. This small comparison supports keeping the selected checkpoint for reference. A two-finish lead on 20 starts is weak evidence about other stairs.</span><span lang="zh-CN">相同的 20 个起点中，15 个两者都成功，3 个只有选定策略成功，1 个只有末次策略成功。种子 200016 下两者都失败。这足以解释为何保留选定权重，但多成功两次还难以说明换一座楼梯也有优势。</span></p></section>
+
+<section id="limits"><div class="sectionhead"><span class="no">06</span><h2><span lang="en">Two ways the score hides a problem</span><span lang="zh-CN">成功次数背后还有两个问题</span></h2></div>
+<h3><span lang="en">The climb outran its command</span><span lang="zh-CN">第一，爬得比指令快一倍多</span></h3><p><span lang="en">The target was 0.50 m/s. Horizontal ascent speed averaged 1.122 m/s on the 18 completed climbs, with a range of 1.097–1.153. The measurement uses forward world velocity from the first face to the last. Approach speed covers all starts during high cruise commands. The two averages have different denominators.</span><span lang="zh-CN">指令是 0.50 米/秒。18 次成功登阶的水平前进速度平均为 1.122 米/秒，范围为 1.097 至 1.153 米/秒。测量区间从首级踢面到末级踢面。助走均速则统计全部起点在高速巡航指令下的表现。两项均值覆盖的试次不同。</span></p><div  class="numbers" style="--n:4"><div><b>28.78 rad/s</b><span lang="en">Peak joint speed</span><span lang="zh-CN">关节峰值转速</span></div><div><b>33.5 N·m</b><span lang="en">Peak applied torque</span><span lang="zh-CN">实加力矩峰值</span></div><div><b>23.65%</b><span lang="en">Mean ticks with clipping</span><span lang="zh-CN">平均力矩限幅占比</span></div><div><b>43.35%</b><span lang="en">Cruise load on front feet</span><span lang="zh-CN">巡航前脚载荷占比</span></div></div><h3><span lang="en">Smoother motion can still hide a poor stride</span><span lang="zh-CN">第二，机身不抖了，四条腿未必迈开了</span></h3><p><span lang="en">A later walking-only experiment tested the same 20 new starts for three walking actors. It measured how abruptly the body’s roll and pitch rates changed every 20 ms. Slower changes can make the body look smoother even when a leg barely leaves the ground.</span><span lang="zh-CN">后续单独测步行时，三套策略共用另一批 20 个起点。研究者每隔 20 毫秒检查横滚和俯仰角速度变化。数值变小，机身看起来会平稳许多，但有的脚可能仍在地上轻点。</span></p><div class="scroll" tabindex="0"><table><thead><tr><th><span lang="en">Prep updates</span><span lang="zh-CN">准备阶段更新</span></th><th><span lang="en">Transfers</span><span lang="zh-CN">交接</span></th><th><span lang="en">Cruise</span><span lang="zh-CN">巡航</span></th><th><span lang="en">Rate change</span><span lang="zh-CN">角速度变化</span></th><th><span lang="en">Vertical RMS</span><span lang="zh-CN">竖直速度均方根</span></th></tr></thead><tbody><tr><td>3,360</td><td>20/20</td><td>0.490 m/s</td><td>5.018 rad/s</td><td>0.057 m/s</td></tr><tr><td>7,160</td><td>18/20</td><td>0.506 m/s</td><td>0.721 rad/s</td><td>0.120 m/s</td></tr><tr><td>10,000</td><td>20/20</td><td>0.547 m/s</td><td>0.938 rad/s</td><td>0.100 m/s</td></tr></tbody></table></div><p class="note"><span lang="en">Successful walks only. A clear stride needed 0.10–0.34 s unloaded, at least 22 mm clearance and a loaded touchdown. No walk met that test on all four feet. An additional 300-update branch from 7,160 with diagonal assistance became the later reference W300.</span><span lang="zh-CN">速度指标只统计成功的步行。一次清晰的迈步要求离地 0.10 至 0.34 秒，净空至少 22 毫米，随后重新承重。没有一次试验能让四只脚都达标。后来从 7,160 次权重出发多练了 300 次，配合对角步态辅助，得到后续使用的 W300。</span></p><a href="../branch/speed/index.html" class="blocklink"><b><span lang="en">See the assisted walking reference</span><span lang="zh-CN">查看加了步态辅助后的走法</span><i aria-hidden="true">↗</i></b><p><span lang="en">Compare W300 with the later W850 using both transfer and stride quality.</span><span lang="zh-CN">比较 W300 和 W850 的交接成功率与持续迈步能力。</span></p></a></section>
+
+<section id="papers"><div class="sectionhead"><span class="no">07</span><h2><span lang="en">What to read and what to compare</span><span lang="zh-CN">相关论文解决了什么</span></h2></div>
+<div class="shelf"><article class="paper"><div class="source">Margolis &amp; Agrawal · 2022</div><h3><span lang="en">One controller, several ways of walking</span><span lang="zh-CN">同一套策略能否切换步态</span></h3><p><span lang="en">A policy exposes controls for gait, swing, posture and speed. Different choices can work better on different terrain, including stairs.</span><span lang="zh-CN">策略给步态、摆腿、姿态和速度都留了调节空间。楼梯等不同地形可以选用不同的动作组合。</span></p><p class="lesson"><span lang="en">The D1 follow-up uses an explicit diagonal reference. Compare that design with exposing several behavior choices in one policy.</span><span lang="zh-CN">D1 后续另加了一条对角步态参考轨迹，可与同一策略内切换多种步态的做法对照。</span></p><a rel="noreferrer" target="_blank" href="https://arxiv.org/abs/2212.03238">Walk These Ways: Tuning Robot Control for Generalization with Multiplicity of Behavior ↗</a></article><article class="paper"><div class="source"><span lang="en">Cheng et al. · 2023</span><span lang="zh-CN">Cheng 等 · 2023</span></div><h3><span lang="en">Learning to cross obstacles from depth</span><span lang="zh-CN">怎样从深度图推断越障动作</span></h3><p><span lang="en">A camera-based policy learned dynamic obstacle skills in simulation and was tested on a physical quadruped navigating obstacle courses.</span><span lang="zh-CN">研究者用仿真训练基于深度相机的策略，再让四足实机在障碍场中完成跳跃、跨越等连续动作。</span></p><p class="lesson"><span lang="en">The selected D1 actor gets assistance tied to a known stair location. An observation-matched comparison would have to remove this information or provide it to both systems.</span><span lang="zh-CN">D1 的辅助控制会用到台阶位置。做公平比较时，应让两种方法获得同样的地形信息。</span></p><a rel="noreferrer" target="_blank" href="https://arxiv.org/abs/2309.14341">Extreme Parkour with Legged Robots ↗</a></article><article class="paper"><div class="source"><span lang="en">Jenelten et al. · 2022</span><span lang="zh-CN">Jenelten 等 · 2022</span></div><h3><span lang="en">Plan the body and feet together</span><span lang="zh-CN">让机身轨迹与落脚点配合</span></h3><p><span lang="en">TAMOLS jointly optimizes base motion and footholds on height maps and uses feedback for disturbances. The demonstrations include stairs.</span><span lang="zh-CN">TAMOLS 根据高程图联合优化机身运动和落脚点，再通过反馈应对扰动。楼梯是论文中的测试场景之一。</span></p><p class="lesson"><span lang="en">This offers a concrete alternative to fixed swing guidance. Evaluate first contact and final stopping in the same run.</span><span lang="zh-CN">可把在线落脚规划与固定摆腿引导直接对比，并在同一次试验里同时检查首级落脚和平台停稳。</span></p><a rel="noreferrer" target="_blank" href="https://arxiv.org/abs/2206.14049">TAMOLS: Terrain-Aware Motion Optimization for Legged Systems ↗</a></article><article class="paper"><div class="source"><span lang="en">Huang, Huang &amp; Hou · 2026 · preprint</span><span lang="zh-CN">Huang, Huang &amp; Hou · 2026 · 预印本</span></div><h3><span lang="en">A staircase that turns back on itself</span><span lang="zh-CN">折返楼梯已有直接先例</span></h3><p><span lang="en">An Isaac Lab study starts with a Go2 on pyramid stairs, then transfers the policy to an indoor U-shaped staircase.</span><span lang="zh-CN">这项研究先让 Go2 在 Isaac Lab 的金字塔形楼梯上训练，再迁移到室内折返楼梯。</span></p><p class="lesson"><span lang="en">An indoor turning route is a relevant prior task. Our 6.3 run ends on the first landing. The separate recovery study covers the turn.</span><span lang="zh-CN">这篇论文直接研究了室内折返楼梯。6.3 只走到中间平台，转身在独立的再起步研究里测试。</span></p><a rel="noreferrer" target="_blank" href="https://arxiv.org/abs/2602.14473">Learning Transferability: A Two-Stage Reinforcement Learning Approach for Enhancing Quadruped Robots&#x27; Performance in U-Shaped Stair Climbing ↗</a></article></div><p class="note"><span lang="en">These are reading recommendations. Each link opens the original publication, preprint or author page. All D1 scores come from this project’s simulations.</span><span lang="zh-CN">链接指向原文、预印本或作者项目页。文中的 D1 成绩均来自本项目仿真。</span></p></section>
+
+<section id="evidence"><div class="sectionhead"><span class="no">08</span><h2><span lang="en">Recheck the development and test batches</span><span lang="zh-CN">核对开发与测试数据</span></h2></div>
+<p><span lang="en">The selection record includes the hash for +13,920. The last evaluation did not embed a weight hash. Its local file, prefix <code>1f19bafe1ff9</code>, matches the recorded update, parents and controller settings. In the trial table, blanks in the ascent-speed column exclude incomplete climbs. Each clipping fraction is per trial.</span><span lang="zh-CN">入选的第 13,920 次续训权重留有当时记录的哈希值。末次评估未写入权重哈希，现存文件指纹前缀为 <code>1f19bafe1ff9</code>，更新次数、父权重和控制参数均与记录相符。逐次试验表中，未完成登阶的速度留空。限幅占比按单次试验计算。</span></p><div class="actions"><a class="file" href="trials.csv" download><span lang="en">40 matched trials</span><span lang="zh-CN">40 条配对试验</span> ↓</a><a class="file" href="development.csv" download><span lang="en">67 training reviews</span><span lang="zh-CN">67 轮开发评估</span> ↓</a><a class="file" href="relay.py"><span lang="en">Policy transfer code</span><span lang="zh-CN">策略交接代码</span> ↗</a><a class="file" href="stair_prep/prep_gait.py"><span lang="en">Gait scoring</span><span lang="zh-CN">步态评价</span> ↗</a><a class="file" href="stair/d1_stairs.py"><span lang="en">Stair controller</span><span lang="zh-CN">登阶控制器</span> ↗</a></div><p class="note"><span lang="en">The relay copy looks for its archived parent in the sibling standup directory. Source files require the original simulator and training inputs.</span><span lang="zh-CN">接力程序副本从同级的 standup 目录查找前代权重。运行代码仍需原仿真环境和训练输入。</span></p></section>
+</main></div><footer><div class="bottom"><span lang="en">D1 simulation study · No hardware qualification</span><span lang="zh-CN">D1 仿真实验 · 尚未通过实机验证</span><a href="#top"><span lang="en">Back to top ↑</span><span lang="zh-CN">返回顶部 ↑</span></a></div></footer><script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), all=(s,scope=document)=>Array.from(scope.querySelectorAll(s));
+const root=document.documentElement, home=new URL(location.href), locale=home.searchParams.get('lang');
+let zh=locale?locale.toLowerCase().startsWith('zh'):navigator.language.toLowerCase().startsWith('zh');
+const T=(e,z)=>zh?z:e, n=x=>Number(x).toLocaleString('en-US'), F=(x,k=2)=>x===null?'—':(+x).toFixed(k),pc=(v,s)=>F(v*100/s,1)+'%';
+const render=[], txt=(id,v)=>{$(id).textContent=v}, html=(id,v)=>{$(id).innerHTML=v};
+const read=id=>JSON.parse($(id).textContent);
+function watch(fn,ids=[],evt='input'){render.push(fn);ids.forEach(id=>$(id).addEventListener(evt,fn))}
+const sections=all('main>section');
+function active(){
+ const y=innerWidth<=935?92:70;
+ let chosen=sections.filter(a=>a.getBoundingClientRect().top<=y).pop()||sections[0];
+ if(scrollY+innerHeight>=document.documentElement.scrollHeight-4)chosen=sections[sections.length-1];
+ return chosen;
+}
+function toc(){
+ const current=active().id;
+ all('aside [data-to]').forEach(a=>a.setAttribute('aria-current',String(a.dataset.to===current)));
+ if(document.activeElement!==$('jump'))$('jump').value=current;
+}
+function lang(change=false){
+ const a=active(),rel=a.getBoundingClientRect().top/Math.max(1,a.offsetHeight),start=scrollY;
+ root.lang=zh?'zh-CN':'en';txt('lang',T('中文','English'));
+ document.title=document.querySelector('h1 [lang="'+root.lang+'"]').textContent+' · D1';
+ all('.indexer option').forEach(o=>o.textContent=zh?o.dataset.z:o.dataset.e);
+ all('a[href]').forEach(a=>{
+   const link=a.getAttribute('href');
+   if(!link.includes('.html')||/^(https?:|#|mailto:)/.test(link))return;
+   const [url,hash]=link.split('#');
+   a.setAttribute('href',url.split('?')[0]+'?lang='+T('en','zh')+(hash?'#'+hash:''));
+ });
+ all('[data-en]').forEach(el=>{const attr=el.dataset.attr||'aria-label';el.setAttribute(attr,T(el.dataset.en,el.dataset.zh));});
+ render.forEach(f=>f());
+ if(change){
+  try{const url=new URL(location.href);url.searchParams.set('lang',T('en','zh'));history.replaceState(null,'',url.href)}catch(e){}
+  if(start>document.querySelector('header').offsetHeight) window.scrollBy(0,a.getBoundingClientRect().top-rel*a.offsetHeight)
+ }
+ toc();
+}
+$('lang').onclick=()=>{zh=!zh;lang(true)};
+$('jump').onchange=()=>{location.hash=$('jump').value};
+let busy=false;
+window.addEventListener('scroll',()=>{if(!busy){busy=true;requestAnimationFrame(()=>{toc();busy=false})}},{passive:true});
+all('[data-view]').forEach(b=>b.onclick=()=>{
+ all('[data-view]',b.parentElement).forEach(t=>{
+  const on=t===b;t.setAttribute('aria-pressed',String(on));$(t.dataset.view).hidden=!on;
+ });
+});
+function at(v,time){
+ if(!Number.isFinite(v.duration)){v.preload='auto';v.addEventListener('loadedmetadata',()=>at(v,time),{once:true});return}
+ v.currentTime=Math.min(v.duration-.001,Math.max(0,time));
+}
+all('[data-sim]').forEach(btn=>btn.addEventListener('click',()=>{
+ const vids=btn.dataset.sim.split(',').map($);
+ vids.forEach(v=>{v.pause();if(btn.dataset.cmd!=='stop'){at(v,Number(btn.dataset.t||0));if(btn.dataset.cmd==='play'){v.playbackRate=Number(btn.dataset.rate||1);v.play().catch(()=>v.controls=true)}}})
+}));
+let printOpen=[];
+window.addEventListener('beforeprint',()=>{printOpen=all('details:not([open])');printOpen.forEach(x=>x.open=true)});
+window.addEventListener('afterprint',()=>printOpen.forEach(x=>x.open=false));
+function plot(node,sets,limit,atIndex,unit='',xLabels=null){
+ const w=760, h=217,x0=49,x1=w-18,y0=15,y1=h-32,N=sets[0].ys.length;
+ const x=i=>x0+(x1-x0)*i/Math.max(1,N-1),y=v=>y1-(y1-y0)*v/limit;
+ let s='';
+ for(let i=0;i<=4;i++){
+  const a=limit*i/4,b=y(a);
+  s+='<path d="M'+x0+' '+b+'H'+x1+'" stroke="#dae2dd"/><text x="'+(x0-9)+'" y="'+(b+5)+'" text-anchor="end">'+(Number.isInteger(a)?a:Math.round(a*100)/100)+unit+'</text>';
+ }
+ for(const q of sets){
+  const d=q.ys.map((v,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(v).toFixed(2)).join(' ');
+  s+='<path d="'+d+'" stroke="'+q.c+'" stroke-width="2.7" stroke-linejoin="round" fill="none" '+(q.dash?'stroke-dasharray="7 5"':'')+'/>';
+ }
+ if(atIndex!==null){
+  const X=x(atIndex);
+  s+='<path d="M'+X+' '+y0+'V'+y1+'" stroke="#6b817a" stroke-width="1.4"/>';
+  for(const q of sets)s+='<circle cx="'+X+'" cy="'+y(q.ys[atIndex])+'" r="5.5" fill="'+q.c+'" stroke="#fff" stroke-width="1.75"/>';
+ }
+ if(xLabels)for(let i=0;i<xLabels.length;i++){
+  const label=xLabels[i];
+  if(label)s+='<text x="'+x(i)+'" y="'+(h-6)+'" text-anchor="'+(i===0?'start':i===N-1?'end':'middle')+'">'+label+'</text>';
+ }
+ node.innerHTML=s;
+}
+function stamp(vals){return vals.map(([title,val])=>'<div><b>'+val+'</b>'+title+'</div>').join('')}
+function drawPairs(node,values){
+ const keys=node.id==='allstarts'?[T('Both passed','两者都通过'),T('Selected only','仅选定策略通过'),T('Last only','仅末次策略通过'),T('Neither passed','两者均未通过')]:[T('Both passed','两者都通过'),T('Candidate only','仅候选通过'),T('Control only','仅对照通过'),T('Neither passed','两者均未通过')], colors=['#1d6862','#3073b0','#b4602b','#9fadab'];
+ let v=[0,0,0,0];
+ const bins=values.map(x=>{let k=x[1]?(x[2]?0:1):(x[2]?2:3);v[k]++;return '<i style="background:'+colors[k]+'" title="'+x[0]+' · '+keys[k]+'"></i>'}).join('');
+ node.innerHTML='<div class="pairrow" aria-hidden="true">'+bins+'</div><div class="matrix">'+v.map((a,i)=>'<div style="border-color:'+colors[i]+'"><strong>'+a+'</strong>'+keys[i]+'</div>').join('')+'</div>';
+}
+const TEAL='#11685e', BLUE='#356999', AMBER='#b45c32';
+
+
+const batches=read('climb-reviews'),trials=read('climb-table');
+watch(()=>{
+ const j=+$('review').value-1,b=batches[j];
+ txt('reviewread',n(j+1)+' / 67');
+ plot($('growth'),[{ys:batches.map(d=>d.first_front_load),c:BLUE,dash:true},{ys:batches.map(d=>d.landings),c:TEAL}],20,j,'',batches.map((r,i)=>[0,14,25,37,45,57,66].includes(i)?n(r.updates):''));
+ html('reviewCount',stamp([[T('Ascent updates','续训次数'),'+'+n(b.updates)],[T('Transfers','交接'),b.stable_handoff+'/20'],[T('Front foot loaded','前脚承重'),b.first_front_load+'/20'],[T('Landings','到达停稳'),b.landings+'/20']]));
+},['review']);
+watch(()=>{
+ const j=+$('cseed').value-200000;txt('cseedread',String(j+200000));
+ drawPairs($('allstarts'),trials.slice(0,20).map((r,i)=>[r.seed,r.success,trials[i+20].success]));
+ const r=trials[j];
+ const cells=(a,i)=>'<div class="card"><b>'+[T('Selected','选定策略'),T('Last','末次策略')][i]+' · +'+n(a.ascent_update)+'</b><div style="font-size:23px;font-weight:630">'+a.steps+'/14 '+(a.success?T(' · Stopped',' · 已停稳'):T(' · Failed',' · 未通过'))+'</div><p>'+T('Highest treads','各脚最高承重级')+' <b>'+a.highest_loaded_FR_FL_RR_RL.split(' ').join(' / ')+'</b></p><p class="note">'+(a.contact?T('Contact ','碰撞部位 ')+a.contact+' · '+F(a.peak_nonfoot_N,2)+' N':T('Successful ascent','成功登阶')+' · '+F(a.ascent_if_success_m_s,3)+' m/s')+'</p></div>';
+ html('climbPick','<div class="note">'+T('Initial yaw','初始偏航')+' '+F(r.yaw_rad,3)+' rad · '+T('Lateral offset','横向偏移')+' '+F(1000*r.lateral_m,1)+' mm</div><div class="grid">'+cells(r,0)+cells(trials[j+20],1)+'</div>');
+},['cseed']);
+
+lang();window.addEventListener('load',()=>{if(location.hash&&$(location.hash.slice(1)))$(location.hash.slice(1)).scrollIntoView();toc()},{once:true});
+})();
+</script></body></html>

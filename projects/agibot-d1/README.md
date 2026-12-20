@@ -10,9 +10,15 @@ Can the Agibot-D1 follow a predefined route and use a visual landmark to guide i
 
 ## Approach
 
-The ROS 2 mission uses a configurable three-waypoint route to evaluate waypoint walking. The next experiment will add an AprilTag at a waypoint and test how the robot uses it to guide its final approach.
+The original ROS 2 mission follows three waypoints. An optional AprilTag can guide the final approach. The November 27 route test isolated walking by leaving all three tag IDs disabled.
 
-The ROS 2 workspace now also launches the trained Stair 1 policy in Isaac Sim. The stair runner loads the checkpoint and its metadata, then records ascent and foot-support data during headless simulation.
+A separate runner loads a Stair 1 checkpoint and records foot support in Isaac Sim. The subsequent ROS 2 replay pipeline pairs a preparation policy with an ascent policy, checks the stair entrance and landing against RGB and inertial measurements, and publishes twelve joint targets for inspection.
+
+## From simulation to replay
+
+On December 11 we connected the 45-input Stair 1 v9 policies to ROS 2. The six-package test run passed all 43 checks, including the input layout and a numerical comparison against the exported ascent policy.
+
+The replay publishes joint targets with hardware output disabled. It tests the handoff between policies. A physical ascent remains to be verified. [Read the replay study](../../studies/2026-12-11/report.md).
 
 ## Evidence
 
@@ -30,6 +36,8 @@ Waypoint walking has been validated, with optional AprilTag-guided approach avai
 | Validate AprilTag-guided approach on D1 hardware | Planned |
 
 ## Research log
+
+**2026-12-11** · Adapted the 45-input Stair 1 v9 preparation and ascent policies for ROS 2 replay. The six-package test run passed 43 checks, including a comparison with an exported stair actor.
 
 **2026-11-29** · Added a ROS 2 launch for Stair 1 in Isaac Sim. The runner loads the selected checkpoint and records ascent and foot-support data in headless simulation.
 
@@ -51,9 +59,15 @@ Waypoint walking has been validated, with optional AprilTag-guided approach avai
 
 ## 实验方法
 
-我们先在 ROS 2 中用一条可配置的三航点路线验证行走能力。接下来将在其中一个航点设置 AprilTag，测试机器人能否借助标签接近目标。
+最初的 ROS 2 任务沿三个航点行走，接近目标时还可以借助 AprilTag 微调方向。11 月 27 日的测试关闭了三个航点的标签识别，单独验证机器人能否走完这条折线路线。
 
-ROS 2 工作区现在也能在 Isaac Sim 中运行已训练的 Stair 1 策略。启动程序会读取策略权重和训练参数，并在无界面仿真中记录爬楼过程与足部支撑数据。
+我们先在 Isaac Sim 里运行 Stair 1 策略，记录每只脚在台阶上的受力。随后把准备和登阶两套策略接入 ROS 2 回放流程，用相机和惯性测量核对楼梯入口与平台位置，逐帧检查策略输出的 12 个关节目标角。
+
+## 从仿真走到回放
+
+12 月 11 日，我们把 Stair 1 v9 的两套策略接入 ROS 2。当天 6 个软件包的 43 项检查全部通过，其中包括核对 45 个输入的排列顺序，以及逐项比对登阶策略导出前后的推理结果。
+
+回放时，我们关闭真机控制输出，逐帧查看两套策略交接时的关节目标角。真机能否顺利登阶，还要另做实验。详见[策略回放报告](../../studies/2026-12-11/report.md)。
 
 ## 验证结果
 
@@ -72,6 +86,8 @@ ROS 2 工作区现在也能在 Isaac Sim 中运行已训练的 Stair 1 策略。
 
 ## 研究日志
 
-**2026-11-29** · 为 Isaac Sim 中的 Stair 1 场景新增了 ROS 2 启动入口。启动程序会加载指定的策略权重，并在无界面仿真中记录爬楼与足部支撑数据。
+**2026-12-11** · 将 Stair 1 v9 的准备与登阶两套策略接入 ROS 2 回放。6 个软件包共通过 43 项检查，其中包括导出登阶策略后的推理结果比对。
 
-**2026-11-27** · 完成航点行走验证后，我们记录了 ROS 2 任务的配置方法。离线测试覆盖运动逻辑、标签识别和启动配置。
+**2026-11-29** · 现在可以从 ROS 2 启动 Stair 1 仿真，加载指定权重，记录每次爬到哪一级、各只脚承担了多少力。
+
+**2026-11-27** · D1 沿预设航点走完了折线路线。我们整理了 ROS 2 的任务配置，并在离线环境中检查了行走逻辑、标签识别和启动流程。

@@ -146,12 +146,16 @@ TEXT_MOTION = """<script>
 
   const running = new Map();
   const items = new Map();
-  const introStart = window.innerHeight * .62;
+  // A fast scroll can land a paragraph in the middle of the screen in one frame.
+  // Keep the desktop animation in the bottom edge so that paragraph is already legible.
+  const desktopEdge = () => window.innerHeight - Math.min(136, Math.round(window.innerHeight * .14));
+  const introStart = desktop.matches ? desktopEdge() : window.innerHeight * .62;
+  const introEnd = window.innerHeight * (desktop.matches ? .98 : .9);
   let introActive = motion.matches && window.scrollY === 0 && !window.location.hash;
   if (introActive) {
     const top = card.getBoundingClientRect().top;
     card.style.setProperty("--intro-clear", `${Math.max(0, introStart - top)}px`);
-    card.style.setProperty("--intro-hidden", `${Math.max(0, window.innerHeight * .9 - top)}px`);
+    card.style.setProperty("--intro-hidden", `${Math.max(0, introEnd - top)}px`);
     card.classList.add("report-intro");
   }
   let section = {picture: null};
@@ -186,20 +190,21 @@ TEXT_MOTION = """<script>
     if (!animate || !motion.matches || target.matches(":focus-within, :target")) return;
 
     const largeScreen = desktop.matches;
-    const distance = largeScreen ? 96 : 24;
+    if (largeScreen && boundingClientRect.top < desktopEdge()) return;
+    const distance = largeScreen ? 14 : 24;
     const picture = item.picture;
     const offset = boundingClientRect.top < 0 ? -distance / 2 : distance;
-    const delay = !picture && running.has(item.section.picture) ? 180 : 0;
+    const delay = !picture && running.has(item.section.picture) ? (largeScreen ? 35 : 180) : 0;
     const animation = target.animate([
-      {opacity: largeScreen ? .02 : .06,
-        transform: `translateY(${offset}px) scale(${picture ? (largeScreen ? .92 : .96) : 1})`,
-        filter: `blur(${largeScreen ? 16 : 3}px)`},
-      {offset: largeScreen ? .85 : .7, opacity: 1,
+      {opacity: largeScreen ? .6 : .06,
+        transform: `translateY(${offset}px) scale(${picture ? (largeScreen ? .99 : .96) : 1})`,
+        filter: `blur(${largeScreen ? 0 : 3}px)`},
+      {offset: largeScreen ? .9 : .7, opacity: 1,
         transform: "translateY(0) scale(1)", filter: "blur(0)"},
       {opacity: 1, transform: "translateY(0) scale(1)", filter: "blur(0)"},
     ], {
-      duration: largeScreen ? (picture ? 1900 : 1500) : (picture ? 1000 : 750),
-      delay, easing: largeScreen ? "cubic-bezier(.22, .55, .3, 1)" : "cubic-bezier(.2, .75, .25, 1)",
+      duration: largeScreen ? (picture ? 460 : 360) : (picture ? 1000 : 750),
+      delay, easing: "cubic-bezier(.2, .75, .25, 1)",
       fill: "backwards",
     });
     running.set(target, animation);
@@ -302,7 +307,7 @@ def render_recordings(renderer, tokens, index, options, env):
         caption = escape(caption)
         figures.extend([
             "  <figure>",
-            f'    <video controls playsinline preload="none" poster="{poster}" aria-label="{caption}">',
+            f'    <video controls playsinline preload="metadata" poster="{poster}" aria-label="{caption}">',
             f'      <source src="{video}" type="video/mp4">',
             f'      <a href="{video}">{caption} (MP4)</a>',
             "    </video>",

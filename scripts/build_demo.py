@@ -140,6 +140,14 @@ def overview(site, sources, records, reports, language, full=False):
         if language == CHINESE:
             link_url = link_url.rstrip("/") + "/index.zh-CN.html"
     lines = [f"# {markdown_text(site['title'][language])}", "", f"[{link_text}]({link_url})"]
+    if not full:
+        tip = (
+            "电脑、平板和手机均可阅读。手机上左右滑动日期栏，点选要看的报告。查看交互图表或并排对照录像时，建议使用大屏。"
+            if language == CHINESE else
+            "Read on a desktop, tablet or phone. On mobile, swipe the date bar and tap a report. "
+            "A larger screen helps with interactive plots and side-by-side videos."
+        )
+        return "\n".join([*lines, "", f"> {tip}"])
 
     updates = []
     for source_id, name in sorted(sources.items()):
@@ -147,20 +155,14 @@ def overview(site, sources, records, reports, language, full=False):
         report = reports.get(source_id, {})
         lines.extend(["", f"## {markdown_text(name)}"])
         append_figure(lines, source_id, report, language)
-        if full:
-            append_project_details(lines, source_id, progress, report, language, "###")
-            recordings = site.get("recordings", {}).get(source_id, [])
-            if recordings:
-                lines.extend(["", f"### {label(language, 'Simulation footage')}", "", "```recordings"])
-                lines.extend(f"{clip['file']}\t{clip[language]}" for clip in recordings)
-                lines.append("```")
-        else:
-            if progress:
-                lines.extend(["", markdown_text(progress["summary"])])
-            path = (project_dir(source_id) / "README.md").as_posix()
-            lines.extend(["", f"[{label(language, 'Read the project report ↗')}]({path})"])
+        append_project_details(lines, source_id, progress, report, language, "###")
+        recordings = site.get("recordings", {}).get(source_id, [])
+        if recordings:
+            lines.extend(["", f"### {label(language, 'Simulation footage')}", "", "```recordings"])
+            lines.extend(f"{clip['file']}\t{clip[language]}" for clip in recordings)
+            lines.append("```")
         updates.extend(project_updates(progress, report, language))
-    append_research_log(lines, updates, language, limit=None if full else 5)
+    append_research_log(lines, updates, language)
     return "\n".join(lines)
 
 
@@ -174,7 +176,7 @@ def translated_record(record, phrases):
     }
 
 
-def build(root, output, payload=None):
+def load_projects(root, payload=None):
     sources = read_json(root / "config/sources.json")
     if not isinstance(sources, dict) or not sources:
         raise ValueError("The source registry must map source IDs to public project names.")
@@ -230,9 +232,19 @@ def build(root, output, payload=None):
         source_id: translated_record(record, translations.get(source_id, {}).get("text", {}))
         for source_id, record in records.items()
     }
+    projects = {
+        ENGLISH: (sources, records),
+        CHINESE: (chinese_sources, chinese_records),
+    }
+    return site, projects, reports, files
+
+
+def build(root, output, payload=None):
+    site, projects, reports, files = load_projects(root, payload)
+    sources, records = projects[ENGLISH]
     localized = {}
     combined = []
-    for language, names, progress in zip(LANGUAGES, (sources, chinese_sources), (records, chinese_records)):
+    for language, (names, progress) in projects.items():
         if WALKING_PROJECT in sources:
             milestones = records.get(WALKING_PROJECT, {}).get("milestones", [])
             files[Path(milestone_asset(language))] = milestone_figure(milestones, language)

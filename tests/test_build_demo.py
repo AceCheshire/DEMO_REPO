@@ -77,7 +77,7 @@ class BuildDemoTests(unittest.TestCase):
         figure = ElementTree.fromstring(self.read("assets/milestone.svg"))
         description = figure.find("{http://www.w3.org/2000/svg}desc")
         self.assertIn("0 of 1 are marked complete", description.text)
-        self.assertIn("(assets/milestone.svg)", self.read("README.md"))
+        self.assertIn("(../../assets/milestone.svg)", self.read("projects/agibot-d1/README.md"))
 
     def test_misfiled_log_entry_is_hidden_without_changing_the_snapshot(self):
         discussion = self.progress["updates"][0]
@@ -107,8 +107,11 @@ class BuildDemoTests(unittest.TestCase):
             self.assertEqual(readme.splitlines()[0], site.splitlines()[0])
             self.assertIn(f"]({site_config['repository_url']})", site.splitlines()[2])
             log = "Research log" if language == "en" else "研究日志"
-            for page in (readme, site):
-                self.assertEqual(page.rsplit("\n## ", 1)[1].splitlines()[0], log)
+            self.assertEqual(site.rsplit("\n## ", 1)[1].splitlines()[0], log)
+            self.assertNotIn("## ", readme)
+            self.assertEqual(len(readme.split("\n\n")), 3)
+            self.assertIn(site_config["pages_url"], readme.splitlines()[2])
+            self.assertIn("phone" if language == "en" else "手机", readme.splitlines()[4])
 
             suffix = "" if language == "en" else ".zh-CN"
             for source, figure in (
@@ -121,8 +124,7 @@ class BuildDemoTests(unittest.TestCase):
                 english, chinese = split_markdown(self.read(path))
                 detail = english if language == "en" else chinese
                 cover = rf"^[^\n]+\n\n!\[.+\]\(assets/{figure}{suffix}\.svg\)"
-                section = next(part for part in readme.split("\n## ") if part.rstrip().endswith(f"]({path})"))
-                self.assertRegex(section, cover)
+                self.assertNotIn(path, readme)
                 self.assertTrue(any(re.match(cover, part) for part in site.split("\n## ")))
                 self.assertNotIn(f"]({path})", site)
                 for title, paragraphs in report[language].items():
@@ -151,7 +153,7 @@ class BuildDemoTests(unittest.TestCase):
         (self.root / "config/zh-CN.json").write_text(json.dumps(translations), encoding="utf-8")
         combined = self.publish("agibot-d1", self.progress)
 
-        for page in (self.read("README.md"), combined, self.read("projects/agibot-d1/README.md")):
+        for page in (combined, self.read("projects/agibot-d1/README.md")):
             english, chinese = split_markdown(page)
             self.assertIn("项目名称", chinese)
             self.assertIn(self.progress["summary"], english)

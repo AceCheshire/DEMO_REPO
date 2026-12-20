@@ -8,7 +8,7 @@
 
 The simulation models a single Agibot-D1 on two stair flights for the proposed water-delivery benchmark. Stair 0 is the loaded setup shown in the figure and video. Stair 1 uses a longer flight and measures front-foot support during the ascent.
 
-## Simulation conditions
+## Early simulation conditions
 
 | Condition | Stair 0 | Stair 1 |
 | --- | --- | --- |
@@ -16,6 +16,14 @@ The simulation models a single Agibot-D1 on two stair flights for the proposed w
 | Payload | 5 kg backpack | Unloaded |
 
 Both setups use Isaac Sim 6.2 with PhysX, a 1.12 m flight width, and a nominal start 1.40 m before the first riser. The rigid stair mesh uses dry contact with static friction 0.80, dynamic friction 0.65, and zero restitution. Physics runs at 200 Hz and joint-position control at 50 Hz.
+
+## Training and support
+
+Stair 0 used 1,000 PPO updates per stage with a 5 kg load and commands from 0.28 to 1.16 m/s. On the early unloaded Stair 1, the 0.56 m/s controller reached the top in nine of ten runs. Across the flight the front feet carried just 0.70% of measured vertical foot force. Completion alone missed that difference.
+
+## Stair 1 revisited
+
+The [December 20 simulation study](../../studies/2026-12-20/README.md#en) follows the move from standing up to a controlled stop. The selected 6.3 policy stopped on the first landing in 18 of 20 paired starts. Five studies examine speed, fixed loads, a loose bottle in a basket, mid-flight restarts and moving water. Their success criteria differ.
 
 ## Progress
 
@@ -31,6 +39,8 @@ Stair 0 training covered commands from 0.28 to 1.16 m/s with a 5 kg payload. Sta
 | Train the stair-climbing policy in simulation | Done |
 
 ## Research log
+
+**2026-12-20** · The selected 6.3 policy stopped on the first landing in 18 of 20 trials. Five studies examine speed, fixed loads, a bottle in a basket, restarts and water motion.
 
 **2026-11-29** · Trained the Stair 0 policy with a simulated 5 kg payload at commanded speeds from 0.28 to 1.16 m/s. Added the unloaded 14-riser Stair 1 flight and collected front-foot support data during ascents.
 
@@ -48,7 +58,7 @@ Stair 0 training covered commands from 0.28 to 1.16 m/s with a 5 kg payload. Sta
 
 为后续的送水任务基准测试，我们在仿真中搭建了两种单台 Agibot-D1 爬楼场景。图示和录像展示的是负载场景 Stair 0。Stair 1 使用更长的梯段，并测量爬楼过程中的前足支撑。
 
-## 仿真条件
+## 早期仿真条件
 
 | 条件 | Stair 0 | Stair 1 |
 | --- | --- | --- |
@@ -57,9 +67,17 @@ Stair 0 training covered commands from 0.28 to 1.16 m/s with a 5 kg payload. Sta
 
 两个场景均使用 Isaac Sim 6.2 和 PhysX。梯段宽 1.12 米，机器人从第一级台阶前约 1.40 米处出发。楼梯采用干燥刚性接触模型，静摩擦系数为 0.80，动摩擦系数为 0.65，恢复系数为 0。物理仿真频率为 200 Hz，关节位置控制频率为 50 Hz。
 
+## 训练与足部支撑
+
+Stair 0 背负 5 公斤，每个阶段训练 1,000 次 PPO 更新，指令速度从 0.28 米/秒逐步提高到 1.16 米/秒。换到早期的空载 Stair 1 后，0.56 米/秒策略在 10 次尝试中有 9 次登顶，但前足承担的竖直力只占四足测量总量的 0.70%。单看登顶次数，很容易忽略这种受力差异。
+
+## 重新审视 Stair 1
+
+[12 月 20 日的仿真报告](../../studies/2026-12-20/README.md#zh) 从起身写到登上平台后稳稳停住。在同一组 20 个起点上，选定的 6.3 策略有 18 次在第一段楼梯的平台停稳。后续五组实验分别考察提速、固定偏载、篮中散放的水瓶、楼梯中途再起步和瓶内水的晃动。每组实验都按自己的任务目标判定成功。
+
 ## 项目进展
 
-Stair 0 的训练采用 5 公斤负载，指令速度覆盖 0.28 至 1.16 米/秒。Stair 1 新增了空载的 14 级楼梯场景，并测量足部支撑。
+Stair 0 训练时，D1 背负 5 公斤，指令速度从每秒 0.28 米逐步提高到 1.16 米。Stair 1 换成 14 级楼梯，空载测量四只脚在登阶时的受力。
 
 **当前状态** 进行中
 
@@ -72,4 +90,6 @@ Stair 0 的训练采用 5 公斤负载，指令速度覆盖 0.28 至 1.16 米/�
 
 ## 研究日志
 
-**2026-11-29** · 在 Stair 0 场景中，机器人背负 5 公斤，按 0.28 至 1.16 米/秒的指令速度训练爬楼策略。我们还搭建了空载的 14 级楼梯场景 Stair 1，并记录了爬楼时的前足支撑数据。
+**2026-12-20** · 选定的 6.3 策略在 20 次试验中有 18 次登上第一段平台并停稳。五组实验继续追问提速、固定偏载、篮中水瓶、途中再起步和瓶内水晃动会怎样影响结果。
+
+**2026-11-29** · Stair 0 负重 5 公斤，训练指令速度从每秒 0.28 米逐步提高到 1.16 米。换到 14 级的 Stair 1 后，我们卸下背包，专门检查登阶时前脚承担了多少重量。

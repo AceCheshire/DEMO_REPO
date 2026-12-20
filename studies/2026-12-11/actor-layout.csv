@@ -1,0 +1,7 @@
+first_index,last_index,quantity,scale
+0,2,body_angular_velocity,0.25
+3,5,projected_gravity,1
+6,8,velocity_command,1
+9,20,joint_position_minus_default,1
+21,32,joint_velocity,0.05
+33,44,previous_raw_action,1

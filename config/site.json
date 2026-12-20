@@ -21,5 +21,30 @@
         "text": "Discussed the research direction and outlined a public benchmark for multi-robot stair-climbing and water delivery."
       }
     ]
+  },
+  "meetings": [
+    "meeting-2026-12-07",
+    "responsibility-division"
+  ],
+  "recording_dates": {
+    "agibot-d1-sim": "2026-11-29"
+  },
+  "studies": {
+    "2026-12-20": {
+      "source": "agibot-d1-sim",
+      "interactive": true
+    },
+    "2026-12-11": {
+      "source": "agibot-d1",
+      "figure": "policy"
+    },
+    "2026-11-29": {
+      "source": "agibot-d1-sim",
+      "figure": "flight"
+    },
+    "2026-11-27": {
+      "source": "agibot-d1",
+      "figure": "route"
+    }
   }
 }

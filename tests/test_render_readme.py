@@ -45,7 +45,7 @@ function scene(motionEnabled = true, largeScreen = true, freshVisit = false, has
     };
   }
   const title = element('H1', 50);
-  const teaser = element('P', 680);
+  const teaser = element('P', 720);
   const picture = element('IMG', 840);
   const text = element('P', 1000);
   const media = {matches: motionEnabled, addEventListener(name, fn) { this.change = fn; }};
@@ -88,7 +88,7 @@ s.emit(s.text, false);
 assert.equal(s.text.calls.length, 0);
 s.emit(s.picture, true);
 s.emit(s.text, true);
-assert.equal(s.text.calls[0].options.delay, 180); // Keep picture/text sequencing.
+assert.equal(s.text.calls[0].options.delay, 35); // Keep picture/text sequencing brief.
 assert.equal(s.text.calls[0].options.fill, 'backwards');
 assert.equal(s.observed.size, 0);
 // Mimic transform-induced crossings, queued callbacks, and later scroll re-entry.
@@ -109,20 +109,26 @@ reduced.emit(reduced.text, true);
 assert.equal(reduced.text.calls.length, 0);
 assert.equal(reduced.observed.has(reduced.text), false);
 
+const jump = scene();
+jump.emit(jump.text, true, 400);
+assert.equal(jump.text.calls.length, 0); // A large scroll lands directly in the reading area.
+assert.equal(jump.observed.has(jump.text), false);
+
 const mobile = scene(true, false);
 mobile.emit(mobile.picture, true);
 mobile.emit(mobile.text, true);
 assert.equal(mobile.text.calls[0].options.duration, 750);
 assert.equal(mobile.picture.calls[0].options.duration, 1000);
+assert.equal(mobile.text.calls[0].options.delay, 180);
 assert.equal(mobile.text.calls[0].frames[0].filter, 'blur(3px)');
 assert.equal(mobile.text.calls[0].frames[0].transform, 'translateY(24px) scale(1)');
 for (const kind of ['picture', 'text']) {
   const pcEffect = s[kind].calls[0];
   const mobileEffect = mobile[kind].calls[0];
-  assert.ok(pcEffect.options.duration > mobileEffect.options.duration * 1.5);
-  assert.ok(pcEffect.frames[0].opacity < mobileEffect.frames[0].opacity);
-  assert.ok(parseFloat(pcEffect.frames[0].filter.slice(5)) >
-    parseFloat(mobileEffect.frames[0].filter.slice(5)));
+  assert.ok(pcEffect.options.duration < mobileEffect.options.duration / 2);
+  assert.ok(pcEffect.frames[0].opacity >= .6);
+  assert.match(pcEffect.frames[0].transform, /^translateY\(14px\)/);
+  assert.equal(pcEffect.frames[0].filter, 'blur(0px)');
   assert.equal(pcEffect.frames.at(-1).opacity, 1);
   assert.equal(pcEffect.frames.at(-1).filter, 'blur(0)');
 }
@@ -131,8 +137,8 @@ for (const desktop of [true, false]) {
   for (const gesture of ['wheel', 'touchmove', 'scroll']) {
     const opening = scene(true, desktop, true);
     assert.equal(opening.classes.has('report-intro'), true);
-    assert.equal(opening.properties.get('--intro-clear'), '464px');
-    assert.equal(opening.properties.get('--intro-hidden'), '688px');
+    assert.equal(opening.properties.get('--intro-clear'), desktop ? '656px' : '464px');
+    assert.equal(opening.properties.get('--intro-hidden'), desktop ? '752px' : '688px');
     opening.emit(opening.teaser, true);
     assert.equal(opening.teaser.calls.length, 0); // Wait even if already in view.
     opening.fire(gesture);
@@ -233,6 +239,6 @@ assert.equal(scene(true, true, true, '#evidence').classes.has('report-intro'), f
         pages = render_pages(source, Path("index.html"))
         for filename, caption in (("index.html", "Payload &amp; stairs"), ("index.zh-CN.html", "负载爬楼")):
             page = pages[Path(filename)]
-            self.assertIn('<video controls playsinline preload="none" poster="assets/videos/d1.webp"', page)
+            self.assertIn('<video controls playsinline preload="metadata" poster="assets/videos/d1.webp"', page)
             self.assertIn('<source src="assets/videos/d1.mp4" type="video/mp4">', page)
             self.assertIn(f"<figcaption>{caption}</figcaption>", page)

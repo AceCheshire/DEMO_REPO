@@ -1,4 +1,4 @@
-name: Update demo README
+name: Update research reports and Pages
 
 on:
   repository_dispatch:
@@ -35,36 +35,25 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Install the Markdown renderer
-        run: python3 -m pip install -r requirements.txt
+      - name: Install report and PDF tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-wqy-microhei fonts-dejavu-core libgdk-pixbuf2.0-bin librsvg2-common poppler-utils
+          python3 -m pip install -r requirements.txt
       - name: Test progress updates
         run: python3 -m unittest discover -s tests
       - name: Generate README and project pages
         run: |
-          args=(--site-markdown "$RUNNER_TEMP/site-report.md")
+          args=()
           if [[ "$GITHUB_EVENT_NAME" == repository_dispatch ]]; then
             args+=(--event "$GITHUB_EVENT_PATH")
           fi
           python3 scripts/build_demo.py "${args[@]}"
-      - name: Render the project report for GitHub Pages
+      - name: Build the bilingual archive and PDF downloads
         run: |
-          preview="$RUNNER_TEMP/readme-preview"
-          mkdir -p "$preview"
-          cp -R assets "$preview/"
-          python3 scripts/style_site_images.py assets "$preview/assets"
-          render() {
-            python3 scripts/render_readme.py "$1" "$2" --html-links \
-              --background "$preview/assets/report-background.webp"
-            if [[ ! -s "${2%.html}.zh-CN.html" ]]; then
-              printf 'Missing Simplified Chinese version of %s.\n' "$1" >&2
-              exit 1
-            fi
-          }
-          render "$RUNNER_TEMP/site-report.md" "$preview/index.html"
-          render "$RUNNER_TEMP/site-report.md" "$preview/README.html"
-          for page in projects/*/README.md; do
-            render "$page" "$preview/${page%.md}.html"
-          done
+          python3 -B studies/2026-12-20/verify_results.py
+          python3 scripts/build_site.py "$RUNNER_TEMP/readme-preview"
+          python3 scripts/check_site.py "$RUNNER_TEMP/readme-preview"
       - name: Upload the rendered report preview
         uses: actions/upload-artifact@v7
         with:
@@ -119,10 +108,13 @@ jobs:
             curl --fail --silent --show-error --location --max-time 10 \
               "${SITE_URL%/}/$1?build=$GITHUB_RUN_ID" --output "$response" &&
               grep -Fq "$marker" "$response" &&
-              grep -Fq 'id="report-language"' "$response"
+              grep -Fq 'id="report-language"' "$response" &&
+              grep -Fq 'class="dates"' "$response" &&
+              grep -Fq 'class="pdf"' "$response"
           }
           for attempt in {1..12}; do
-            if verify_page '' && verify_page 'index.zh-CN.html'; then
+            if verify_page '' && verify_page 'index.zh-CN.html' &&
+                verify_page 'meetings.html' && verify_page 'meetings.zh-CN.html'; then
               printf 'Both language pages are live for build %s.\n' "$GITHUB_RUN_ID"
               exit 0
             fi
