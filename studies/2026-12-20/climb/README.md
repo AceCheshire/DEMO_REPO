@@ -9,11 +9,11 @@ Download the folder and open `index.html` locally for the interactive version. G
 
 <a id="en"></a>
 
-## A moving handoff to the first landing
+## A moving handoff from level walking to stair ascent
 
 [Home](../README.md#en) · [Robot & stairs](../model/README.md#en) · [Stand & Approach](../standup/README.md#en) · [Studies](../branch/README.md#en)
 
-Three policies operate the same robot in one continuous episode. Compare two checkpoints on the same 20 starts, down to the last foot on the last tread.
+**Abstract**  We tested whether a simulated Agibot D1 could rise, approach a flight of fourteen stairs and stop on the landing in one continuous run. The controller blended joint targets as D1 walked. On 20 matched starts the selected checkpoint completed 18 controlled stops and the final checkpoint completed 16.
 
 <img src="../model/standing.jpg" alt="Reference pose · D1 EDU" width="570">
 
@@ -21,23 +21,43 @@ Three policies operate the same robot in one continuous episode. Compare two che
 | --- | --- | --- | --- |
 | 18/20 | 16/20 | 1.122 m/s | 0.50 m/s |
 
-[Policy handoff](#en-handoff) · [Lineage](#en-budget) · [Training curve](#en-curve) · [Matched starts](#en-trials) · [Speed & gait](#en-limits) · [Papers](#en-papers) · [Data & code](#en-evidence)
+[01 Introduction](#en-handoff) · [02 Methods](#en-budget) · [03 Training results](#en-curve) · [04 Paired landings](#en-trials) · [05 Level walking](#en-gait) · [06 Discussion](#en-discussion) · [07 Limitations](#en-limitations) · [08 Conclusion](#en-conclusion) · [09 Data and code](#en-evidence) · [10 References](#en-comparison)
 
 <a id="en-handoff"></a>
 
-### Changing the controller without stopping
+### 01 Continuous ascent task
 
-A walking policy approaches with one foot already swinging. If the next policy expects all four feet to be still, it can ask the same leg to move in the opposite direction. The handoff has to preserve momentum, contact and joint motion. A reset to a convenient stance would avoid the very transition we want to test.
+D1 approaches the first stair with one foot already swinging. A controller trained to start on four planted feet may reverse that motion when it takes over. In Climb & Stop, we transferred control while preserving body velocity, joint motion and foot contact. The goal was a controlled stop after fourteen 15 cm rises.
 
-1. **01 · Stand**  D1 rises using the frozen policy from Stand & Approach.
-2. **02 · Walk**  The walking actor has 3,360 new relay updates.
-3. **03 · Hand off**  About 1.64 m before the stair, blend joint targets for 60 ms.
-4. **04 · Ascend**  Step, transfer weight and slow down on the landing.
+Three policies successively control the same robot. A policy is a learned rule that turns the robot’s measurements into joint targets. We kept the standing and walking policies fixed during the final ascent training.
+
+1. **Stand**  D1 rises using the frozen policy from Stand & Approach.
+2. **Walk**  The walking policy received 3,360 additional updates to practise the approach.
+3. **Hand off**  About 1.64 m before the stair, blend joint targets for 60 ms.
+4. **Ascend**  Step, transfer weight and slow down on the landing.
 
 The final leg uses a learned policy together with a step controller that knows the location of the stair. The controller checks foot loading, helps lift and place the foot and provides a braking cue. The selected settings include 0.10 m swing clearance and a 0.25 m braking distance parameter. The parameter is a command setting. Actual stopping distance depends on contact and speed.
 
+<a id="en-budget"></a>
+
+### 02 Training and checkpoint selection
+
+We trained the stair policy in three successive stages using proximal policy optimization (PPO). A checkpoint stores the weights after an update. Starting the next stage from an earlier checkpoint leaves later updates in the compute budget but outside the selected controller’s training history.
+
+| Stage | Spent | Retained | Cumulative | Hash prefix |
+| --- | --- | --- | --- | --- |
+| Stand & Approach | 20,000 | 20,000 | 20,000 | 9d55496995e6 |
+| Climb & Stop · relay | 20,000 | 19,680 | 39,680 | 13ea754681cd |
+| Climb & Stop · ascent | 20,000 | 13,920 | 53,600 | 104eca587e38 |
+
+The climbing policy used 60,000 updates in total. The selected checkpoint inherited 53,600. The hash prefix in the last column identifies the corresponding weights. In the table, “relay” means practising the transition from walking to the first step.
+
+#### 2.1 Joint targets during the transfer
+
+To choose the transfer timing, we first compared three blend durations from matching starts. We measured the change in joint targets and foot slip over the first 25 control samples after the handoff.
+
 <details>
-<summary>How abrupt was the switch?</summary>
+<summary>Joint target changes during handoff</summary>
 
 | Blend duration | Transfers | Peak target change | Measured change | Slip |
 | --- | --- | --- | --- | --- |
@@ -49,28 +69,15 @@ An early development comparison measured the first 25 control samples. Each chan
 
 </details>
 
-<a id="en-budget"></a>
+<a id="en-curve"></a>
 
-### Why 60,000 updates left a 53,600-update actor
+### 03 Experiment 1 · Training on a full flight
 
-When a training stage ends, we can start the next stage from an earlier checkpoint. Later updates still count against the budget, even if that part of the training path is abandoned. The rows below count only the climbing actor.
-
-| Stage | Spent | Retained | Cumulative | Hash prefix |
-| --- | --- | --- | --- | --- |
-| Stand & Approach | 20,000 | 20,000 | 20,000 | 9d55496995e6 |
-| Climb & Stop · relay | 20,000 | 19,680 | 39,680 | 13ea754681cd |
-| Climb & Stop · ascent | 20,000 | 13,920 | 53,600 | 104eca587e38 |
+A controller that places one foot on a step still has thirteen more steps to negotiate. We therefore recorded both initial foot loading and the final stop in each 20-start development batch. Each run began with D1 lying on the floor. It had to rise and walk to the first riser before the ascent could begin.
 
 In the relay curriculum, the first pass at a new height required 18 of 20 starts to finish at least one step. For example at 10 cm, 18 cleared one step but just two finished the mission. At the 15 cm held-out test the selected relay policy loaded a front foot in 19 starts, completed one step in six and stopped on the landing in none.
 
-> **The next experiment**
-> Keep the stand and walking actors fixed. Spend a further 20,000 updates on the staircase. Check the entire sequence from belly down each time, including failures before the first riser.
-
-<a id="en-curve"></a>
-
-### When did the first full flight appear?
-
-The first regular 15 cm review with a controlled landing appeared at +7,680. All 20 starts in that review got a front foot onto the stairs. Only one reached the finish. Later batches fluctuated even after the controller had learned to reach the top.
+We continued training on the full sequence with the approach controller fixed. On the 15 cm stairs the first successful landing in the regular reviews appeared after 7,680 additional updates. All 20 starts in that batch reached front-foot loading and one ended in a controlled stop.
 
 | Ascent update | Rise cm | Transfers | Loaded front | Stops |
 | --- | --- | --- | --- | --- |
@@ -83,13 +90,20 @@ The first regular 15 cm review with a controlled landing appeared at +7,680. All
 | 18240 | 15.0 | 20 | 20 | 17 |
 | 20000 | 15.0 | 20 | 19 | 12 |
 
-The +13,920 routine review scored 13/20. A later review at +17,440 scored 17/20. Checkpoint selection also used controller comparisons during development. In the independent test below, the selected weight scored 18/20. Reading the highest point on a development curve as validation would conflate two different tests.
+The +13,920 checkpoint scored 13/20 in its routine review. A later batch at +17,440 scored 17/20. We used development comparisons to select +13,920 and reserved a fresh set of starts for comparison with the last checkpoint at +20,000.
 
 <a id="en-trials"></a>
 
-### One foot short of a full flight
+### 04 Experiment 2 · Matched landing trials
 
-For each start the evaluator records the highest level reached under load by each foot. It takes the lowest of those four values and the number of risers passed by the base. At seed 200000 the base crossed 14 risers, but the rear left foot only reached 13. The left rear knee registered an 83.3 N contact.
+Small changes in the approach angle can put a rear foot close to a stair edge even when both front feet reach the landing. Starting from the floor on the same 20 combinations of heading and lateral offset, both controllers had to complete the transfer and stop on the first landing. The evaluator tracks the highest step on which each foot carried load. The ascent score is the smallest of five counts, one for each foot and one for the number of risers the body crossed.
+
+| Policy | Transfer | Landing | Cruise | Ascent |
+| --- | --- | --- | --- | --- |
+| +13,920 · selected | 20/20 | 18/20 | 0.496 m/s | 1.122 m/s |
+| +20,000 · last | 20/20 | 16/20 | 0.506 m/s | 1.077 m/s |
+
+Both policies completed all 20 transfers. Fifteen starts ended in a controlled stop with both policies. Three succeeded only with the selected policy and one only with the final policy. Both failed on start 200016.
 
 | Seed | Selected risers | Last risers | Selected stop | Last stop |
 | --- | --- | --- | --- | --- |
@@ -99,18 +113,11 @@ For each start the evaluator records the highest level reached under load by eac
 | 200016 | 1 | 3 | 0 | 0 |
 | 200017 | 14 | 2 | 1 | 0 |
 
-| Policy | Transfer | Landing | Cruise | Ascent |
-| --- | --- | --- | --- | --- |
-| +13,920 · selected | 20/20 | 18/20 | 0.496 m/s | 1.122 m/s |
-| +20,000 · last | 20/20 | 16/20 | 0.506 m/s | 1.077 m/s |
-
-Fifteen starts passed with both policies. Three favored the selected one and one favored the last. Both failed at seed 200016. This small comparison supports keeping the selected checkpoint for reference. A two-finish lead on 20 starts is weak evidence about other stairs.
+Start 200000 illustrates the scoring rule. With the selected checkpoint the body crossed all fourteen risers. The left rear foot carried weight only up to step 13, and the left rear knee struck the stair with an 83.3 N peak contact force. The final checkpoint completed all fourteen steps on that start.
 
 <a id="en-limits"></a>
 
-### Two ways the score hides a problem
-
-#### The climb outran its command
+#### 4.1 Speed and motor demand
 
 The target was 0.50 m/s. Horizontal ascent speed averaged 1.122 m/s on the 18 completed climbs, with a range of 1.097–1.153. The measurement uses forward world velocity from the first face to the last. Approach speed covers all starts during high cruise commands. The two averages have different denominators.
 
@@ -119,9 +126,11 @@ The target was 0.50 m/s. Horizontal ascent speed averaged 1.122 m/s on the 18 co
 - **23.65%** Mean ticks with clipping
 - **43.35%** Cruise load on front feet
 
-#### Smoother motion can still hide a poor stride
+<a id="en-gait"></a>
 
-A later walking-only experiment tested the same 20 new starts for three walking actors. It measured how abruptly the body’s roll and pitch rates changed every 20 ms. Slower changes can make the body look smoother even when a leg barely leaves the ground.
+### 05 Experiment 3 · Level walking and foot clearance
+
+A robot can look steady as it walks even when a foot barely leaves the ground. To compare body motion with foot clearance, we tested three walking policies on the same 20 new starts. We measured the change in roll and pitch rates every 20 ms.
 
 | Prep updates | Transfers | Cruise | Rate change | Vertical RMS |
 | --- | --- | --- | --- | --- |
@@ -133,9 +142,50 @@ Successful walks only. A clear stride needed 0.10–0.34 s unloaded, at least 22
 
 [See the assisted walking reference](../branch/speed/README.md#en) · Compare W300 with the later W850 using both transfer and stride quality.
 
+<a id="en-discussion"></a>
+
+### 06 Discussion
+
+A moving handoff was repeatable for both checkpoints. The difference in the final scores arose later, during stair contact and completion of the landing. The walking trials also explain why the next study counts strides for each leg alongside the rate of successful handoffs.
+
+<a id="en-limitations"></a>
+
+### 07 Limitations
+
+The paired set contains 20 simulated starts on a known staircase. A two-stop difference is sensitive to the chosen starts. Training duration, reset conditions and controller timing differ from the earlier independent-policy experiment.
+
+Ascent speed averages successful climbs only. The stair controller uses known geometry, and the simulation omits real actuator delays. The measured speed and the 0.50 m/s command describe different quantities. The final evaluation omitted the weight hash, so its checkpoint was identified from the update number, parent weights and controller settings.
+
+<a id="en-conclusion"></a>
+
+### 08 Conclusion
+
+The selected checkpoint achieved 18 controlled landings in 20 uninterrupted runs. We retained it as the reference for subsequent tests of gait, motor demand and cargo transport.
+
+<a id="en-evidence"></a>
+
+### 09 Data and code
+
+The selection record includes the hash for +13,920. The archived final checkpoint, prefix `1f19bafe1ff9`, matches the recorded update, parents and controller settings. In the trial table, blanks in the ascent-speed column exclude incomplete climbs. Each clipping fraction is per trial.
+
+[40 matched trials](trials.csv) · [67 training reviews](development.csv) · [Policy transfer code](relay.py) · [Gait scoring](stair_prep/prep_gait.py) · [Stair controller](stair/d1_stairs.py)
+
+The relay copy looks for its archived parent in the sibling standup directory. Source files require the original simulator and training inputs.
+
+<a id="en-comparison"></a>
+
+### 10 Related work and references
+
+#### 10.1 Published experiments
+
+The following studies report results for their own robots and test conditions. Each citation links to the source.
+
+- [TAMOLS · Table III](https://arxiv.org/pdf/2206.14049#page=13) · **18/18 up and 18/18 down at a trot**  On a 12-tread staircase, the planner sometimes recovered from knee contact with a step edge. With a crawl the ascent score was 16/18. The score depends on both gait and the treatment of a knee strike.
+- [Huang et al. · Table 1](https://arxiv.org/pdf/2602.14473#page=6) · **97.2% straight, 89.5% U-shaped**  A policy trained on U-shaped stairs reached the goal on L-shaped and spiral stairs at 73.9% and 35.3%. These are averages of difficulty levels 3 and 4. The endpoint is goal reaching, with no timed stop midway.
+
 <a id="en-papers"></a>
 
-### What to read and what to compare
+#### 10.2 Methods and further reading
 
 #### One controller, several ways of walking
 
@@ -161,19 +211,7 @@ TAMOLS jointly optimizes base motion and footholds on height maps and uses feedb
 
 An Isaac Lab study starts with a Go2 on pyramid stairs, then transfers the policy to an indoor U-shaped staircase. Our Climb & Stop trials end on the first landing. We test the turn separately in the midway recovery study.
 
-These are reading recommendations. Each link opens the original publication, preprint or author page. All D1 scores come from this project’s simulations.
-
-<a id="en-evidence"></a>
-
-### Recheck the development and test batches
-
-The selection record includes the hash for +13,920. The last evaluation did not embed a weight hash. Its local file, prefix `1f19bafe1ff9`, matches the recorded update, parents and controller settings. In the trial table, blanks in the ascent-speed column exclude incomplete climbs. Each clipping fraction is per trial.
-
-[40 matched trials](trials.csv) · [67 training reviews](development.csv) · [Policy transfer code](relay.py) · [Gait scoring](stair_prep/prep_gait.py) · [Stair controller](stair/d1_stairs.py)
-
-The relay copy looks for its archived parent in the sibling standup directory. Source files require the original simulator and training inputs.
-
-Simulation evidence only. Hardware qualification remains open. · [Top](#start)
+[Back to top](#start)
 
 ---
 
@@ -183,33 +221,53 @@ Simulation evidence only. Hardware qualification remains open. · [Top](#start)
 
 # D1 · 登阶与停稳
 
-## 从助走到登阶，怎样边走边切换策略？
+## 从平地行走到登阶的策略交接
 
-[首页](../README.md#zh) · [机器人与楼梯](../model/README.md#zh) · [起身与接近楼梯](../standup/README.md#zh) · [五个分支](../branch/README.md#zh)
+[首页](../README.md#zh) · [机器人与楼梯](../model/README.md#zh) · [起身与接近楼梯](../standup/README.md#zh) · [五组实验](../branch/README.md#zh)
 
-从趴卧起身，到走近第一级，再到登上中间平台，三套策略接力控制同一台 D1。我们让两个训练阶段的策略从相同的 20 个起点出发，逐足核对受力，最后看机器人能否在平台上停稳。
+**摘要**  在同一次仿真中，四足机器人 D1 从趴卧起身，走向 14 级楼梯，登上平台后停稳。控制器在行进中逐步切换关节目标。我们用相同的 20 个起点比较两份权重，选定的检查点成功停稳 18 次，末次检查点成功 16 次。
 
 | 选定策略在平台停稳 | 末轮策略在平台停稳 | 成功登阶均速 | 指令速度 |
 | --- | --- | --- | --- |
 | 18/20 | 16/20 | 1.122 m/s | 0.50 m/s |
 
-[行进中交接](#zh-handoff) · [权重从哪来](#zh-budget) · [学习曲线](#zh-curve) · [同一起点对照](#zh-trials) · [速度与步态](#zh-limits) · [延伸阅读](#zh-papers) · [数据与代码](#zh-evidence)
+[01 研究背景](#zh-handoff) · [02 实验方法](#zh-budget) · [03 训练结果](#zh-curve) · [04 配对登阶](#zh-trials) · [05 平地步态](#zh-gait) · [06 讨论](#zh-discussion) · [07 局限性](#zh-limitations) · [08 结论](#zh-conclusion) · [09 数据与代码](#zh-evidence) · [10 参考文献](#zh-comparison)
 
 <a id="zh-handoff"></a>
 
-### 走着走着，怎样换控制器？
+### 01 连续登阶任务
 
-交接时，一只脚可能已经迈到半空。若登阶策略以为四脚都停在地上，就可能突然要求这条腿往回摆。交接时需要保留机器人的速度、关节角和足底接触，才能看出下一套策略能否在行进中平稳接管。
+接近第一级台阶时，D1 往往已有一只脚在空中摆动。如果下一套策略习惯从四脚着地的姿态起步，刚一接管就可能让这只脚反向运动。在“登阶与停稳”实验中，交接时保留机身速度、关节运动和足部接触状态，目标是连续爬上 14 级、每级高 15 厘米的楼梯并在平台上停稳。
+
+三套策略依次控制同一台机器人。每套策略都根据机器人测得的状态计算关节目标角。最后一轮登阶训练期间，起身和行走策略的权重保持不变。
 
 1. **起立**  沿用“起身与接近楼梯”中训练好的起身策略，权重保持不变。
-2. **助走**  步行策略在原权重上续训 3,360 次。
+2. **助走**  行走策略为助走阶段追加训练 3,360 次。
 3. **交接**  距首级约 1.64 米时，用 60 毫秒过渡到登阶指令。
 4. **登阶**  逐级迈步、转移重心，在平台减速停稳。
 
 登阶时，学习策略与已知台阶位置的迈步控制器配合。控制器检查足底承重，辅助抬脚和落脚，并在接近终点时提示制动。选定配置的摆腿净空为 0.10 米，制动距离参数为 0.25 米。实际能在多远内停下，还取决于接触和速度。
 
+<a id="zh-budget"></a>
+
+### 02 训练与检查点选择
+
+登阶策略分三个阶段训练，采用近端策略优化算法（PPO）。每个检查点保存一份更新后的权重。下一阶段若从较早的检查点继续训练，之后的更新仍计入计算开销，最终选定的策略则只继承起点之前的训练。
+
+| 阶段 | 实际更新 | 本阶段继承 | 沿途累计 | 指纹前缀 |
+| --- | --- | --- | --- | --- |
+| 起身与接近楼梯 | 20,000 | 20,000 | 20,000 | 9d55496995e6 |
+| 登阶与停稳 · 接力 | 20,000 | 19,680 | 39,680 | 13ea754681cd |
+| 登阶与停稳 · 续训 | 20,000 | 13,920 | 53,600 | 104eca587e38 |
+
+登阶策略共消耗六万次更新，选定的检查点沿用了其中 53,600 次。末列的哈希前缀用于辨认具体权重。表中的“接力”阶段专门练习从行走过渡到迈上第一级台阶。
+
+#### 2.1 交接时的关节目标
+
+为确定交接时长，我们先在相同的起点上比较三种过渡时间，统计交接后前 25 个控制周期的关节目标变化和足部滑移。
+
 <details>
-<summary>交接时关节会突然跳动吗？</summary>
+<summary>交接时的关节目标变化</summary>
 
 | 过渡时间 | 交接成功 | 目标角最大变化 | 实际角最大变化 | 滑移速度 |
 | --- | --- | --- | --- | --- |
@@ -221,28 +279,15 @@ Simulation evidence only. Hardware qualification remains open. · [Top](#start)
 
 </details>
 
-<a id="zh-budget"></a>
+<a id="zh-curve"></a>
 
-### 花了六万次更新，为什么只继承了 53,600 次？
+### 03 实验一 · 整段楼梯训练
 
-每个阶段结束时，都可以从更早的一份权重继续训练。之后没有被继承的更新也消耗了预算。下表只追踪登阶策略这一条线。
-
-| 阶段 | 实际更新 | 本阶段继承 | 沿途累计 | 指纹前缀 |
-| --- | --- | --- | --- | --- |
-| 起身与接近楼梯 | 20,000 | 20,000 | 20,000 | 9d55496995e6 |
-| 登阶与停稳 · 接力 | 20,000 | 19,680 | 39,680 | 13ea754681cd |
-| 登阶与停稳 · 续训 | 20,000 | 13,920 | 53,600 | 104eca587e38 |
+踏上第一级后，机器人还要走完余下的 13 级。为此，每轮开发评估都从 20 个起点出发，同时记录前脚首次承重和最后在平台停稳的次数。D1 从趴卧姿势开始，每次都需要自己完成助走才能到达楼梯。
 
 接力训练升档时，20 个起点至少要有 18 个迈完第一级。以 10 厘米的台阶为例，18 次过了首级，只有两次完成全程。换到 15 厘米的留出测试，选定的接力策略有 19 次前脚成功承重，6 次四只脚都上了一级，没有一次在平台停稳。
 
-> **下一步怎么练**
-> 冻结起立和步行策略，把接下来的两万次更新都用于登阶。评估仍从趴卧开始，碰到第一阶之前的失败也计入总数。
-
-<a id="zh-curve"></a>
-
-### 第一次完整登阶出现在哪一轮？
-
-在第 7,680 次续训更新后的常规评估里，第一次出现了完整登阶并停稳的记录。那一轮 20 次都能让前脚在台阶上承重，最后只有一次完成任务。学会走到顶以后，各轮成绩仍有明显波动。
+随后固定助走控制器，继续训练完整流程。在 15 厘米台阶的常规评估中，追加训练 7,680 次后首次出现成功停稳的记录。这一轮 20 次试验都有前脚上阶承重，其中一次在平台上停稳。
 
 | 登阶续训次数 | 级高（厘米） | 平稳交接 | 前脚承重 | 停稳 |
 | --- | --- | --- | --- | --- |
@@ -255,13 +300,20 @@ Simulation evidence only. Hardware qualification remains open. · [Top](#start)
 | 18240 | 15.0 | 20 | 20 | 17 |
 | 20000 | 15.0 | 20 | 19 | 12 |
 
-第 13,920 次更新的常规评估是 13/20，之后第 17,440 次更新有过 17/20。挑选权重时还做了控制器参数比较。下方用另一批起点复测，选定权重得到 18/20。曲线最高点和独立评估用的并非同一批试验。
+追加训练 13,920 次时，常规评估成功 13 次。到 17,440 次时，另一批试验成功 17 次。结合开发阶段的多组对照，我们选定了 +13,920 检查点，另取一批新起点与末次的 +20,000 检查点比较。
 
 <a id="zh-trials"></a>
 
-### 差一只脚，也算没爬完
+### 04 实验二 · 同一起点的登阶对照
 
-每只脚都有一个记录，表示它最高曾在哪一级承重。评估器再把这四个数字和机身越过的级数放在一起，取最小值。种子 200000 的试验里，机身过了第 14 级，左后脚却只承重到第 13 级，左后膝碰撞峰值达到 83.3 牛。
+即使两只前脚都踏上平台，起步朝向略有差异，也可能让后脚落在台阶边缘。我们将起始朝向和横向偏移组合成 20 个起点，两套控制器都从地面起身，完成交接并在第一段平台上停稳。评估器记录每只脚最高在哪一级承过重，再与机身越过的级数一起取最小值，作为有效登阶数。
+
+| 策略 | 交接 | 到达停稳 | 助走均速 | 登阶均速 |
+| --- | --- | --- | --- | --- |
+| +13,920 选定 | 20/20 | 18/20 | 0.496 m/s | 1.122 m/s |
+| +20,000 末次 | 20/20 | 16/20 | 0.506 m/s | 1.077 m/s |
+
+两套策略各完成 20 次交接。其中 15 个起点上两者都停稳，3 个起点只有选定策略成功，1 个起点只有末次策略成功。编号 200016 的起点上，两者都未完成任务。
 
 | 种子 | 选定策略通过级数 | 末次策略通过级数 | 选定策略在平台停稳 | 末轮策略在平台停稳 |
 | --- | --- | --- | --- | --- |
@@ -271,18 +323,11 @@ Simulation evidence only. Hardware qualification remains open. · [Top](#start)
 | 200016 | 1 | 3 | 0 | 0 |
 | 200017 | 14 | 2 | 1 | 0 |
 
-| 策略 | 交接 | 到达停稳 | 助走均速 | 登阶均速 |
-| --- | --- | --- | --- | --- |
-| +13,920 选定 | 20/20 | 18/20 | 0.496 m/s | 1.122 m/s |
-| +20,000 末次 | 20/20 | 16/20 | 0.506 m/s | 1.077 m/s |
-
-相同的 20 个起点中，15 个两者都成功，3 个只有选定策略成功，1 个只有末次策略成功。种子 200016 下两者都失败。这足以解释为何保留选定权重，但多成功两次还难以说明换一座楼梯也有优势。
+编号 200000 的试验说明了这条规则的作用。选定策略让机身越过 14 级台阶，左后脚却只在第 13 级承过重，左后膝还撞到了台阶，接触力峰值为 83.3 牛。末次检查点在同一起点走完了全部 14 级。
 
 <a id="zh-limits"></a>
 
-### 成功次数背后还有两个问题
-
-#### 第一，爬得比指令快一倍多
+#### 4.1 速度与电机负荷
 
 指令是 0.50 米/秒。18 次成功登阶的水平前进速度平均为 1.122 米/秒，范围为 1.097 至 1.153 米/秒。测量区间从首级踢面到末级踢面。助走均速则统计全部起点在高速巡航指令下的表现。两项均值覆盖的试次不同。
 
@@ -291,7 +336,9 @@ Simulation evidence only. Hardware qualification remains open. · [Top](#start)
 - **23.65%** 平均力矩限幅占比
 - **43.35%** 巡航前脚载荷占比
 
-#### 第二，机身不抖了，四条腿未必迈开了
+<a id="zh-gait"></a>
+
+### 05 实验三 · 平地步态与足部离地
 
 后续单独测步行时，三套策略共用另一批 20 个起点。研究者每隔 20 毫秒检查横滚和俯仰角速度变化。数值变小，机身看起来会平稳许多，但有的脚可能仍在地上轻点。
 
@@ -305,17 +352,58 @@ Simulation evidence only. Hardware qualification remains open. · [Top](#start)
 
 [查看加了步态辅助后的走法](../branch/speed/README.md#zh) · 比较 W300 和 W850 的交接成功率与持续迈步能力。
 
+<a id="zh-discussion"></a>
+
+### 06 讨论
+
+两份权重都能反复完成行进中的交接。最终成绩的差异出现在随后的踏阶和平台停稳阶段。平地实验还说明了为什么后续提速研究在统计交接成功率的同时，也逐条腿计算有效步数。
+
+<a id="zh-limitations"></a>
+
+### 07 局限性
+
+配对测试只有同一段已知楼梯上的 20 个仿真起点，两次停稳的差距容易受到起点选择影响。与早期独立训练的实验相比，训练时长、初态设置和切换时机均有变化。
+
+登阶均速只统计成功登顶的试验。控制器使用已知的楼梯几何，仿真中也没有加入真实执行器的延迟。实测登阶速度与 0.50 米/秒的指令分别反映运动结果和控制目标。末次评估没有保存权重哈希值，核对该检查点时依据的是更新次数、上游权重和控制参数。
+
+<a id="zh-conclusion"></a>
+
+### 08 结论
+
+选定的检查点在 20 次连续试验中完成了 18 次平台停稳，后续步态、电机负荷和载物实验以这份权重作为参照。
+
+<a id="zh-evidence"></a>
+
+### 09 数据与代码
+
+入选的第 13,920 次续训权重留有当时记录的哈希值。末次检查点的本地文件指纹前缀为 `1f19bafe1ff9`，更新次数、父权重和控制参数均与记录相符。逐次试验表中，未完成登阶的速度留空。限幅占比按单次试验计算。
+
+[40 条配对试验](trials.csv) · [67 轮开发评估](development.csv) · [策略交接代码](relay.py) · [步态评价](stair_prep/prep_gait.py) · [登阶控制器](stair/d1_stairs.py)
+
+接力程序副本从同级的 standup 目录查找前代权重。运行代码仍需原仿真环境和训练输入。
+
+<a id="zh-comparison"></a>
+
+### 10 相关研究与参考文献
+
+#### 10.1 文献中的实验
+
+以下结果按各篇文献所用的机器人和实验条件列出，点击引文可查看原文。
+
+- [TAMOLS · 表三](https://arxiv.org/pdf/2206.14049#page=13) · **小跑上楼和下楼，分别 18 次全过**  在 12 级楼梯上，小跑时偶尔碰到台阶边缘，机器人仍能保持平衡。换用慢爬步态，上楼为 16/18。步态和膝碰判法都会影响结果。
+- [Huang 等 · 表 1](https://arxiv.org/pdf/2602.14473#page=6) · **直梯 97.2%，折返梯 89.5%**  在折返梯上训练的策略迁移到 L 形梯和螺旋梯，到达率分别为 73.9% 和 35.3%。四项均取第 3、4 档难度的平均值，按到达目标计分，途中没有限时停驻考核。
+
 <a id="zh-papers"></a>
 
-### 相关论文解决了什么
+#### 10.2 方法与延伸阅读
 
-#### 同一套策略能否切换步态
+#### 同一策略下的步态切换
 
 [Walk These Ways: Tuning Robot Control for Generalization with Multiplicity of Behavior](https://arxiv.org/abs/2212.03238) · Margolis & Agrawal · 2022
 
 策略给步态、摆腿、姿态和速度都留了调节空间。楼梯等不同地形可以选用不同的动作组合。 D1 后续另加了一条对角步态参考轨迹，可与同一策略内切换多种步态的做法对照。
 
-#### 怎样从深度图推断越障动作
+#### 基于深度图的越障动作学习
 
 [Extreme Parkour with Legged Robots](https://arxiv.org/abs/2309.14341) · Cheng 等 · 2023
 
@@ -333,16 +421,4 @@ TAMOLS 根据高程图联合优化机身运动和落脚点，再通过反馈应�
 
 这项研究先让 Go2 在 Isaac Lab 的金字塔形楼梯上训练，再迁移到室内折返楼梯。在我们的“登阶与停稳”实验中，D1 只走到中间平台。平台上的转身动作另在途中再起步实验中测试。
 
-链接指向原文、预印本或作者项目页。文中的 D1 成绩均来自本项目仿真。
-
-<a id="zh-evidence"></a>
-
-### 核对开发与测试数据
-
-入选的第 13,920 次续训权重留有当时记录的哈希值。末次评估未写入权重哈希，现存文件指纹前缀为 `1f19bafe1ff9`，更新次数、父权重和控制参数均与记录相符。逐次试验表中，未完成登阶的速度留空。限幅占比按单次试验计算。
-
-[40 条配对试验](trials.csv) · [67 轮开发评估](development.csv) · [策略交接代码](relay.py) · [步态评价](stair_prep/prep_gait.py) · [登阶控制器](stair/d1_stairs.py)
-
-接力程序副本从同级的 standup 目录查找前代权重。运行代码仍需原仿真环境和训练输入。
-
-以上均为仿真证据，实机验证尚未完成。 · [返回顶部](#start)
+[返回页首](#start)

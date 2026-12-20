@@ -204,7 +204,9 @@ def report_content(page, path, root, output, zh, online):
         elif tag == "p" and node.find("img"):
             media(node.img)
         elif tag == "h2":
-            add(clean(node), "heading")
+            number = node.find_previous_sibling("span", class_="no")
+            title = f"{clean(number)}  {clean(node)}" if number else clean(node)
+            add(title, "heading")
         elif tag in {"h3", "h4", "summary"}:
             add(" · ".join(node.stripped_strings) if tag == "summary" else clean(node), "sub")
         elif tag in {"p", "figcaption", "li", "blockquote"}:
@@ -215,7 +217,12 @@ def report_content(page, path, root, output, zh, online):
         elif "kbox" in classes:
             for formula in node.select("[data-tex]"):
                 add(equation(formula["data-tex"]), "note")
-        elif "callout" in classes or "flow" in node.parent.get("class", []):
+        elif "flow" in classes:
+            # The HTML numbers the steps with a CSS counter, which is absent from the PDF.
+            for number, step in enumerate(node.find_all("div", recursive=False), 1):
+                label = clean(step.b.extract()) if step.b else ""
+                add(f"{number:02}  {label}  ·  {clean(step)}", "note")
+        elif "callout" in classes:
             add("  ".join(node.stripped_strings), "note")
         elif "source" in classes or "cmp-ref" in classes:
             add(" · ".join(node.stripped_strings), "small")
@@ -236,6 +243,9 @@ def report_content(page, path, root, output, zh, online):
     lead = article.select_one(".lead")
     add(clean(lead.h1), "title")
     if lead.p:
+        label = lead.p.select_one("strong:first-child")
+        if label:
+            add(clean(label.extract()), "sub")
         add(clean(lead.p), "lead")
     if lead.img:
         media(lead.img)

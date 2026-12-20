@@ -9,11 +9,11 @@ Download the folder and open `index.html` locally for the interactive version. G
 
 <a id="en"></a>
 
-## D1 stood up. Why did it stop short?
+## Standing and stopping before the first stair
 
 [Home](../README.md#en) · [Robot & stairs](../model/README.md#en) · [Climb & Stop](../climb/README.md#en) · [Studies](../branch/README.md#en)
 
-A ten-trial study separates getting up, walking and stopping. The nearest miss is small enough to hide in a video.
+**Abstract**  We tested two parts of a simulated stair approach with the Agibot D1 quadruped. One controller raised the robot from the floor and walked toward a stopping line. A second started upright and approached the first step. After 20,000 updates all ten preparation trials reached walking speed. The closest approach ended 9.81 mm before the line.
 
 <img src="../model/passive.jpg" alt="Recorded belly-down configuration" width="570">
 
@@ -21,13 +21,13 @@ A ten-trial study separates getting up, walking and stopping. The nearest miss i
 | --- | --- | --- | --- |
 | 20,000 | 5.84 s | 10/10 | 0/10 |
 
-[Two tasks](#en-question) · [Startup clock](#en-sequence) · [Training schedule](#en-training) · [Ten starts](#en-shortfall) · [Reward and outcome](#en-lesson) · [Papers](#en-papers) · [Data & code](#en-evidence)
+[01 Introduction](#en-question) · [02 Methods](#en-training) · [03 Rise and approach](#en-shortfall) · [04 Upright start](#en-stairs) · [05 Discussion](#en-discussion) · [06 Limitations](#en-limitations) · [07 Conclusion](#en-conclusion) · [08 Data and code](#en-evidence) · [09 References](#en-comparison)
 
 <a id="en-question"></a>
 
-### Standing up was the first test
+### 01 Task and starting conditions
 
-The lower platform is flat. D1 starts with its belly touching it, 3.11 m from the first riser. The first controller must unfold the legs, take the weight off the body, stand still, walk forward and stop. Letting it walk before it can support itself would hide a failed rise.
+A robot waiting on the floor must support its own weight before taking a step. In Stand & Approach, D1 starts belly down on the lower platform, 3.11 m from the first vertical stair face. We evaluate a sequence of observable events. The torso must lift clear, the feet must support the body, and the robot must walk to a prescribed location and stop.
 
 <img width="470" src="../model/passive.jpg" alt="The starting joint angles come from a recorded pose.">
 The starting joint angles come from a recorded pose.
@@ -35,39 +35,18 @@ The starting joint angles come from a recorded pose.
 <img width="470" src="../model/standing.jpg" alt="Nominal posture for orientation. These are model views, separate from the trials.">
 Nominal posture for orientation. These are model views, separate from the trials.
 
-In Stand & Approach, we trained a second policy to climb the stairs from a separate upright start. Splitting the tasks let us separate failed rises from failed first steps. It left an unanswered question. Would the stair policy know what to do with a moving robot from the first policy?
+We trained a separate stair policy from an upright start so that we could observe the first step even if the other controller stopped early. Each workflow used a straight staircase with fourteen 15 cm rises and 31.5 cm treads.
 
 | Workflow | Starting state | Finish condition |
 | --- | --- | --- |
 | stair_prep | Belly down | Pass x = −1.05 m. Stay upright and slow for 0.5 s without body support. |
 | stair | Separate upright start | Establish stable walking, climb 14 risers and stop with all feet on the landing. |
 
-<a id="en-sequence"></a>
-
-### From zero torque to a walking command
-
-1. **0–0.50 s**  Hold motor torque at zero while the body settles.
-2. **0.50–3.50 s**  Ramp gains while holding the joint angles found at startup.
-3. **3.50–4.10 s**  Blend towards the stand policy’s joint targets.
-4. **After the rise**  Release the forward command after one continuous second of stable standing.
-
-The confirmation clock resets when any required condition fails. At 20,000 updates all ten preparation runs passed at 5.84 s. Their base heights then ranged from 0.3303 to 0.3307 m. This is an observed confirmation time. The code does not start walking at a preset 5.84 s.
-
-| Standing check | Required throughout the second |
-| --- | --- |
-| Translation | ≤ 0.12 m/s |
-| Rotation | ≤ 0.40 rad/s |
-| Tilt from vertical | < 0.20 rad ≈ 11.5° |
-| Base height above surface | ≥ 0.27 m |
-| Support | No detected non-foot support |
-
-Standing is an initial condition for walking. The later 0.5 s arrival test has its own speed threshold of 0.15 m/s.
-
 <a id="en-training"></a>
 
-### How the task got harder
+### 02 Training and evaluation protocol
 
-Both workflows used seed 42, 128 GPU environments and 24-step PPO rollouts. Training mixed starting poses so the policy could practice walking before it had mastered the entire rise. Evaluation always used the specified starting pose for that workflow.
+We used proximal policy optimization (PPO) with training seed 42. Each update collected 24 actions from each of 128 parallel simulations. Training included a mix of starting poses to give the robot practice walking early in training. For evaluation we restored the prescribed starting pose and ran each checkpoint once on each of ten seeds, 43–52.
 
 | End update | Prep command | Prep training starts | Stair practice heights |
 | --- | --- | --- | --- |
@@ -81,14 +60,36 @@ Both workflows used seed 42, 128 GPU environments and 24-step PPO rollouts. Trai
 
 For the second 10,000 preparation updates the stand-up actor stayed fixed. The walking actor inherited its weights and learned to approach. This allowed walking experiments to change without relearning how to stand. Stair training continued independently with rewards for weight-bearing foot contact and progress up each riser.
 
-> **Budget per workflow**
-> Each workflow spent 20,000 updates. Continuing from 10,000 adds another 10,000. The independent actors do not form a single 40,000-update policy.
+We compared checkpoints saved after 10,000 and 20,000 updates in each workflow. The 40 records therefore comprise four batches of ten trials.
 
 <a id="en-shortfall"></a>
 
-### The closest miss was 9.81 mm
+### 03 Experiment 1 · Rise, walk and stop
 
-The first face of the staircase defines x = 0. As D1 walks toward the stairs, x increases. The approach goal was at −1.05 m. The planned transition back to standing lay 6 cm farther, at −0.99 m. No trial crossed even the first of these two lines.
+A robot lying on the floor needs enough space to stand, gain speed and brake before reaching the staircase. For the first experiment we placed D1 on its belly and defined the first stair face as x = 0. The approach line was at x = −1.05 m. After crossing it, D1 had to remain upright and slow for 0.5 s without relying on its body for support.
+
+<a id="en-sequence"></a>
+
+#### 3.1 Startup sequence and stance criteria
+
+1. **0–0.50 s**  Hold motor torque at zero while the body settles.
+2. **0.50–3.50 s**  Ramp gains while holding the joint angles found at startup.
+3. **3.50–4.10 s**  Blend towards the stand policy’s joint targets.
+4. **After the rise**  Release the forward command after one continuous second of stable standing.
+
+The control software required all five conditions below to hold for one uninterrupted second. Any violation restarted the timer. The arrival check used a separate speed limit of 0.15 m/s.
+
+| Standing check | Required throughout the second |
+| --- | --- |
+| Translation | ≤ 0.12 m/s |
+| Rotation | ≤ 0.40 rad/s |
+| Tilt from vertical | < 0.20 rad ≈ 11.5° |
+| Base height above surface | ≥ 0.27 m |
+| Support | No detected non-foot support |
+
+#### 3.2 Distance to the line
+
+At 10,000 updates D1 stood in all ten trials and remained near its starting point. At 20,000 updates it stood and walked in all ten. Each run met the standing criteria at 5.84 s, with the body reference point 0.3303–0.3307 m above the floor. Mean cruise speed was 0.435 m/s.
 
 | Seed | Standing at s | Peak forward position m | Missed by mm |
 | --- | --- | --- | --- |
@@ -103,58 +104,54 @@ The first face of the staircase defines x = 0. As D1 walks toward the stairs, x 
 | 51 | 5.84 | -1.073524 | 23.52 |
 | 52 | 5.84 | -1.059807 | 9.81 |
 
-| Checkpoint | What passed | Full goal | What was missing |
+The furthest body position in each run fell 9.81–32.62 mm short. The planned switch back to standing was another 60 mm beyond the line at x = −0.99 m. All ten runs timed out during the approach.
+
+<a id="en-lesson"></a>
+
+#### 3.3 Training reward and arrival rate
+
+Between updates 17,837 and 18,417, mean episode length increased from 616 to 894 steps and reward rose from −27.3 to +15.4. The training arrival metric fell from 92.5% to 71.0%. A longer walk provides more opportunities to accumulate posture and tracking rewards. The held-out stopping distances identify the point in the task where progress ended.
+
+<a id="en-stairs"></a>
+
+### 04 Experiment 2 · Approach from an upright start
+
+Starting upright lets us examine the first footfall separately from the effort of standing up. For the second experiment a separate controller began with D1 already upright. Its goal was to establish a walking gait, load a foot on the first tread and continue up to a four-foot stop on the landing. We measured the furthest body position relative to the first stair face.
+
+Both checkpoints produced ten walks in ten trials. At 20,000 updates mean cruise speed reached 0.468 m/s, yet the body stopped 106–204 mm before the stair face. Neither front foot established support on the first tread. The final score for the full flight was 0/10 at each checkpoint.
+
+<a id="en-discussion"></a>
+
+### 05 Discussion
+
+D1 could sustain a level walk in both experiments. The common difficulty was the final approach. The subsequent Climb & Stop study moved the transfer to a point where D1 was still walking, giving the stair policy time to place the first foot.
+
+#### 5.1 Comparison of both starting conditions
+
+| Checkpoint | Completed stages | Full goal | Final position |
 | --- | --- | --- | --- |
 | Prep · 10,000 | 10/10 stood | 0/10 | No sustained approach. |
 | Prep · 20,000 | 10/10 stood and walked | 0/10 | Reached 1.960–1.990 m of travel after standing. |
 | Stair · 10,000 | 10/10 walked | 0/10 | Base remained 9.3–9.7 cm from the first face. |
 | Stair · 20,000 | 10/10 walked | 0/10 | Base remained 10.6–20.4 cm away. No loaded front foot on tread one. |
 
-At 20,000 updates the two mean cruise speeds were 0.435 and 0.468 m/s. Both were measured on level ground. The shortfall identifies where the approach stalled. Because the stop controller never engaged, these trials cannot tell us whether it would have worked.
-
-<a id="en-lesson"></a>
-
-### Why a rising reward did not settle the question
-
-Between two reviews at 17,837 and 18,417 updates, mean episode length grew from 616 to 894 steps. Reward rose from −27.3 to +15.4, while the logged arrival metric fell from 92.5% to 71.0%. The training metric averages recent batches and includes the training distribution. It cannot replace the ten final trials.
-
-A longer episode can collect credit repeatedly for posture and tracking. That is one plausible explanation. The logs cannot isolate which reward term caused the change. The useful next step was to test whether the next controller could accept the robot before the stall.
-
 [Follow the handoff in Climb & Stop](../climb/README.md#en) · The next test keeps the same physical episode through the first landing.
 
-<a id="en-papers"></a>
+<a id="en-limitations"></a>
 
-### What to read and what to compare
+### 06 Limitations
 
-#### Getting up after a fall
+Each checkpoint used ten simulated starts. The approach never reached the commanded return to standing, so braking after the switch remains unevaluated. The two policies started independently. The training logs combine several reward terms and cannot isolate the cause of the increase.
 
-[Robust Recovery Controller for a Quadrupedal Robot using Deep Reinforcement Learning](https://arxiv.org/abs/1901.07517) · Lee, Hwangbo & Hutter · 2019
+<a id="en-conclusion"></a>
 
-Three learned recovery behaviors are coordinated by a fourth policy. The authors tested recovery on a physical ANYmal from different fallen configurations. Both projects separate skills. Our trigger is the measured stand condition, and the initial pose is limited to the recorded belly-down case.
+### 07 Conclusion
 
-#### Learning from a batch of attempts
-
-[Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347) · Schulman et al. · 2017
-
-PPO alternates between collecting actions and outcomes and optimizing a surrogate objective. Its clipped form limits the incentive for large changes to the relative likelihood of sampled actions. The reward controls which experiences look valuable during an update. A separate mission test protects against mistaking a better training score for a better outcome.
-
-#### Why many robots can learn together
-
-[Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning](https://proceedings.mlr.press/v164/rudin22a.html) · Rudin et al. · CoRL · PMLR 2022
-
-Rudin and colleagues combine parallel simulation on one GPU with a terrain curriculum. They train ANYmal policies and check transfer to the physical robot. Compare how this curriculum changes reset poses as well as terrain. Giving the robot easier starts allows it to practice later parts of a task.
-
-#### What makes a gait look natural?
-
-[Adversarial Motion Priors Make Good Substitutes for Complex Reward Functions](https://arxiv.org/abs/2203.15103) · Escontrela et al. · 2022
-
-A learned style reward uses motion capture to favor realistic movement alongside the main task reward. A natural-looking recovery or stride needs its own test. The present rise is assessed by support, posture and time.
-
-These are reading recommendations. Each link opens the original publication, preprint or author page. All D1 scores come from this project’s simulations.
+By 20,000 updates D1 could rise and walk consistently on these starts. Both controllers stopped before their respective targets. The stopping distance provides a concrete criterion for redesigning the transfer.
 
 <a id="en-evidence"></a>
 
-### Read the 40 independent trial records
+### 08 Data and code
 
 Each checkpoint had one nominal attempt per seed from 43 to 52, with no payload. In the CSV, workflow `stand` measures remaining distance to the approach goal. Workflow `stair` measures distance to the first riser face. Blank measurements were unavailable or inapplicable.
 
@@ -168,7 +165,46 @@ Each checkpoint had one nominal attempt per seed from 43 to 52, with no payload.
 
 Preparation and climbing use the same program. The task directory selects the behaviour. Training also requires the original pose inputs, simulator and weights.
 
-Simulation evidence only. Hardware qualification remains open. · [Top](#start)
+<a id="en-comparison"></a>
+
+### 09 Related work and references
+
+#### 9.1 Published experiments
+
+The following studies report results for their own robots and test conditions. Each citation links to the source.
+
+- [Lee et al. · §III-A, Fig. 8](https://arxiv.org/html/1901.07517v1) · **50 initial poses righted within 5 s**  The first test measured the recovery of an upright body. Across both physical tests, including pushes during walking or standing, three recoveries failed in over 100 falls. Figure 8 also shows a transition into a 1 m/s trot.
+- [DayDreamer · Wu et al.](https://arxiv.org/abs/2206.14176) · **One hour to learn a sequence**  The quadruped learned directly on hardware without resets. One hour measures learning time. The paper gives no equivalent score for stopping at D1’s approach line.
+
+<a id="en-papers"></a>
+
+#### 9.2 Methods and further reading
+
+#### Getting up after a fall
+
+[Robust Recovery Controller for a Quadrupedal Robot using Deep Reinforcement Learning](https://arxiv.org/abs/1901.07517) · Lee, Hwangbo & Hutter · 2019
+
+Three learned recovery behaviors are coordinated by a fourth policy. The authors tested recovery on a physical ANYmal from different fallen configurations. Both projects separate skills. Our trigger is the measured stand condition, and the initial pose is limited to the recorded belly-down case.
+
+#### Learning from a batch of attempts
+
+[Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347) · Schulman et al. · 2017
+
+PPO alternates between collecting actions and outcomes and optimizing a surrogate objective. Its clipped form limits the incentive for large changes to the relative likelihood of sampled actions. The reward controls which experiences look valuable during an update. A separate mission test protects against mistaking a better training score for a better outcome.
+
+#### Parallel training across simulated robots
+
+[Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning](https://proceedings.mlr.press/v164/rudin22a.html) · Rudin et al. · CoRL · PMLR 2022
+
+Rudin and colleagues combine parallel simulation on one GPU with a terrain curriculum. They train ANYmal policies and check transfer to the physical robot. Compare how this curriculum changes reset poses as well as terrain. Giving the robot easier starts allows it to practice later parts of a task.
+
+#### Learning gait from motion examples
+
+[Adversarial Motion Priors Make Good Substitutes for Complex Reward Functions](https://arxiv.org/abs/2203.15103) · Escontrela et al. · 2022
+
+A learned style reward uses motion capture to favor realistic movement alongside the main task reward. A natural-looking recovery or stride needs its own test. The present rise is assessed by support, posture and time.
+
+[Back to top](#start)
 
 ---
 
@@ -178,23 +214,23 @@ Simulation evidence only. Hardware qualification remains open. · [Top](#start)
 
 # D1 · 起身与接近楼梯
 
-## 站稳了，为什么还是差几厘米？
+## 从趴卧起身到楼梯前定点停稳
 
-[首页](../README.md#zh) · [机器人与楼梯](../model/README.md#zh) · [登阶与停稳](../climb/README.md#zh) · [五个分支](../branch/README.md#zh)
+[首页](../README.md#zh) · [机器人与楼梯](../model/README.md#zh) · [登阶与停稳](../climb/README.md#zh) · [五组实验](../branch/README.md#zh)
 
-10 次试验里，D1 每次都能站起来往前走，却没有一次在指定位置停稳。最接近目标的一次只差 9.81 毫米。把起立、接近和停车拆开来看，才能找出录像里几乎察觉不到的偏差。
+**摘要**  我们在仿真中把四足机器人 D1 接近楼梯的过程分成两项独立测试。第一套控制器让它从趴卧起身，向指定停车线行走。第二套从站姿出发，尝试迈上首级台阶。准备策略训练两万次后，十次试验中 D1 都能站起来向前走，最接近目标的一次仍差 9.81 毫米。
 
 | 每项任务的更新数 | 确认站稳时刻 | 起立并行走 | 到达并停稳 |
 | --- | --- | --- | --- |
 | 20,000 | 5.84 s | 10/10 | 0/10 |
 
-[两项任务](#zh-question) · [起身时序](#zh-sequence) · [训练安排](#zh-training) · [十次停在哪里](#zh-shortfall) · [奖励与结果](#zh-lesson) · [延伸阅读](#zh-papers) · [数据与代码](#zh-evidence)
+[01 研究背景](#zh-question) · [02 实验方法](#zh-training) · [03 起身与接近](#zh-shortfall) · [04 站姿起步](#zh-stairs) · [05 讨论](#zh-discussion) · [06 局限性](#zh-limitations) · [07 结论](#zh-conclusion) · [08 数据与代码](#zh-evidence) · [09 参考文献](#zh-comparison)
 
 <a id="zh-question"></a>
 
-### 先过起立这一关
+### 01 任务与起始条件
 
-D1 趴在平地上，腹部贴地，距首级台阶 3.11 米。它要先伸开腿，把重量从腹部转移到脚上，站稳后才允许往前走。否则，贴着地面往前挪也可能被误判成成功起步。
+一台趴在地上待命的机器人，迈出第一步之前得先用四只脚撑起身体。在“起身与接近楼梯”实验中，D1 起初腹部贴着下方平台，距离首级台阶的立面 3.11 米。我们依次检查机身离地、四足承重、走到指定位置和停稳这几个动作。
 
 <img width="470" src="../model/passive.jpg" alt="起点按记录的关节角还原。">
 起点按记录的关节角还原。
@@ -202,39 +238,18 @@ D1 趴在平地上，腹部贴地，距首级台阶 3.11 米。它要先伸开�
 <img width="470" src="../model/standing.jpg" alt="标称站姿。两张图用于说明姿态，试验结果见下方记录。">
 标称站姿。两张图用于说明姿态，试验结果见下方记录。
 
-在“起身与接近楼梯”实验中，我们还单独训练了一套登阶策略，让 D1 从站姿出发，助走后尝试上楼。两项任务分开测，便于判断问题出在起身还是迈上首级。随之而来的疑问是，换成正在行走的机器人，登阶策略还能顺利接管吗？
+为了在准备策略提前停下时仍能单独观察迈上首级台阶的过程，我们让另一套登阶策略从站姿出发。两套流程使用同一段直梯，共 14 级，每级高 15 厘米，踏面深 31.5 厘米。
 
 | 任务 | 起点 | 终点条件 |
 | --- | --- | --- |
 | stair_prep | 腹部着地 | 越过 x = −1.05 米，保持直立低速 0.5 秒，机身不能触地借力。 |
 | stair | 独立的站姿初态 | 先稳定行走，再上 14 级。四脚都越过末级后在平台停稳。 |
 
-<a id="zh-sequence"></a>
-
-### 从零力矩到迈出第一步
-
-1. **0 至 0.50 秒**  电机不出力，让机身自然沉降。
-2. **0.50 至 3.50 秒**  保持启动时测得的关节角，逐步提高控制增益。
-3. **3.50 至 4.10 秒**  用 0.6 秒平滑过渡到起立策略的目标角。
-4. **起身后**  连续站稳 1 秒，再给前进指令。
-
-只要有一项不达标，站稳计时就会清零。准备策略训练两万次后，十次试验都在第 5.84 秒通过检查，此时机身基点离地 0.3303 至 0.3307 米。5.84 秒是实测结果，程序里没有写死这个起步时间。
-
-| 站稳条件 | 连续 1 秒内的要求 |
-| --- | --- |
-| 机身平移速度 | ≤ 0.12 m/s |
-| 机身角速度 | ≤ 0.40 rad/s |
-| 偏离竖直方向的倾角 | < 0.20 rad ≈ 11.5° |
-| 基点离地高度 | ≥ 0.27 m |
-| 支撑方式 | 未检测到足端以外的支撑 |
-
-起立后的一秒检查决定能否开始走。到达目标后另做半秒停稳检查，速度上限为 0.15 米/秒。
-
 <a id="zh-training"></a>
 
-### 训练难度如何逐步增加
+### 02 训练与评估方法
 
-两项任务都使用种子 42，128 个 GPU 环境并行，每轮采样 24 步。训练时混合不同起始姿态，让机器人在还没完全学会起立时，也有机会练习行走。最终测试则严格按各自规定的初态开始。
+两套策略均采用近端策略优化算法（PPO），训练种子为 42。每轮更新前，128 个并行仿真环境各采集 24 步动作。训练初期混合使用多种初始姿态，让机器人尽早练习行走。评估时恢复各自规定的初态，用 43 至 52 号种子对每份权重各测试十次。
 
 | 累计更新 | 准备速度 | 准备任务的训练初态 | 登阶练习高度 |
 | --- | --- | --- | --- |
@@ -248,14 +263,36 @@ D1 趴在平地上，腹部贴地，距首级台阶 3.11 米。它要先伸开�
 
 后半程把已训练一万次的起立策略固定下来。另一套策略继承这份权重，专门学习走近楼梯。这样调整步行时，不必反复重学起身。登阶策略独立续训，奖励逐级前进和脚掌承重。
 
-> **更新次数如何计算**
-> 两个任务各更新 20,000 次，其中后 10,000 次由前半程续训而来。两个策略相互独立，不能把它们写成一个训练了 40,000 次的策略。
+我们分别保留两套流程在一万次和两万次更新时的权重，形成四组对照，每组十次，共 40 条试验记录。
 
 <a id="zh-shortfall"></a>
 
-### 最接近的一次，还差 9.81 毫米
+### 03 实验一 · 起身、行走与定点停稳
 
-以首级踢面为 x = 0，机器人向楼梯走时，x 越来越大。目标线在 −1.05 米处，切回站姿策略的触发线还要再往前 6 厘米，位于 −0.99 米处。十次试验连前一条线都没越过。
+趴卧在地的机器人要先撑起身体，再加速行走，最后还要在楼梯前留出制动距离。第一项实验从趴卧开始。我们以首级台阶立面为 x = 0，把目标线设在 x = −1.05 米处。越线后，D1 要在机身不借力的情况下保持直立，并连续半秒维持低速。
+
+<a id="zh-sequence"></a>
+
+#### 3.1 起身时序与站稳判据
+
+1. **0 至 0.50 秒**  电机不出力，让机身自然沉降。
+2. **0.50 至 3.50 秒**  保持启动时测得的关节角，逐步提高控制增益。
+3. **3.50 至 4.10 秒**  用 0.6 秒平滑过渡到起立策略的目标角。
+4. **起身后**  连续站稳 1 秒，再给前进指令。
+
+下列五项条件需要同时满足并持续一秒，任一项越界都要重新计时。到达目标后的停稳检查另设 0.15 米/秒的速度上限。
+
+| 站稳条件 | 连续 1 秒内的要求 |
+| --- | --- |
+| 机身平移速度 | ≤ 0.12 m/s |
+| 机身角速度 | ≤ 0.40 rad/s |
+| 偏离竖直方向的倾角 | < 0.20 rad ≈ 11.5° |
+| 基点离地高度 | ≥ 0.27 m |
+| 支撑方式 | 未检测到足端以外的支撑 |
+
+#### 3.2 距目标线的距离
+
+训练一万次后，D1 十次都站了起来，随后停留在起点附近。训练两万次后，十次都能站稳并向前走。每次试验都在第 5.84 秒满足站稳判据，此时机身参考点距地 0.3303 至 0.3307 米。进入巡航阶段后，平均速度为 0.435 米/秒。
 
 | 种子 | 确认站稳用时（秒） | 最远位置（米） | 距目标还差（毫米） |
 | --- | --- | --- | --- |
@@ -270,58 +307,54 @@ D1 趴在平地上，腹部贴地，距首级台阶 3.11 米。它要先伸开�
 | 51 | 5.84 | -1.073524 | 23.52 |
 | 52 | 5.84 | -1.059807 | 9.81 |
 
-| 权重 | 已通过 | 全任务 | 还差什么 |
+按每次机身前进最远的位置计算，距目标线还差 9.81 至 32.62 毫米。预定切回站立的地点在目标线前方 60 毫米，即 x = −0.99 米。十次试验都在接近阶段超时。
+
+<a id="zh-lesson"></a>
+
+#### 3.3 训练奖励与到达率
+
+从第 17,837 次到第 18,417 次更新，平均回合长度由 616 步增至 894 步，奖励从 −27.3 上升到 +15.4，训练中的到达率却从 92.5% 降到 71.0%。走得更久会增加累积姿态和跟踪奖励的机会。单独评估时记录的停车距离则能定位任务中断的位置。
+
+<a id="zh-stairs"></a>
+
+### 04 实验二 · 从站姿接近首级台阶
+
+先让机器人站好，就能把注意力集中在接近楼梯、迈上首级这段动作上。第二项实验直接从站姿开始。独立的登阶控制器要让 D1 建立稳定步态，前足踏上第一级并承重，随后爬完整段楼梯，四足在平台上停稳。我们记录了机身前进到最远处时与首级台阶立面的距离。
+
+两份权重各测试十次，D1 每次都能走起来。两万次更新后，平均巡航速度达到 0.468 米/秒，机身在距离首级立面 106 至 204 毫米处停下。两只前脚都没能在首级踏面上形成支撑。两组完成整段登阶的次数均为 0/10。
+
+<a id="zh-discussion"></a>
+
+### 05 讨论
+
+两项实验中 D1 都能在平地持续行走，共同的难点出现在接近目标的最后一段。后续“登阶与停稳”实验把交接提前到 D1 仍在行走时，为登阶策略安排第一步落脚留出时间。
+
+#### 5.1 两种起始姿态的结果对照
+
+| 权重 | 已通过 | 全任务 | 最终位置 |
 | --- | --- | --- | --- |
 | 准备 · 10,000 | 10/10 站稳 | 0/10 | 未能持续前行。 |
 | 准备 · 20,000 | 10/10 起立行走 | 0/10 | 站稳后前进 1.960 至 1.990 米，仍未到线。 |
 | 登阶 · 10,000 | 10/10 稳定助走 | 0/10 | 机身基点距首级还差 9.3 至 9.7 厘米。 |
 | 登阶 · 20,000 | 10/10 稳定助走 | 0/10 | 机身基点距首级还差 10.6 至 20.4 厘米，前脚未在第一级形成承重。 |
 
-训练两万次后，两项任务的巡航均速分别为 0.435 和 0.468 米/秒，测的都是平地速度。这些记录说明机器人在目标线前停滞。由于没有触发制停控制，尚无法判断制停本身是否有效。
+[“登阶与停稳”中的行进交接](../climb/README.md#zh) · 从趴卧到平台全程连续，中途不重置机器人。
 
-<a id="zh-lesson"></a>
+<a id="zh-limitations"></a>
 
-### 训练得分提高了，为什么成功率反而下降？
+### 06 局限性
 
-从第 17,837 次到第 18,417 次更新，平均每回合由 616 步延长到 894 步，回报从 −27.3 升至 +15.4，训练日志里的到达指标却从 92.5% 降至 71.0%。这个指标汇总了最近一批训练回合，初态也随训练变化，不能拿它代替最终十次试验的成功率。
+每份权重只测试了十个仿真起点。准备策略始终未触发切回站立的指令，切换后的制动效果仍待测试。两套策略分别起步，交接过程需要另行评估。训练日志汇总了多项奖励，难以单独确定奖励上升的原因。
 
-机器人只要多站一会儿，就可能继续获得姿态与速度跟踪奖励。这能解释一部分现象，但日志不足以确定是哪项奖励造成了变化。下一步更值得验证的是，在机器人停滞前，让登阶策略接管是否可行。
+<a id="zh-conclusion"></a>
 
-[看“登阶与停稳”如何在行进中切换策略](../climb/README.md#zh) · 从趴卧到平台全程连续，中途不重置机器人。
+### 07 结论
 
-<a id="zh-papers"></a>
-
-### 相关论文解决了什么
-
-#### 摔倒后如何选择起身动作
-
-[Robust Recovery Controller for a Quadrupedal Robot using Deep Reinforcement Learning](https://arxiv.org/abs/1901.07517) · Lee, Hwangbo & Hutter · 2019
-
-三个策略分别学习不同的恢复动作，第四个策略负责选择。作者在 ANYmal 实机上测试了从不同倒地姿态起身的能力。 两项研究都把恢复过程分成几个动作。D1 按站稳条件切换策略，测试起点限于记录中的趴卧姿态。
-
-#### 一批经验怎样用于多次更新
-
-[Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347) · Schulman 等 · 2017
-
-PPO 先收集动作及其后果，再分批优化策略。裁剪目标函数后，单纯大幅改变某个已采样动作的概率，能获得的额外收益就会受到限制。 奖励决定哪些动作在训练中值得鼓励。任务另设成功判据，才能发现得分上涨而结果变差的情况。
-
-#### 上千台虚拟机器人怎样一起学走路
-
-[Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning](https://proceedings.mlr.press/v164/rudin22a.html) · Rudin 等 · CoRL · PMLR 2022
-
-研究团队让大量虚拟机器人在同一块 GPU 上并行采样，逐步增加地形难度，最后把学到的策略放到 ANYmal 实机上验证。 这里除地形外还改变起始姿态，让机器人先有机会练到任务的后半段。
-
-#### 怎样让步态更接近动物
-
-[Adversarial Motion Priors Make Good Substitutes for Complex Reward Functions](https://arxiv.org/abs/2203.15103) · Escontrela 等 · 2022
-
-研究者从动作捕捉样本中学习步态风格，再把风格得分与任务奖励结合，让机器人既朝目标走，又保留自然的动作特征。 动作是否自然需要另作评估。这里检验的是有无稳定支撑、姿态是否合格以及能否维持足够长的时间。
-
-链接指向原文、预印本或作者项目页。文中的 D1 成绩均来自本项目仿真。
+经过两万次更新，D1 在这组起点上已经能稳定起身并行走。两套控制器都在各自的目标之前停下，实测的距离差为重新选择交接位置提供了依据。
 
 <a id="zh-evidence"></a>
 
-### 核对四组共 40 条试验记录
+### 08 数据与代码
 
 每份权重分别用 43 至 52 号种子各测一次，全部空载。CSV 的 `stand` 行记录离准备目标线还有多远，`stair` 行量到首级踢面。空白字段表示没有记录或该指标不适用。
 
@@ -335,4 +368,43 @@ PPO 先收集动作及其后果，再分批优化策略。裁剪目标函数后�
 
 起身和登阶共用一份程序，运行时按目录名选择任务。重新训练还需要初始姿态数据、仿真环境和权重。
 
-以上均为仿真证据，实机验证尚未完成。 · [返回顶部](#start)
+<a id="zh-comparison"></a>
+
+### 09 相关研究与参考文献
+
+#### 9.1 文献中的实验
+
+以下结果按各篇文献所用的机器人和实验条件列出，点击引文可查看原文。
+
+- [Lee 等 · 第三节 A、图 8](https://arxiv.org/html/1901.07517v1) · **50 种初姿，均在 5 秒内翻正**  第一组只看机身能否翻正。加上站立或行走中受推的第二组，百余次跌倒只有三次恢复失败。图 8 还展示了站起后转入 1 米/秒的小跑。
+- [DayDreamer · Wu 等](https://arxiv.org/abs/2206.14176) · **一小时学会翻身、站起、行走**  四足机器人在实机上连续学习，训练中无需人工复位。这里的一小时是学习用时。论文没有按 D1 楼梯前的停车线考核。
+
+<a id="zh-papers"></a>
+
+#### 9.2 方法与延伸阅读
+
+#### 跌倒后的起身策略
+
+[Robust Recovery Controller for a Quadrupedal Robot using Deep Reinforcement Learning](https://arxiv.org/abs/1901.07517) · Lee, Hwangbo & Hutter · 2019
+
+三个策略分别学习不同的恢复动作，第四个策略负责选择。作者在 ANYmal 实机上测试了从不同倒地姿态起身的能力。 两项研究都把恢复过程分成几个动作。D1 按站稳条件切换策略，测试起点限于记录中的趴卧姿态。
+
+#### 同一批训练数据的重复利用
+
+[Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347) · Schulman 等 · 2017
+
+PPO 先收集动作及其后果，再分批优化策略。裁剪目标函数后，单纯大幅改变某个已采样动作的概率，能获得的额外收益就会受到限制。 奖励决定哪些动作在训练中值得鼓励。任务另设成功判据，才能发现得分上涨而结果变差的情况。
+
+#### 多台机器人并行训练
+
+[Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning](https://proceedings.mlr.press/v164/rudin22a.html) · Rudin 等 · CoRL · PMLR 2022
+
+研究团队让大量虚拟机器人在同一块 GPU 上并行采样，逐步增加地形难度，最后把学到的策略放到 ANYmal 实机上验证。 这里除地形外还改变起始姿态，让机器人先有机会练到任务的后半段。
+
+#### 从动作示例中学习步态
+
+[Adversarial Motion Priors Make Good Substitutes for Complex Reward Functions](https://arxiv.org/abs/2203.15103) · Escontrela 等 · 2022
+
+研究者从动作捕捉样本中学习步态风格，再把风格得分与任务奖励结合，让机器人既朝目标走，又保留自然的动作特征。 动作是否自然需要另作评估。这里检验的是有无稳定支撑、姿态是否合格以及能否维持足够长的时间。
+
+[返回页首](#start)

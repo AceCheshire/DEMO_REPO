@@ -28,6 +28,7 @@ class Article:
     body: str
     styles: str = ""
     script: str = ""
+    study_nav: str = ""
 
 
 def localized(path, language):
@@ -71,10 +72,9 @@ def extract_study(path, language):
     scripts = scripts.split("</body>")[0]
     title = BeautifulSoup(article.split("</h1>", 1)[0].split("<h1>")[1], "html.parser")
     nav = article.split('<div class="navset">')[1].split('</div><button')[0]
-    nav = nav.replace(">Home</span>", ">Overview</span>").replace(">入门</span>", ">总览</span>")
     nav_label = "楼梯实验" if language == CHINESE else "Stair studies"
-    article = '<header id="top">' + article.split("</nav>", 1)[1] + "</footer>"
-    article = article.replace("</header>", f'<nav aria-label="{nav_label}" class="study-nav">{nav}</nav></header>')
+    article = article.split("</nav>", 1)[1] + "</footer>"
+    study_nav = f'<nav aria-label="{nav_label}" class="study-nav">{nav}</nav>'
 
     # The source implements an in-page language toggle. The archive has stable URLs for each
     # language instead. Leave all of the experiment-specific script outside these markers.
@@ -90,9 +90,8 @@ def extract_study(path, language):
  toc();
 }
 """ + scripts[end:]
-    scripts = scripts.replace("innerWidth<=935?92:70", "document.querySelector('.mast').offsetHeight+35")
     scripts = scripts.replace("all('details:not([open])')", "all('main details:not([open])')")
-    return Article(title.find(lang=language).get_text(strip=True), article, styles, scripts)
+    return Article(title.find(lang=language).get_text(strip=True), article, styles, scripts, study_nav)
 
 
 def markdown_body(source, language):
@@ -254,7 +253,7 @@ def pdf_name(path, language):
     return Path("pdf", slug + (".zh-CN" if language == CHINESE else "") + ".pdf")
 
 
-def toolbar(site, dates, selected, output, origin, language):
+def toolbar(site, dates, selected, output, origin, language, study_nav=""):
     zh = language == CHINESE
     title = escape(site["title"][language])
     repo = escape(site["repository_url"])
@@ -288,6 +287,7 @@ def toolbar(site, dates, selected, output, origin, language):
 </summary><div class="language-options">{"".join(menu)}</div></details>
 </div></div>
 <nav class="dates" aria-label="{'按日期选择报告' if zh else 'Reports by date'}">{"".join(tabs)}</nav>
+{study_nav}
 <div class="log-popover" aria-hidden="true" hidden><b>{"研究日志" if zh else "Research log"}</b><div></div></div>
 </div>"""
 
@@ -302,7 +302,8 @@ def compose(article, site, dates, selected, source, origin, output, language):
     alternate = "".join(f'<link rel="alternate" hreflang="{lang}" href="{relative(localized(origin, lang), output)}">'
                         for lang in LANGUAGES)
     body = rebase(article.body, source, output, language)
-    bar = toolbar(site, dates, selected, output, origin, language)
+    study_nav = rebase(article.study_nav, source, output, language)
+    bar = toolbar(site, dates, selected, output, origin, language, study_nav)
     return f"""<!doctype html>
 <html lang="{language}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

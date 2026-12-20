@@ -123,6 +123,54 @@ class SiteTests(unittest.TestCase):
                 markdown = (ROOT / base / folder / "README.md").read_text(encoding="utf-8")
                 self.assertIn(name, split_markdown(markdown)[index])
 
+    def test_stair_menu_follows_dates_in_the_sticky_header(self):
+        base = Path("studies/2026-12-20")
+        pages = [p.relative_to(ROOT) for p in (ROOT / base).rglob("index.html")]
+        for lang in LANGUAGES:
+            home = self.page("index.html", lang)
+            if home.select_one(".dates [aria-current]").text == base.name:
+                self.assertTrue(home.select_one(".mast > .dates + .study-nav"))
+                self.assertEqual(home.select_one(".study-nav [aria-current]")["href"],
+                                 localized(base / "index.html", lang))
+            for path in pages:
+                with self.subTest(path=path, lang=lang):
+                    page = self.page(path, lang)
+                    self.assertEqual(len(page.select(".study-nav")), 1)
+                    nav = page.select_one(".mast > .dates + .study-nav")
+                    self.assertIsNotNone(nav)
+                    self.assertEqual(len(nav.select("a[aria-current=page]")), 1)
+                    selected = (self.output / path.parent / nav.select_one("[aria-current]")["href"]).resolve()
+                    parent = base / "branch" if path.is_relative_to(base / "branch") else path.parent
+                    self.assertEqual(selected, self.output / localized(parent / "index.html", lang))
+            self.assertIsNone(self.page("meetings.html", lang).select_one(".study-nav"))
+
+    def test_numbered_study_sections_and_reading_order(self):
+        for source in (ROOT / "studies").rglob("*.md"):
+            if source.name not in {"README.md", "report.md"}:
+                continue
+            path = source.relative_to(ROOT).with_name("index.html")
+            versions = split_markdown(source.read_text(encoding="utf-8"))
+            for lang, markdown in zip(LANGUAGES, versions, strict=True):
+                with self.subTest(path=path, lang=lang):
+                    page = self.page(path, lang)
+                    sections = page.select("main > section")
+                    keys = [s["id"] for s in sections]
+                    self.assertEqual(keys, [a["data-to"] for a in page.select(".toc [data-to]")])
+                    self.assertEqual(keys, [o["value"] for o in page.select("#jump option")])
+                    titles = []
+                    for i, section in enumerate(sections, 1):
+                        number = f"{i:02}"
+                        self.assertEqual(section.select_one(".sectionhead .no").text, number)
+                        title = (section.h2.find(lang=lang) or section.h2).get_text(strip=True)
+                        self.assertNotRegex(title, r"[?？]$")
+                        titles.append(title)
+                        marker = f"### {number} " if source.name == "README.md" else "## "
+                        self.assertIn(marker + title, markdown.splitlines())
+                    limits, conclusion = ("Limitations", "Conclusion") if lang == "en" else ("局限性", "结论")
+                    index = titles.index(limits)
+                    self.assertTrue(sections[index].select_one("p"))
+                    self.assertEqual(titles[index + 1], conclusion)
+
     def test_method_export_restores_per_task_source_files(self):
         directory = self.output / "studies/2026-12-20"
         scripts = [p for p in directory.rglob("*") if p.suffix in {".py", ".sh"}]
@@ -155,6 +203,7 @@ class SiteTests(unittest.TestCase):
                     self.assertFalse(page.select_one("iframe"))
                     self.assertFalse(page.select_one("#lang"))
                 else:
+                    self.assertFalse(page.select_one(".study-nav"))
                     self.assertTrue(page.select_one('[data-check="' + record["figure"] + '"]'))
                     self.assertGreaterEqual(len(page.select("main > section")), 4)
                     self.assertGreater(len(page.main.get_text()), 700)
@@ -203,6 +252,12 @@ class SiteTests(unittest.TestCase):
             lang = "zh-CN" if ".zh-CN." in pdf.name else "en"
             self.assertIn(self.site["title"][lang], text, pdf)
             self.assertGreater(len(text), 550, pdf)
+            if pdf.name.startswith(tuple(self.site["studies"])):
+                limit = "Limitations" if lang == "en" else "局限性"
+                self.assertRegex(text, rf"\b\d{{2}}\s+{limit}\b")
+            if pdf.name.startswith("2026-12-20-climb"):
+                step = "Stand" if lang == "en" else "起立"
+                self.assertRegex(text, rf"01\s+{step}\s+·")
             if pdf.name.startswith("2026-12-11"):
                 self.assertIn("43", text)
             if "basket-bottle" in pdf.name:

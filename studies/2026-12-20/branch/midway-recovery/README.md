@@ -9,11 +9,11 @@ Download the folder and open `index.html` locally for the interactive version. G
 
 <a id="en"></a>
 
-## Can D1 climb again after stopping mid-flight?
+## Stopping and restarting on a two-flight staircase
 
 [Home](../../README.md#en) · [All studies](../README.md#en) · [Speed](../speed/README.md#en) · [Fixed load](../balance/README.md#en) · [Bottle in a basket](../basket-bottle/README.md#en) · [Water motion](../load-info-sufficiency/README.md#en)
 
-Follow a two-flight climb with two planned pauses. Then compare nearby stopping poses after an interruption to find out why a restart that works from one can fail from the other.
+**Abstract**  We simulated an unloaded Agibot D1 quadruped stopping on stairs with its front and rear feet on different treads. With two scheduled pauses, D1 finished 954 of 1,024 routes at a 5 ms physics step. For unexpected interruptions, we compared restart plans from nearby stopping poses and measured the effect of exchanging those plans.
 
 <img src="route.jpg" alt="Two-flight route · no payload" width="570">
 
@@ -21,13 +21,13 @@ Follow a two-flight climb with two planned pauses. Then compare nearby stopping 
 | --- | --- | --- | --- |
 | 954/1,024 | 2.24 s | 180° | 0/32 |
 
-[Two questions](#en-why) · [Route replay](#en-route) · [Controller & test](#en-rules) · [Route results](#en-screen) · [Unexpected stop](#en-cue) · [Exchanged plans](#en-exchange) · [Papers](#en-papers) · [Data & code](#en-evidence)
+[01 Introduction](#en-why) · [02 Scheduled route](#en-route) · [03 Joint limits](#en-screen) · [04 Interruption](#en-cue) · [05 Plan exchange](#en-exchange) · [06 Discussion](#en-discussion) · [07 Limitations](#en-limitations) · [08 Conclusion](#en-conclusion) · [09 Data and code](#en-evidence) · [10 References](#en-comparison)
 
 <a id="en-why"></a>
 
-### Stopping safely leaves several ways to stand
+### 01 Planned pauses and unexpected interruptions
 
-Think of stopping halfway up a staircase. With one foot near the back of a tread, you can stand comfortably but your shin may hit the riser as soon as you try to leave. D1 has four feet. Its front and rear legs occupy different heights, and lifting one foot changes the support of the whole body.
+A delivery robot may have to yield to a pedestrian halfway up a flight. Two stops at nearly the same location can leave different feet close to a tread edge and different loads on the supporting legs. We examined how D1 resumed climbing from those poses in simulation.
 
 #### A planned pause
 
@@ -37,26 +37,19 @@ The controller knows the stop location. It can arrange each preceding foothold, 
 
 The cue can arrive mid-stride. A controller must choose how to brake with the legs where they happen to be. A better stopping pose might buy a better restart.
 
-> **Finding**
-> The known two-flight route is a useful benchmark. The paired experiment below shows that a short launch can depend on the pose. It gives no reliable evidence yet that choosing the brake and launch together beats a restart planner with the same search budget.
+The planned task measures complete two-flight routes. The interruption experiments start from recorded states on a flight and measure short progress or a controlled landing, as specified for each experiment.
 
 <a id="en-route"></a>
 
-### One continuous climb through two scheduled restarts
+### 02 Experiment 1 · Two scheduled stops and a turn
 
-D1 starts upright and unloaded, about 2.8 m before the stairs. It climbs 14 risers, turns around the central rail on a 1.75 m landing and climbs 14 more. Each rise is 15 cm and each tread is 31.5 cm. Both flights are 1.55 m wide. The controller never resets the robot between stages.
-
-▶ [Validation A · slot 188 · 25 frames/s. The overhead view shows the return turn. Use the buttons to pause at a recorded instant.](route.webm)
-
-Pause at 19.88 s. The body is pitched about 18.8° in magnitude, yet base speed is only 0.026 m/s. The front feet carry about 44 and 53 N and the rear feet about 24 and 27 N. D1 is standing still on a slope with very unequal loads. Simply asking it to level its back would change that balance.
-
-[1,644 telemetry frames](route-188.csv)
+On a known delivery route, a robot can plan its stops before it reaches the staircase. We specified two pauses so the controller could prepare a stance for each restart. D1 starts upright and unloaded, about 2.8 m before the stairs. It climbs 14 risers, turns around the central rail on a 1.75 m landing and climbs 14 more. Each rise is 15 cm and each tread is 31.5 cm. Both flights are 1.55 m wide. The controller never resets the robot between stages.
 
 <a id="en-rules"></a>
 
-### How the robot earns a successful route
+#### 2.1 Mapped controller and scoring
 
-The controller has a map and knows its simulated position, heading and velocity. A search called the cross-entropy method samples gait settings, keeps the best performers and resamples near them. This produced a library of feedback motions for the approach, steps, holds and turn. It used no additional PPO updates.
+The controller receives a staircase map and the simulated position, heading and velocity of D1. We built a library of feedback motions by sampling gait parameters, keeping the most successful combinations and resampling around them. This procedure is called the cross-entropy method.
 
 The library chooses footholds for each phase. Inverse kinematics gives joint targets, then estimated support loads and body feedback adjust them. A diagonal trot takes the turn. After the turn the controller aligns with the next flight before stepping. The body and contacts evolve continuously.
 
@@ -68,12 +61,7 @@ The library chooses footholds for each phase. Inverse kinematics gives joint tar
 | Turn and finish | Turn 180° within 12°, align with the return flight, then finish on its 14th tread. |
 | Failure flags | Non-foot contact above 5 N, tilt above 0.65 rad, leaving the route, joint speed above 28.01 rad/s or torque above 33.501 N·m. |
 
-> **Only 60 ms to spare**
-> In both validation batches the median time to meet the restart condition was 2.24 s on each flight. Delaying liftoff by a few control ticks could use up the remaining time.
-
-<a id="en-screen"></a>
-
-### How much does the result depend on the test?
+#### 2.2 Route completions and timing
 
 - Validation A · 5 ms  **479 / 512**
 - Validation B · 5 ms  **475 / 512**
@@ -85,22 +73,36 @@ The main result pools only A and B. D1 completed 954 of 1,024 routes, or 93.16%.
 
 At half the physics step, group A lost 137 completions. Of 149 runs failing a physical or hold check, the first non-foot contact was the right front knee in 138. Twenty-one more missed only the tread coverage rule. The numerical setting materially changes which contacts occur.
 
+The primary batches required two stops, one on each flight. The median time to restart on each flight was 2.24 s, leaving 60 ms before the 2.30 s deadline. Additional runs varied the number of pauses, approach distance, duration of the holds and physics step.
+
+#### 2.3 Foot loads during a scheduled hold
+
+Route 188 follows one full run through both flights. At 19.88 s the torso was pitched by about 18.8° and the base moved at 0.026 m/s. The front feet carried about 44 and 53 N and the rear feet 24 and 27 N. The front pair supported nearly twice as much as the rear pair.
+
+▶ [Validation A · slot 188 · 25 frames/s. The overhead view shows the return turn. Use the buttons to pause at a recorded instant.](route.webm)
+
+[1,644 telemetry frames](route-188.csv)
+
+<a id="en-screen"></a>
+
+### 03 Experiment 2 · Joint limits and knee feedback
+
+A robot can complete a route while briefly moving a joint beyond its specified range or speed. We checked the recorded joint trajectories from both flights against two additional limits. Joint position could exceed its limit by at most 0.001 rad, and peak joint speed had to stay within the motor model’s no-load reference of 21 rad/s. None of the original 954 completed routes passed both checks.
+
 | Primary batches | Completed | Also ≤0.010 rad excess | Also ≤0.001 rad and ≤21 rad/s |
 | --- | --- | --- | --- |
 | A | 479/512 | 450 | 0 |
 | B | 475/512 | 444 | 0 |
 
-21 rad/s is the motor model’s no-load speed. The nominal solver setting is 28 rad/s. These extra checks filter the recorded trials. They cannot simulate how a new limit would change the motion.
-
-#### What if the controller anticipates knee extension?
-
-As a knee approaches full extension the adjusted controller bends its reference slightly earlier, using measured angle and extension rate. It leaves the simulated state untouched. The paired reference below already moves the top stance forward by 16 mm. It differs from the original A/B controller.
+We then changed the controller. As a knee approached full extension, feedback from the measured angle and extension rate brought the bending command forward. The matched reference already shifted the top stance forward by 16 mm. Both variants used the same 256 starts.
 
 | Controller | Route | Route and both extra checks |
 | --- | --- | --- |
 | Shifted stance · paired | 248/256 | 0/256 |
 | Added knee adjustment · paired | 155/256 | 113/256 |
 | Adjusted · independent | 304/512 | 233/512 |
+
+The adjustment reduced matched route completions from 248 to 155. Of the 155, 113 passed both extra checks, compared with zero for the reference. On 512 independent starts the adjusted controller finished 304 routes, including 233 inside both limits.
 
 <details>
 <summary>Watch the knee-adjusted controller</summary>
@@ -109,14 +111,13 @@ As a knee approaches full extension the adjusted controller bends its reference 
 
 </details>
 
-> **A trade-off worth keeping**
-> The adjustment produced more completions inside a tighter envelope, at the cost of fewer overall finishes. The deployment question remains open even on the mapped staircase.
-
 <a id="en-cue"></a>
 
-### A surprise stop exposes a different problem
+### 04 Experiment 3 · Restarting after an unexpected cue
 
-An earlier study interrupted 64 unloaded ascents that had already shown they could reach the upper flight markers. It replayed their recorded states, tried eight brakes and allowed 1.80 s to settle. At least one brake worked for 52 cues. This produced 136 acceptable holds because several brakes could work for one cue.
+For a simulated interruption we took 64 recorded approaches that had progressed up the stairs. At the cue we tried eight braking actions and allowed 1.80 s to settle. At least one action produced an acceptable stop for 52 cues. Several actions worked at the same cue, yielding 136 stopping poses.
+
+#### 4.1 Direct restart and brief push-off
 
 ▶ [Directly resume the stair policy. Peak forward progress was 0.062 m.](direct.webm)
 
@@ -124,9 +125,9 @@ An earlier study interrupted 64 unloaded ascents that had already shown they cou
 
 Same cue and brake, seed 122051. A selected example with a large difference. The branches restore the physical pose and velocities but reset contact and controller history.
 
-Direct restart made the required short progress on 0 of 136 holds. With eight continuations per hold, including controls and brief push-offs, five of 1,088 branches progressed, two remained clear to the end and none also stayed within the speed check. Selecting the stop and restart jointly and selecting the stop first both got 0/32 on held-out cues.
+Directly resuming the stair policy produced the required short advance from zero of 136 holds. Across eight continuations per hold, five of 1,088 attempts progressed and two stayed clear through the end. None also met the joint speed criterion. On a separate 32-cue test, choosing the stop first and choosing the stop and restart together each scored 0/32.
 
-#### Would more planning solve the restart?
+#### 4.2 Planning from a recorded stop
 
 A second experiment tried eight restart methods on 16 recorded poses. It included direct resumption, blending, front- or rear-led crawl, push-off, random search, cross-entropy search and annealed search. Four replays per pose give 64 attempts per method. Only the last three methods produced any controlled landing across the complete set of timing combinations.
 
@@ -134,13 +135,13 @@ A second experiment tried eight restart methods on 16 recorded poses. It include
 
 ▶ [Same plan · 2.5 ms replay. This example finished at a peak of 25.994 rad/s.](plan-2p5.webm)
 
-The 5 ms annealed plans reached 19 controlled landings in 64 replays. All 19 exceeded the speed threshold. At 2.5 ms the same plans gave six landings within the threshold, from just two starting poses. Four replays of one pose do not supply four independent arrivals.
+With a 5 ms physics step, annealed search produced 19 controlled landings in 64 replays. All 19 exceeded the joint speed threshold. At 2.5 ms, six replays of the same plans reached the landing within the threshold. Those six came from two initial poses.
 
 <a id="en-exchange"></a>
 
-### Would a different stop make the same launch fail?
+### 05 Experiment 4 · Exchanging restart plans
 
-Start from the same approach. Brake a little earlier on one run and a little later on the other. Both stops must pass the hold and speed checks, and their braking distances must differ by at most 5 cm. Sixteen cue pairs were chosen. We optimized a launch for each stop and exchanged the launch parameters, keeping the feedback controller fixed.
+Two stops only a few centimetres apart can leave different feet close to an edge. We tested whether a restart planned for one stance would work from the other. We chose 16 pairs of nearby stops. For each cue we braked earlier in one run and later in another. Both stops passed the hold and speed criteria, and the braking distances differed by at most 5 cm. We fitted a launch to each pose, then exchanged the launch parameters while keeping the feedback controller fixed.
 
 | Launch used | 2.5 ms | 5 ms |
 | --- | --- | --- |
@@ -149,9 +150,11 @@ Start from the same approach. Brake a little earlier on one run and a little lat
 
 The criterion here is landing within the speed check. There are 16 cues × 2 poses × 8 replays per cell. Ten cues overlap the preceding benchmark.
 
-#### Should planning effort go into the stop or the restart?
+At 2.5 ms, plans fitted to the actual stop completed 51 of 256 replays within the speed limit. At 5 ms the count fell to three. Exchanged plans scored zero at both time steps.
 
-Spend 192 simulated candidates for every decision. A fixed-stop controller searches twice at the chosen pose. The alternative searches once at each pose and picks by a short-horizon score. Each score below uses 16 cues and eight replays per cue.
+#### 5.1 Planning budget at a fixed cue
+
+We allowed 192 simulated candidates per decision. The fixed-stop method searched twice from the chosen pose. The alternative searched once from each of two poses and chose a plan using a short-horizon score. Each row represents 16 cues with eight replays per cue.
 
 | Allocation | 2.5 ms | 5 ms |
 | --- | --- | --- |
@@ -160,12 +163,62 @@ Spend 192 simulated candidates for every decision. A fixed-stop controller searc
 | Choose stop · draw 1 | 39/128 | 0/128 |
 | Choose stop · draw 2 | 24/128 | 2/128 |
 
-> **Research decision**
-> The plan depends on the pose. Choosing the pose in advance has yet to pay off consistently. A stronger next test would hold time, distance, motor limits and candidate count fixed, preserve the controller history and compare against replanning only after a random interruption.
+At 2.5 ms the later fixed stop produced 45 completions. Choosing between both poses yielded 39 and 24 in two draws. At 5 ms each allocation completed at most two runs.
+
+<a id="en-discussion"></a>
+
+### 06 Discussion
+
+The scheduled controller prepared the stance before the hold. After an unexpected interruption, even a small difference in braking distance changed the support available for the first step. The exchange test demonstrates the sensitivity of those launch parameters to the actual pose. The knee comparison illustrates a second trade-off between total completions and joint loading.
+
+<a id="en-limitations"></a>
+
+### 07 Limitations
+
+All tests used simulated, unloaded D1 states. The comparisons use locally adapted components. Reproducing complete published systems such as QLIMB on D1 remains a separate task. The mapped route begins upright and uses the true pose. The 954 completions apply to batches A and B at 5 ms. Changing the integration step changes the contacts. A stricter filter on a stored run does not predict a new controller’s trajectory.
+
+Restoring an interrupted pose resets contact and controller history. Several replays share one pose and ten exchange cues overlap the earlier test. A random-cue trial with continuous state and identical planning budgets would better assess unexpected stops.
+
+<a id="en-conclusion"></a>
+
+### 08 Conclusion
+
+D1 completed 93.16% of scheduled routes under the primary criteria. In the interruption tests, fitting the restart to the observed stopping pose produced the strongest result in the exchange comparison.
+
+<a id="en-evidence"></a>
+
+### 09 Data and code
+
+#### Scheduled route
+
+The route file includes 3,584 rows. A row is one simulator slot within a batch. The matched top and knee controllers each use 256 slots in one shared batch. The recorded maximum position excess is measured beyond the nearest allowed joint range, in radians.
+
+[All route trials](routes.csv) · [Replay telemetry](route-188.csv) · [Route](method/switchback.py) · [Steps](method/stride.py) · [Search](method/learn_stride.py) · [Knee control](method/extension_study.py) · [Audit](method/route_audit.py)
+
+#### Interruption and plan exchange
+
+The 512 search rows report four replays per method, recorded hold and pair of physics steps. The 32 exchange rows give the number of successes among eight replays for each pose and plan combination. These repeated replays share starting poses.
+
+[Eight planners](restart-plans.csv) · [Plan exchange](exchanges.csv) · [Brake variants](method/restart_study.py) · [Launch search](method/solve_study.py) · [Pairing logic](method/paired_study.py)
+
+The source files document the methods. Executing the studies requires the original simulation project and trained controllers. The implementation includes a component of an open-source force solver and locally adapted methods.
+
+<a id="en-comparison"></a>
+
+### 10 Related work and references
+
+#### 10.1 Published experiments
+
+The following studies report results for their own robots and test conditions. Each citation links to the source.
+
+- [Ye et al. · 2021 · Fig. 2](https://linqi-ye.github.io/docs/2021Optimized%20Static%20Gait%20for%20Quadruped%20Robots%20Walking%20on%20Stairs.pdf#page=2) · **A standing pose with feet at different heights**  Ye models balanced stances and plans transitions between them. The front and rear leg pairs overlap in a side view that omits roll and yaw. Figures 16–17 show staircase traversals. They provide no timed, motionless hold initiated at an arbitrary mid-flight pose.
+- [Yu et al. · ICRA 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13663884/) · **A real pause at the first step**  The controller stops when the front feet reach the first step and continues when the user is ready. The entrance is predictable. A cue in the middle of an ongoing stride can leave fewer choices for foot placement.
+- [QLIMB · Qian et al.](https://arxiv.org/html/2612.04860v1#S4.F4) · **Walk, pause for arm work, walk again**  Figure 4 shows walking and manipulation on 20 cm stairs, going up and down. Figure 5B shows a robot picking up an object on stairs. The arm can move and the body can crouch while the feet support the robot.
+- [Huang et al. · Table 1](https://arxiv.org/pdf/2602.14473#page=6) · **89.5% reached the goal on U-shaped stairs**  The study averages levels 3 and 4. Its route includes the turn. In Figure 4, the authors set the velocity inputs to zero to plot the critic’s value map.
 
 <a id="en-papers"></a>
 
-### What to read and what to compare
+#### 10.2 Methods and further reading
 
 #### Walking from one static pose to the next
 
@@ -191,7 +244,7 @@ TAMOLS jointly optimizes base motion and footholds on height maps and uses feedb
 
 DIAL-MPC refines a population of control sequences online using a full-order model and a diffusion-inspired annealing schedule. A stronger restart search is particularly important when the current planner succeeds on so few poses. The small search in this archive uses different dynamics and costs.
 
-#### Which stances can the motors actually hold?
+#### Motor limits on feasible stances
 
 [Feasible Region: an Actuation-Aware Extension of the Support Region](https://arxiv.org/abs/1903.07999) · Orsolino et al. · 2019
 
@@ -203,27 +256,7 @@ A projected center of mass can sit inside a support polygon even when the requir
 
 An Isaac Lab study starts with a Go2 on pyramid stairs, then transfers the policy to an indoor U-shaped staircase. A return flight tests turn and re-entry. The interruption test additionally changes when braking must begin.
 
-These are reading recommendations. Each link opens the original publication, preprint or author page. All D1 scores come from this project’s simulations.
-
-<a id="en-evidence"></a>
-
-### Trace the three experiments separately
-
-#### Scheduled route
-
-The route file includes 3,584 rows. A row is one simulator slot within a batch. The matched top and knee controllers each use 256 slots in one shared batch. The recorded maximum position excess is measured beyond the nearest allowed joint range, in radians.
-
-[All route trials](routes.csv) · [Replay telemetry](route-188.csv) · [Route](method/switchback.py) · [Steps](method/stride.py) · [Search](method/learn_stride.py) · [Knee control](method/extension_study.py) · [Audit](method/route_audit.py)
-
-#### Interruption and plan exchange
-
-The 512 search rows report four replays per method, recorded hold and pair of physics steps. The 32 exchange rows give the number of successes among eight replays for each pose and plan combination. These repeated replays share starting poses.
-
-[Eight planners](restart-plans.csv) · [Plan exchange](exchanges.csv) · [Brake variants](method/restart_study.py) · [Launch search](method/solve_study.py) · [Pairing logic](method/paired_study.py)
-
-The source files document the methods. Executing the studies requires the original simulation project and trained controllers. The comparison uses a component of an open-source force solver and locally adapted methods. Published systems have not been reproduced end to end.
-
-Simulation evidence only. Hardware qualification remains open. · [Top](#start)
+[Back to top](#start)
 
 ---
 
@@ -231,23 +264,23 @@ Simulation evidence only. Hardware qualification remains open. · [Top](#start)
 
 <a id="zh"></a>
 
-## 楼梯爬到一半停下，还能再起步吗？
+## 折返楼梯上的中途停步与再起步
 
 [首页](../../README.md#zh) · [分支总览](../README.md#zh) · [提速](../speed/README.md#zh) · [固定偏载](../balance/README.md#zh) · [篮中的水瓶](../basket-bottle/README.md#zh) · [液体晃动](../load-info-sufficiency/README.md#zh)
 
-按计划在途中停两次，D1 能继续走完两段楼梯。可一旦临时叫停，哪怕两次停下的位置只差几厘米，也可能要换一只脚先迈。我们把这两种停车方式放在一起，看看差别从哪里来。
+**摘要**  四足机器人 D1 在楼梯上停下时，前后脚往往分别踩在相邻两级台阶上。我们让空载的 D1 在仿真中按计划停步两次。物理步长为 5 毫秒时，1,024 条路线中有 954 条走完。另在临时停步的场景中，我们选取相近的停姿，互换起步方案，比较恢复行走的结果。
 
 | 按计划停步并走完全程 | 再起步用时中位数 | 平台折返 | 早期联合选脚的独立测试 |
 | --- | --- | --- | --- |
 | 954/1,024 | 2.24 s | 180° | 0/32 |
 
-[两个问题](#zh-why) · [全程回放](#zh-route) · [控制与判据](#zh-rules) · [全程复核](#zh-screen) · [临时叫停](#zh-cue) · [互换起步方案](#zh-exchange) · [延伸阅读](#zh-papers) · [数据与代码](#zh-evidence)
+[01 研究背景](#zh-why) · [02 计划路线](#zh-route) · [03 关节限位](#zh-screen) · [04 临时中断](#zh-cue) · [05 方案互换](#zh-exchange) · [06 讨论](#zh-discussion) · [07 局限性](#zh-limitations) · [08 结论](#zh-conclusion) · [09 数据与代码](#zh-evidence) · [10 参考文献](#zh-comparison)
 
 <a id="zh-why"></a>
 
-### 同样停得稳，下一步都迈得出去吗？
+### 01 计划停步与临时中断
 
-走到楼梯中段停下，脚若踩得太靠里，站着很稳，再起步时小腿却可能碰到上一级。D1 的前后脚还分处两级台阶。抬起其中一只，另外三条腿就得重新分担重量。
+送货机器人爬到一半，可能要停下来给行人让路。即使两次停车位置只差几厘米，靠近台阶边缘的脚和各条腿的受力也可能不同。我们在仿真中考察 D1 从这些停姿重新上楼的过程。
 
 #### 预定停步
 
@@ -257,26 +290,19 @@ Simulation evidence only. Hardware qualification remains open. · [Top](#start)
 
 临时叫停可能恰逢摆腿。控制器只能从当下的腿位开始制动。换一个停姿，下一步是否更容易，正是要检验的问题。
 
-> **目前的判断**
-> 已知路线上的两段楼梯可以作为基准。配对试验表明，起步动作对停姿很敏感。但给两种方法相同的计算预算后，暂未看到制动与起步联合规划的稳定优势。
+计划停步实验统计两段楼梯的全程完成率。临时中断实验则从梯段上的记录状态出发，按各自的目标检查短距离推进或登顶停稳。
 
 <a id="zh-route"></a>
 
-### 从起步到登顶，连续看完两次停步再出发
+### 02 实验一 · 两次计划停步与平台转身
 
-D1 从距首级约 2.8 米处空载站立出发。先爬 14 级，在长 1.75 米的平台上绕过中间扶手折返，再爬 14 级。两段楼梯净宽均为 1.55 米，每级高 15 厘米、深 31.5 厘米。全程不重置机器人。
-
-▶ [验证 A 组，第 188 号环境。每秒 25 帧，转弯时切到俯视视角。点下方按钮可定位到关键时刻。](route.webm)
-
-把进度条拖到 19.88 秒。机身俯仰角的绝对值约为 18.8°，速度只有 0.026 米/秒。两只前脚分别承受约 44、53 牛，两只后脚约 24、27 牛。D1 已经站稳，前后承重却相差近一倍。贸然把背调平，反而会改变原有的平衡。
-
-[1,644 帧同步记录](route-188.csv)
+如果送货路线已知，机器人可以提前安排停步。我们预先指定两个停步位置，让控制器有时间为再次起步调整站姿。D1 从距首级约 2.8 米处空载站立出发。先爬 14 级，在长 1.75 米的平台上绕过中间扶手折返，再爬 14 级。两段楼梯净宽均为 1.55 米，每级高 15 厘米、深 31.5 厘米。全程不重置机器人。
 
 <a id="zh-rules"></a>
 
-### 一次全程成功，究竟要过哪些关？
+#### 2.1 地图控制器与计分规则
 
-控制器已知楼梯尺寸，也能读取仿真中的位置、朝向和速度。训练用交叉熵法反复抽取步态参数，保留表现较好的组合，再围绕它们采样，逐步得到覆盖助走、登阶、停步和转弯的反馈步态库。这一阶段没有追加 PPO 更新。
+控制器可以读取楼梯地图，以及 D1 在仿真中的位置、朝向和速度。我们先采样多组步态参数，保留表现较好的组合，再在这些组合附近采样，逐步建立反馈动作库。这一搜索过程称为交叉熵法。
 
 步态库按阶段指定落脚点，逆运动学把它们换算成关节目标，再根据支撑力估计和机身反馈进行调整。平台折返用对角小跑，随后对准第二段楼梯入口。切换动作时，机身和足底接触状态连续演化。
 
@@ -288,12 +314,7 @@ D1 从距首级约 2.8 米处空载站立出发。先爬 14 级，在长 1.75 �
 | 折返与终点 | 转过 180°，允许偏差 12°，对准第二段楼梯，最后在第 14 级停稳。 |
 | 失败条件 | 非足部接触超过 5 牛、倾角超过 0.65 弧度、越界、关节转速超过 28.01 弧度/秒或力矩超过 33.501 牛·米均判失败。 |
 
-> **只余 60 毫秒**
-> 两批验证中，两个梯段达到再起步条件的用时中位数都是 2.24 秒，距离截止时间只差 3 个控制周期。
-
-<a id="zh-screen"></a>
-
-### 换一种检查标准，还剩多少次成功？
+#### 2.2 全程完成率与起步用时
 
 - 验证 A · 5 毫秒  **479 / 512**
 - 验证 B · 5 毫秒  **475 / 512**
@@ -305,22 +326,36 @@ D1 从距首级约 2.8 米处空载站立出发。先爬 14 级，在长 1.75 �
 
 物理步长减半后，A 组少通过 137 次。149 次未通过物理或停步检查的试验中，有 138 次最早的非足部碰撞发生在右前膝。另有 21 次只差踏面承重时长。步长改变后，实际发生的碰撞也随之改变。
 
+主要评估批次在每段楼梯上各停一次。两段楼梯的再起步用时中位数均为 2.24 秒，距 2.30 秒的时限只剩 60 毫秒。其余批次分别改变了停步次数、助走距离、停留时间或物理步长。
+
+#### 2.3 停步期间的足部受力
+
+第 188 条路线完整记录了两段楼梯上的运动。第 19.88 秒时，机身俯仰角的大小约为 18.8°，基点速度为 0.026 米/秒。两只前脚分别承重约 44 和 53 牛，后脚约为 24 和 27 牛。两只前脚合计承受的力接近后脚的两倍。
+
+▶ [验证 A 组，第 188 号环境。每秒 25 帧，转弯时切到俯视视角。点下方按钮可定位到关键时刻。](route.webm)
+
+[1,644 帧同步记录](route-188.csv)
+
+<a id="zh-screen"></a>
+
+### 03 实验二 · 关节限位与膝部反馈
+
+即使走完全程，机器人也可能在某一步短暂超出关节的角度或速度范围。我们调出两个梯段的关节运动记录，逐一核对这两项指标。关节位置越限量最多为 0.001 弧度，关节速度峰值不得超过电机模型的空载参考速度 21 弧度/秒。原先完成的 954 条路线中，没有一条同时满足这两项要求。
+
 | 主验证 | 全程通过 | 另限制越限 ≤0.010 弧度 | 同时满足 ≤0.001 弧度及 ≤21 弧度/秒 |
 | --- | --- | --- | --- |
 | A | 479/512 | 450 | 0 |
 | B | 475/512 | 444 | 0 |
 
-21 弧度/秒是电机模型的空载转速，求解器设定为 28 弧度/秒。这里仅按新阈值筛选已有试次，无法据此推断修改限位后的运动结果。
-
-#### 若提前预判膝关节伸展呢？
-
-修正器根据膝角与伸展速度，预判膝关节快要伸直时，提前调小伸展目标。它只改目标角度，仿真状态保持连续。下表的配对参照已将末级站位前移 16 毫米，与最初 A、B 组的控制器有别。
+随后我们修改了控制器。膝关节接近伸直时，依据实测角度和伸展速度提前给出屈膝指令。作为对照的版本已将顶部站姿前移 16 毫米，两种控制器使用相同的 256 个起点。
 
 | 控制器 | 全程通过 | 全程通过且满足两项附加条件 |
 | --- | --- | --- |
 | 末级前移，配对 | 248/256 | 0/256 |
 | 加入膝部修正，配对 | 155/256 | 113/256 |
 | 膝部修正，独立验证 | 304/512 | 233/512 |
+
+加入膝部反馈后，配对试验中走完全程的次数从 248 次降至 155 次。其中 113 次同时满足两项附加要求，对照组为零。另取 512 个独立起点，调整后的控制器走完 304 条路线，其中 233 条同时满足两项限制。
 
 <details>
 <summary>查看膝部修正后的全程回放</summary>
@@ -329,14 +364,13 @@ D1 从距首级约 2.8 米处空载站立出发。先爬 14 级，在长 1.75 �
 
 </details>
 
-> **值得保留的取舍**
-> 膝部修正让更多试次满足严格的关节条件，代价是全程完成次数减少。即使楼梯几何完全已知，离实机应用仍有距离。
-
 <a id="zh-cue"></a>
 
-### 临时叫停后，难点转到哪一步？
+### 04 实验三 · 临时停步后的恢复
 
-早期试验挑出 64 次原本能爬到较高位置的空载轨迹，在途中发出停车指令。对每个存档状态尝试 8 种制动方式，给 1.80 秒停稳。52 个起点至少有一种方法能停住。部分起点有多种可行制动方式，合计得到 136 个合格停姿。
+为了模拟临时让行，我们取出 64 条已进入梯段的上楼记录，在指令出现时分别尝试八种制动动作，给机器人 1.80 秒停稳。其中 52 个时刻至少有一种动作能停稳。部分时刻可用多种制动方式，合计得到 136 个停姿。
+
+#### 4.1 直接恢复与短时蹬伸
 
 ▶ [直接恢复登阶策略，最大前进距离为 0.062 米。](direct.webm)
 
@@ -344,9 +378,9 @@ D1 从距首级约 2.8 米处空载站立出发。先爬 14 级，在长 1.75 �
 
 同一叫停时刻、同一制动动作，种子 122051。这里特意选了差异较大的一例。分支试验恢复了物理姿态与速度，接触和控制器历史则已重置。
 
-136 个停姿直接恢复策略，没有一次达到短程进度要求。每个停姿再试 8 种续行方案，含对照和短促蹬地，共 1,088 个分支。只有 5 次达到进度，2 次保持到结束，兼顾转速限制的为 0。在另留的 32 个叫停时刻上，联合选择和先停后选也都没有成功。
+直接恢复登阶策略时，136 个停姿都没有达到短距离推进要求。每个停姿尝试八种后续动作，共 1,088 次，其中五次达到推进要求，两次保持无碰撞至结束，没有一次同时满足关节速度限制。另取 32 个时刻测试，先选停姿和联合选择停姿与起步方案的成功次数均为零。
 
-#### 给起步规划更多算力，能解决吗？
+#### 4.2 从记录的停姿重新规划
 
 随后在 16 个记录停姿上比较 8 种起步法，包括直接恢复、渐变交接、前腿或后腿先行的慢步、蹬地、随机搜索、交叉熵搜索和退火搜索。每个停姿回放 4 次，每种方法共 64 次。跨所有步长组合看，只有后三种方法出现过登顶停稳。
 
@@ -354,13 +388,13 @@ D1 从距首级约 2.8 米处空载站立出发。先爬 14 级，在长 1.75 �
 
 ▶ [同一方案，步长改为 2.5 毫秒。本次停稳，关节转速峰值为 25.994 弧度/秒。](plan-2p5.webm)
 
-用 5 毫秒步长求得的退火方案，在相同步长下回放 64 次，有 19 次登顶停稳，但全部超速。把步长减半再试，6 次既停稳又达标，却只来自两个起始停姿。同一姿态回放 4 次，不能当作独立到达了 4 次。
+物理步长为 5 毫秒时，退火搜索在 64 次回放中有 19 次登顶停稳，19 次的关节速度均超限。改用 2.5 毫秒步长回放同一批方案，有 6 次在限速内登顶，均来自两个初始停姿。
 
 <a id="zh-exchange"></a>
 
-### 换个相近的停姿，原来的起步方案还管用吗？
+### 05 实验四 · 互换起步方案
 
-从同一次助走出发，一次稍早刹车，一次稍晚。要求两者都能停稳并满足转速限制，制动距离相差不超过 5 厘米。选出 16 对这样的停姿，各自优化起步动作，然后互换起步参数，反馈控制器保持不变。
+两次停车相差几厘米，最靠近台阶边缘的就可能是不同的脚。我们让两次试验互换起步方案，考察同一套动作能否适应相近的停步姿态。我们选取 16 对相近的停姿。对同一个中断时刻，一次提前制动，另一次略晚制动。两个停姿都通过了停稳和限速检查，制动距离相差不超过 5 厘米。先为每个停姿分别优化起步方案，再固定反馈控制器，互换两组起步参数。
 
 | 起步动作 | 2.5 毫秒 | 5 毫秒 |
 | --- | --- | --- |
@@ -369,9 +403,11 @@ D1 从距首级约 2.8 米处空载站立出发。先爬 14 级，在长 1.75 �
 
 统计的是登顶停稳且转速合格的次数。每格包含 16 个叫停时刻 × 2 个停姿 × 8 次回放，其中 10 个叫停时刻也用在前面的起步对照中。
 
-#### 算力该用在选停姿，还是优化起步？
+在 2.5 毫秒步长下，按实际停姿优化的方案在 256 次回放中有 51 次在限速内完成任务。改为 5 毫秒后，只剩 3 次。互换方案后，两种步长下的成功次数均为零。
 
-每次决策都试算 192 条候选轨迹。固定停姿的方法在同一姿态上搜索两次，联合方法则对早停、晚停各搜索一次，再按短期得分择优。下表每格为 16 个叫停时刻，每个回放 8 次。
+#### 5.1 相同中断时刻下的规划预算
+
+每次决策允许模拟 192 个候选方案。一种方法固定停姿后搜索两次，另一种方法在两个停姿下各搜索一次，按短时评分选出方案。表中每行包含 16 个中断时刻，每个时刻回放八次。
 
 | 算力分配 | 2.5 毫秒 | 5 毫秒 |
 | --- | --- | --- |
@@ -380,12 +416,62 @@ D1 从距首级约 2.8 米处空载站立出发。先爬 14 级，在长 1.75 �
 | 联合选择，第一组采样 | 39/128 | 0/128 |
 | 联合选择，第二组采样 | 24/128 | 2/128 |
 
-> **研究判断**
-> 停姿确实会影响起步动作的适用性。至于提前挑选停姿值不值得，现有收益还不稳定。下一步应保留控制器历史，随机触发叫停，在相同时间、距离、电机限制与候选数量下，对照“停稳后再规划”能做到什么程度。
+步长为 2.5 毫秒时，固定较晚停姿完成了 45 次。允许在两个停姿中选择时，两轮抽样分别完成 39 次和 24 次。步长为 5 毫秒时，各种分配方式最多只完成两次。
+
+<a id="zh-discussion"></a>
+
+### 06 讨论
+
+计划停步时，控制器可以预先调整站姿。临时中断时，制动距离只差几厘米，重新迈步时的支撑条件就可能不同。互换试验显示，起步参数对实际停姿很敏感。膝部反馈试验还揭示了全程完成次数与关节负荷之间的取舍。
+
+<a id="zh-limitations"></a>
+
+### 07 局限性
+
+各项测试都使用空载 D1 的仿真状态。对照实验选用了相关方法中的部分模块，若要在 D1 上完整复现 QLIMB 等系统，还需另做实验。已知地图的路线从站姿出发，并直接读取真实位姿。954 次完成对应物理步长为 5 毫秒的 A、B 两批试验。改变积分步长会影响接触过程，收紧记录筛选条件也无法预测修改控制器后的运动轨迹。
+
+恢复中断姿态时会重置接触和控制器历史。同一停姿对应多次回放，互换试验中还有十个中断时刻与前一组重合。若要进一步评估临时停步，应保持状态连续，随机发出中断指令，并统一各组的规划预算。
+
+<a id="zh-conclusion"></a>
+
+### 08 结论
+
+按主要判据，D1 完成了 93.16% 的计划路线。临时中断后的互换对照中，按实际停姿优化起步参数取得了更好的结果。
+
+<a id="zh-evidence"></a>
+
+### 09 数据与代码
+
+#### 预定停步全程
+
+全程表共 3,584 行，每行代表对应批次中的一个仿真环境。末级前移与膝部修正两组共享一批试验，各占 256 个环境。位置越限量记录关节超出允许角度范围的最大值，单位为弧度。
+
+[全程逐次结果](routes.csv) · [回放数据](route-188.csv) · [折返路线](method/switchback.py) · [步态](method/stride.py) · [参数搜索](method/learn_stride.py) · [膝部反馈](method/extension_study.py) · [判据复核](method/route_audit.py)
+
+#### 中断与互换起步方案
+
+搜索表 512 行，按方法、停姿、求解和复测步长分组，每行汇总 4 次回放。互换表 32 行，分别给出每种停姿与方案组合在 8 次回放中的成功数。重复回放共享起始停姿。
+
+[八种起步方法](restart-plans.csv) · [动作互换](exchanges.csv) · [制动方案](method/restart_study.py) · [起步搜索](method/solve_study.py) · [配对规则](method/paired_study.py)
+
+代码供查阅实现细节，运行需要原仿真工程与控制器。对照实验使用了开源力分配器的部分实现和本地改写的方法。
+
+<a id="zh-comparison"></a>
+
+### 10 相关研究与参考文献
+
+#### 10.1 文献中的实验
+
+以下结果按各篇文献所用的机器人和实验条件列出，点击引文可查看原文。
+
+- [Ye 等 · 2021 · 图 2](https://linqi-ye.github.io/docs/2021Optimized%20Static%20Gait%20for%20Quadruped%20Robots%20Walking%20on%20Stairs.pdf#page=2) · **前后脚分处两级台阶时的站姿**  图 2 画出了前后脚分处不同高度的站姿。侧视模型把左右腿重合，略去横滚和偏航，再规划姿态之间的过渡。图 16、17 展示过梯过程，未单独检验从任意中段停姿静止一段时间后再起步。
+- [Yu 等 · ICRA 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13663884/) · **前脚登上第一级，停下等人**  导盲机器人的前脚踏上第一级就停住，等使用者准备好再走。入口位置事先确定。若在梯段中途、摆腿时临时叫停，可选的落脚点可能更少。
+- [QLIMB · Qian 等](https://arxiv.org/html/2612.04860v1#S4.F4) · **上楼途中停步作业，随后继续走**  图 4 展示机器人在 20 厘米台阶上行或下行时，如何在行走和作业间切换。图 5B 展示实机在楼梯上取物。脚踩稳以后，机械臂还可以动，机身也可下蹲。
+- [Huang 等 · 表 1](https://arxiv.org/pdf/2602.14473#page=6) · **折返梯目标到达率 89.5%**  该数取第 3、4 档难度的平均值，路线包含平台折返。绘制图 4 的价值函数热图时，作者将输入速度设为零。
 
 <a id="zh-papers"></a>
 
-### 相关论文解决了什么
+#### 10.2 方法与延伸阅读
 
 #### 从一个静态站姿走到下一个
 
@@ -393,7 +479,7 @@ D1 从距首级约 2.8 米处空载站立出发。先爬 14 级，在长 1.75 �
 
 论文先求楼梯上的静态站姿，再优化摆腿次序和步长，用仿真检查从一个站姿向下一个站姿过渡的过程。 可从这里了解怎样提前规划稳定的步态。本实验还要从行进中刹停，并在限时内恢复。
 
-#### 迈到哪里，还要看何时迈
+#### 落脚位置与时机
 
 [Motion Planning for Quadrupedal Locomotion: Coupled Planning, Terrain Mapping and Whole-Body Control](https://arxiv.org/abs/2003.05481) · Mastalli 等 · 2020
 
@@ -411,7 +497,7 @@ TAMOLS 根据高程图联合优化机身运动和落脚点，再通过反馈应�
 
 DIAL-MPC 使用全阶动力学模型，按照逐步收敛的采样计划，在线迭代改进一批候选控制序列。 当前搜索只在少数停姿上奏效，更有必要引入强力的续行规划器。这里的小规模搜索采用了不同的动力学与代价函数。
 
-#### 电机能撑住哪些姿态
+#### 电机约束下的可行站姿
 
 [Feasible Region: an Actuation-Aware Extension of the Support Region](https://arxiv.org/abs/1903.07999) · Orsolino 等 · 2019
 
@@ -423,24 +509,4 @@ DIAL-MPC 使用全阶动力学模型，按照逐步收敛的采样计划，在�
 
 这项研究先让 Go2 在 Isaac Lab 的金字塔形楼梯上训练，再迁移到室内折返楼梯。 折返楼梯检验转弯和重新入梯。临时叫停还会改变必须开始制动的时刻。
 
-链接指向原文、预印本或作者项目页。文中的 D1 成绩均来自本项目仿真。
-
-<a id="zh-evidence"></a>
-
-### 分开核查三组实验
-
-#### 预定停步全程
-
-全程表共 3,584 行，每行代表对应批次中的一个仿真环境。末级前移与膝部修正两组共享一批试验，各占 256 个环境。位置越限量记录关节超出允许角度范围的最大值，单位为弧度。
-
-[全程逐次结果](routes.csv) · [回放数据](route-188.csv) · [折返路线](method/switchback.py) · [步态](method/stride.py) · [参数搜索](method/learn_stride.py) · [膝部反馈](method/extension_study.py) · [判据复核](method/route_audit.py)
-
-#### 中断与互换起步方案
-
-搜索表 512 行，按方法、停姿、求解和复测步长分组，每行汇总 4 次回放。互换表 32 行，分别给出每种停姿与方案组合在 8 次回放中的成功数。重复回放共享起始停姿。
-
-[八种起步方法](restart-plans.csv) · [动作互换](exchanges.csv) · [制动方案](method/restart_study.py) · [起步搜索](method/solve_study.py) · [配对规则](method/paired_study.py)
-
-代码供查阅实现细节，运行需要原仿真工程与控制器。对照中使用了开源力分配器的部分实现和本地改写的方法，没有端到端复现整套论文系统。
-
-以上均为仿真证据，实机验证尚未完成。 · [返回顶部](#start)
+[返回页首](#start)

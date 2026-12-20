@@ -1,26 +1,26 @@
-# Three waypoints and a left turn
+# Waypoint control on a right-angle route
 
-A metre forward, then a metre to the left. This short walk asks D1 to recognize a point it already occupies, approach a second point without overshooting and turn toward a third. The waypoint walk was validated on the robot. We kept visual guidance separate so that an error in the camera model could not explain a turn.
+**Abstract** We tested whether an Agibot D1 quadruped could follow a short indoor route using position and heading alone. The planned route consisted of two one-metre legs joined by a left turn. The robot accepted its starting point, walked to the corner and reached the final waypoint with visual guidance disabled.
 
 | Waypoints | Arrival radius | Command rate | Forward limit |
 | --- | --- | --- | --- |
 | 3 | 8 cm | 20 Hz | 0.25 m/s |
 
-## What the robot had to do
+## Indoor navigation task
 
-The route starts at (0, 0) with zero heading. The first target is the origin itself. Accepting that target without taking a step tests the arrival rule before the robot moves. The next two points are absolute positions in the same frame. Treating each as a fresh displacement would put the final target a metre too far forward.
+Consider a robot leaving a starting area and rounding a corner on the way to a staircase. Its route is a list of waypoints, each a position in the same floor coordinate system. At each point the controller must decide when to advance to the next target and when to turn in place.
 
 ![Route and recorded milestones](../../assets/milestone.svg)
 
-| Target in metres | Expected response from the preceding point | What it tests |
+## Experiment on a two-leg route
+
+We started D1 at (0, 0), facing the positive X direction. We assigned −1 to all three tag IDs to disable camera guidance. The first waypoint coincided with the starting position. The two remaining targets were absolute coordinates, so D1 had to retain its original reference frame after turning.
+
+| Target in metres | Expected response from the preceding point | Control objective |
 | --- | --- | --- |
 | (0, 0) | Hold position and advance the mission | An already satisfied goal |
 | (1, 0) | Walk along positive X and slow near the target | Distance and stopping |
 | (1, 1) | Turn left, then advance along positive Y | Heading and coordinate signs |
-
-The nominal legs are one metre long. D1 can accept the second point anywhere inside its 8 cm circle, so the actual turn need not be exactly 90°. The diagram reconstructs the command sequence. No measured ground track was saved with this result.
-
-## From position to a command
 
 The controller waits five seconds after standing, then checks the route every 50 ms. It expresses the displacement to the next point in the robot's current frame. Positive forward means ahead of the body and positive lateral error means left. Distance sets the forward request. The angle to the target sets the turn rate.
 
@@ -36,45 +36,49 @@ Within 8 cm the request is zero. Outside the circle the controller subtracts tha
 
 These are outputs calculated from the controller rules. The low-speed floor applies only while the target is outside the arrival circle. A 90 s phase timeout bounds the wait for a waypoint.
 
-## Why the camera was left out
+**Result** D1 accepted the starting waypoint, approached the corner and completed the left turn and final approach. The 8 cm arrival radius allows a handoff anywhere inside the circle around the second waypoint. As a result, the two planned legs meet at 90° even when the robot turns through a slightly different angle.
 
-All three tag IDs were set to −1 on this route. With a tag enabled, the route first brings D1 near the landmark. The camera then estimates the pose of the requested tag from its four corners, the measured black-square width and calibrated intrinsics. A rigid transform carries that estimate into body coordinates.
+## Discussion of the final approach
 
-The final approach uses a horizontal stand-off of 0.60 m. A frame older than 0.35 s makes the controller hold. The allowed loss interval is 5 s within a 45 s approach window. This separation matters when the robot is still turning and an old image places a door to one side.
+The controller separates travel along the corridor from precise alignment at a destination. At the corner, a large heading error interrupts forward motion. Near a destination, the arrival radius sets the stopping tolerance. A doorway marked with an AprilTag would introduce a second reference for that last manoeuvre.
 
-## What the walk established
+In that optional mode the camera estimates the tag pose from its four corners, the measured black-square width and the camera calibration. The controller converts the estimate to body coordinates and aims for a horizontal distance of 0.60 m. Images older than 0.35 s trigger a hold. Reacquisition is allowed for 5 s within a 45 s approach window.
 
-The robot completed the waypoint walk. Offline checks exercised motion logic, tag recognition and launch configuration. The route supplies no success rate, position-error distribution or measured tag stand-off. Testing a tagged destination on the robot remains a separate step.
+## Limitations
 
-The walk gives the stair mission a starting point. Once D1 reaches the foot of a flight, the next question is when to hand control to the climbing policy. The [ROS 2 replay study](../2026-12-11/report.md) follows that handoff.
+The record contains the planned route and the completion result. A measured ground track and repeated trials would be needed to estimate path error, turning angle and success rate. Tag recognition and launch configuration were checked offline. The final stand-off distance still needs a separate test on the robot.
+
+## Conclusion
+
+The physical D1 completed a route that required both an immediate waypoint change and a turn. To extend this approach to a staircase, the controller must transfer from velocity commands to individual joint targets. The [ROS 2 replay study](../2026-12-11/report.md) examines that interface.
 
 ---
 
 <!-- lang: zh-CN -->
 
-# 先直行一米，再向左转
+# D1 真机航点行走与直角转弯
 
-我们给 D1 画了一条很短的折线。起点也算一个航点，机器人要先判断自己已经到达，再往前走一米，左转后再走一米。真机走完了这条路线。为了单独检验航点控制，这次没有让相机参与最后一段接近动作。
+**摘要** 我们在室内为四足机器人 D1 规划了一条直角路线，两段各长一米。机器人需要识别自己已经位于起点，向前走到拐点，再左转前往终点。关闭视觉引导后，D1 仅凭位置和朝向信息在真机上走完了这条路线。
 
 | 航点数 | 到达半径 | 控制频率 | 前进速度上限 |
 | --- | --- | --- | --- |
 | 3 | 8 厘米 | 20 Hz | 0.25 米/秒 |
 
-## 为什么起点也算一个航点
+## 室内行走任务
 
-刚站稳时，D1 位于原点，朝向 X 轴正方向。第一个目标恰好就在脚下。如果它还要往前迈一步，就说明到达判断出了问题。后两个目标也用这个原点来定位。若把坐标当作每一步的相对位移，终点就会向前多出一米。
+设想 D1 要从出发区沿走廊拐一个弯，走到楼梯口。我们把途中要经过的位置逐一标在同一张平面图上，每个位置就是一个航点。机器人既要判断何时可以切换到下一处目标，也要决定转弯时是否应先停下脚步。
 
 ![三航点路线与验证进度](../../assets/milestone.zh-CN.svg)
+
+## 真机实验与行走结果
+
+实验开始时，D1 位于原点，面向 X 轴正方向。三个航点的标签编号都设为 −1，关闭相机引导。第一个目标就在脚下，机器人原地即可确认到达。后两个航点采用绝对坐标，转过弯后仍要沿用出发时的坐标系。
 
 | 航点坐标（米） | 从前一处出发时的动作 | 检查重点 |
 | --- | --- | --- |
 | (0, 0) | 原地确认到达，切换目标 | 能否识别已经到达的航点 |
 | (1, 0) | 沿 X 轴向前，接近目标时减速 | 距离估计与停车 |
 | (1, 1) | 先左转，再沿 Y 轴前进 | 转向方向和坐标变换 |
-
-图上两段各长一米，夹角恰好是直角。实际行走时，D1 进入第二个航点周围 8 厘米的圆内就可以换目标，因此下一次转身未必正好是 90°。图中画的是预设路线，本次记录没有附上实测轨迹。
-
-## 距离决定走多快，方向决定何时转
 
 D1 起立后先等 5 秒，再每隔 50 毫秒检查一次目标。控制器把目标相对机器人的位移换算到机身坐标系，向前和向左分别取正值。这样即使机身已经转过弯，仍能直接判断目标在左前方还是右前方。
 
@@ -90,14 +94,18 @@ D1 起立后先等 5 秒，再每隔 50 毫秒检查一次目标。控制器把�
 
 表中各行按控制规则计算。最后两行只差 2 厘米，动作却从低速前进变为停止。最低速度只在到达范围以外生效。每个航点阶段最多等待 90 秒。
 
-## 如果最后一步要靠相机
+**结果** D1 在起点确认到达后向前行走，到拐点附近左转，最终走完了整条路线。只要进入第二个航点周围 8 厘米的范围，机器人就会切换目标。因此，两段预设路线虽成直角，实际转身的角度却会随切换位置略有变化。
 
-本次三个标签编号都设为 −1。启用 AprilTag 后，D1 会先沿航点走到目标附近，再从图像中找出指定标签的四个角点，结合黑色方框的实测边长和相机内参估计位置，最后根据相机的安装位置与朝向换算到机身坐标系。
+## 讨论与末段定位
 
-接近标签时，目标是与它保持 0.60 米的水平距离。图像一旦超过 0.35 秒，机器人便暂停，最多等待 5 秒重新找到标签。整个接近阶段限时 45 秒。转身时这一点尤其重要，上一帧里偏向一侧的门牌，此时可能已在正前方。
+拐弯和靠近目的地需要两种判断。转角较大时，机器人先原地调整朝向。临近终点时，则由到达半径决定何时停车。如果门旁设有 AprilTag 视觉标签，最后一段还可以借助门牌的位置来精确对正。
 
-## 这次走完路线说明了什么
+启用这一模式后，相机根据标签的四个角点、黑色方框的实测边长和相机内参估计标签位姿。程序把结果换算到机身坐标系，目标是停在距标签水平距离 0.60 米处。图像超过 0.35 秒便暂停行走，最多等待 5 秒重新找到标签。整个接近阶段限时 45 秒。
 
-真机完成了航点行走。离线检查还覆盖了运动逻辑、标签识别和启动配置。目前没有足够的重复试验来估计成功率和定位误差，也没有真机在标签前停下时的实测距离。最后一段视觉引导还需要单独验证。
+## 局限性
 
-航点可以把 D1 带到楼梯前。接下来，什么时候该从行走切换到登阶？[ROS 2 回放报告](../2026-12-11/report.md) 记录了两套策略如何交接。
+本次保留了预设路线和完成记录，缺少实测轨迹和重复试验数据，尚无法估计行走误差、实际转角和成功率。标签识别与启动配置只做了离线检查。机器人靠近门牌后能停在多远的位置，还要另做真机试验。
+
+## 结论
+
+D1 在真机上完成了起点确认、直行和左转。把路线延伸到楼梯上时，还要从发送行走速度切换到逐个控制关节。[ROS 2 回放实验](../2026-12-11/report.md)接着考察了这一接口。

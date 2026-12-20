@@ -1,0 +1,48 @@
+/* Downloaded reports have a single navigation bar. Pages supplies its own masthead. */
+@media screen {
+  :root {
+    --study-bar: 4rem;
+    --section-menu: 0px;
+    scroll-padding-top: calc(var(--study-bar) + var(--section-menu) + 14px);
+  }
+  body > nav {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--nav);
+    color: #f7fff9;
+    width: 100%;
+    height: var(--study-bar);
+    padding: 0 max(4%, (100% - 1200px) / 2);
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  body > nav .navset {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+  }
+  body .sheet .toc {
+    top: calc(var(--study-bar) + 18px);
+    max-height: calc(100vh - var(--study-bar) - 46px);
+  }
+}
+@media screen and (max-width: 935px) {
+  :root {
+    --study-bar: 6rem;
+    --section-menu: 3.75rem;
+    scroll-padding-top: calc(var(--study-bar) + var(--section-menu));
+  }
+  body > nav { flex-wrap: wrap; gap: 0; padding-block: 5px; }
+  body > nav .navset { order: 3; width: 100%; scrollbar-width: none; }
+  body > nav .navset::-webkit-scrollbar { display: none; }
+  body > nav .navset a { padding-block: 7px; }
+  body > .indexer {
+    top: var(--study-bar);
+    width: 100%;
+    height: var(--section-menu);
+    padding-inline: 4%;
+  }
+}
+.lead p > strong:first-child { display: block; margin-bottom: .25em; }

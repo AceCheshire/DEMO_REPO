@@ -9,7 +9,7 @@
   const preview = mast.querySelector(".log-popover");
   // A backdrop filter inside the glass frame cannot sample the article behind it.
   document.body.append(preview);
-  const current = strip.querySelector('[aria-current="page"]');
+  const rows = mast.querySelectorAll(".dates, .study-nav");
   const label = preview.querySelector("b");
   const article = document.querySelector(".report-card");
   let active = null;
@@ -22,10 +22,11 @@
     const frame = mast.getBoundingClientRect();
     const x = Math.max(frame.left + 8, Math.min(box.left, frame.right - preview.offsetWidth - 8));
     preview.style.left = x + "px";
-    preview.style.top = (box.bottom + 6) + "px";
+    const belowNav = frame.bottom + 6;
+    preview.style.top = belowNav + "px";
     preview.style.setProperty("--log-anchor", (box.left + box.width / 2 - x) + "px");
     const paper = article.getBoundingClientRect();
-    const top = box.bottom + 6 - paper.top;
+    const top = belowNav - paper.top;
     article.style.setProperty("--left", x - paper.left + "px");
     article.style.setProperty("--right", x + preview.offsetWidth - paper.left + "px");
     article.style.setProperty("--top", top + "px");
@@ -65,12 +66,14 @@
   }
   preview.addEventListener("pointerenter", () => clearTimeout(hideTimer));
   preview.addEventListener("pointerleave", deferClose);
-  function stripEdges() {
-    strip.classList.toggle("fade-start", strip.scrollLeft > 2);
-    strip.classList.toggle("fade-end", strip.scrollWidth - strip.scrollLeft - strip.clientWidth > 2);
+  function stripEdges(row) {
+    row.classList.toggle("fade-start", row.scrollLeft > 2);
+    row.classList.toggle("fade-end", row.scrollWidth - row.scrollLeft - row.clientWidth > 2);
+  }
+  for (const row of rows) {
+    row.addEventListener("scroll", () => stripEdges(row), {passive: true});
   }
   strip.addEventListener("scroll", () => {
-    stripEdges();
     if (active && active === document.activeElement) position();
     else close();
   }, {passive: true});
@@ -91,19 +94,27 @@
     });
   }
 
+  let previousWidth;
   function measure() {
     root.style.setProperty("--mast-height", mast.offsetHeight + "px");
-    stripEdges();
+    for (const row of rows) {
+      // Keep the selected date and study visible on entry and after a change in width.
+      if (mast.offsetWidth !== previousWidth && row.scrollWidth > row.clientWidth) {
+        const current = row.querySelector('[aria-current="page"]');
+        if (current) {
+          row.scrollLeft += current.getBoundingClientRect().left - row.getBoundingClientRect().left
+            - (row.clientWidth - current.offsetWidth) / 2;
+        }
+      }
+      stripEdges(row);
+    }
+    previousWidth = mast.offsetWidth;
     position();
   }
   measure();
   if ("ResizeObserver" in window) new ResizeObserver(measure).observe(mast);
   window.addEventListener("resize", measure, {passive: true});
   window.addEventListener("scroll", position, {passive: true});
-  if (current && strip.scrollWidth > strip.clientWidth) {
-    strip.scrollLeft = current.getBoundingClientRect().left - strip.getBoundingClientRect().left
-      + strip.scrollLeft - (strip.clientWidth - current.offsetWidth) / 2;
-  }
 
   // The English and Chinese versions share section IDs, including those in the interactive studies.
   function keepSection() {

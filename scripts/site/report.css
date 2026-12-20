@@ -102,9 +102,9 @@ body {
   scrollbar-width: thin; scrollbar-color: var(--line) transparent;
 }
 .dates { padding: 2px 0 11px; border: none; }
-.dates.fade-start { --start: transparent; }
-.dates.fade-end { --end: transparent; }
-.dates.fade-start, .dates.fade-end {
+.mast nav.fade-start { --start: transparent; }
+.mast nav.fade-end { --end: transparent; }
+.mast nav.fade-start, .mast nav.fade-end {
   --strip-mask: linear-gradient(to right, var(--start,#000), #000 17px, #000 calc(100% - 17px), var(--end,#000));
   -webkit-mask-image: var(--strip-mask); mask-image: var(--strip-mask);
 }
@@ -139,7 +139,7 @@ body {
 .log-popover span + span { padding-top: 8px; border-top: 1px solid var(--line); }
 
 /* The date reports and all ten Stair 1 chapters use the same grid. */
-.top, .sheet, .indexer, .bottom, .study-nav { width: calc(100% - 2 * var(--inset)); margin-inline: auto; }
+.top, .sheet, .indexer, .bottom { width: calc(100% - 2 * var(--inset)); margin-inline: auto; }
 .report-card header { background: linear-gradient(155deg,#ffffff29,#adcbbd28); color: var(--fg); }
 .report-card footer { color: var(--fg); background: #71958715; border-radius: 0 0 var(--radius) var(--radius); }
 .report-card footer a { color: var(--green); }
@@ -150,6 +150,14 @@ body {
 h1 { font-size: clamp(36px,4vw,58px); line-height: 1.055; text-wrap: balance; }
 h2 { font-size: clamp(24px,2vw,31px); line-height: 1.18; }
 .lead p { font-size: clamp(16px,1.36vw,18px); color: var(--dim); line-height: 1.58; }
+.lead p > strong:first-child {
+  display: block;
+  margin: 1em 0 .25em;
+  color: var(--green);
+  font-size: .8em;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
 .lead .cover { background: transparent; border-radius: 16px; }
 .lead .cover img { object-position: center; }
 .lead .cover small { bottom: 9px; left: 10px; font-size: 12px; max-width: calc(100% - 20px); color: white; }
@@ -157,9 +165,14 @@ h2 { font-size: clamp(24px,2vw,31px); line-height: 1.18; }
 .scores { border-color: var(--line); gap: 12px; }
 .scores > div { color: var(--dim); }
 .scores b { color: var(--green); font: 640 clamp(21px,2vw,28px)/1.22 system-ui,sans-serif; }
-.study-nav { padding: 0 0 14px; gap: clamp(12px,2vw,26px); border: none; }
+.study-nav {
+  padding: 4px 0 6px; gap: clamp(12px,2vw,26px);
+  border: none; border-top: 1px solid var(--line);
+}
 .study-nav a { color: var(--dim); white-space: nowrap; flex: none; padding: 6px 0; outline-offset: -2px; }
-.study-nav a[aria-current] { color: var(--green); text-decoration-thickness: 2px; }
+.study-nav a[aria-current], .study-nav a:hover {
+  color: var(--green); text-decoration: underline 2px; text-underline-offset: .38em;
+}
 .indexer { position: static; background: none; padding-block: 12px; }
 .sheet { grid-template-columns: 190px minmax(0,1fr); gap: clamp(24px,3.4vw,48px); }
 .toc { top: calc(var(--mast-height) + 18px); max-height: calc(100dvh - var(--mast-height) - 40px); }
@@ -266,7 +279,8 @@ html[lang=zh-CN] .shelf, html[lang=zh-CN] .cards { align-items: start; }
   html[lang=zh-CN] .lead h1 { font-size: clamp(26px,6.8vw,33px); }
   .lead p, html[lang=zh-CN] .lead p { font-size: 16px; }
   section { padding-block: 21px; }
-  .study-nav { flex-wrap: wrap; gap: 2px 19px; }
+  .study-nav { gap: 16px; padding: 0 0 2px; scrollbar-width: none; }
+  .study-nav a { padding: 10px 0; font-size: 13px; line-height: 1.3; }
   .sheet { font-size: 16px; }
   .inspect { padding: 12px; }
   .inspect label { gap: 7px; grid-template-columns: auto 1fr 3em; }
