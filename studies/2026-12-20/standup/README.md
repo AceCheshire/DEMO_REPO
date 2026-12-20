@@ -1,6 +1,6 @@
 <a id="start"></a>
 
-# D1 · 6.2
+# D1 · Stand & Approach
 
 [English](#en) · [中文](#zh) · [Interactive HTML / 交互报告](index.html)
 
@@ -11,7 +11,7 @@ Download the folder and open `index.html` locally for the interactive version. G
 
 ## D1 stood up. Why did it stop short?
 
-[Home](../README.md#en) · [Robot & stairs](../model/README.md#en) · [6.3 Climb](../climb/README.md#en) · [Studies](../branch/README.md#en)
+[Home](../README.md#en) · [Robot & stairs](../model/README.md#en) · [Climb & Stop](../climb/README.md#en) · [Studies](../branch/README.md#en)
 
 A ten-trial study separates getting up, walking and stopping. The nearest miss is small enough to hide in a video.
 
@@ -35,7 +35,7 @@ The starting joint angles come from a recorded pose.
 <img width="470" src="../model/standing.jpg" alt="Nominal posture for orientation. These are model views, separate from the trials.">
 Nominal posture for orientation. These are model views, separate from the trials.
 
-In 6.2 a second policy practiced the staircase from an independent upright start. Splitting the tasks let us separate failed rises from failed first steps. It left an unanswered question. Would the stair policy know what to do with a moving robot from the first policy?
+In Stand & Approach, we trained a second policy to climb the stairs from a separate upright start. Splitting the tasks let us separate failed rises from failed first steps. It left an unanswered question. Would the stair policy know what to do with a moving robot from the first policy?
 
 | Workflow | Starting state | Finish condition |
 | --- | --- | --- |
@@ -120,7 +120,7 @@ Between two reviews at 17,837 and 18,417 updates, mean episode length grew from 
 
 A longer episode can collect credit repeatedly for posture and tracking. That is one plausible explanation. The logs cannot isolate which reward term caused the change. The useful next step was to test whether the next controller could accept the robot before the stall.
 
-[Follow the handoff into 6.3](../climb/README.md#en) · The next test keeps the same physical episode through the first landing.
+[Follow the handoff in Climb & Stop](../climb/README.md#en) · The next test keeps the same physical episode through the first landing.
 
 <a id="en-papers"></a>
 
@@ -158,7 +158,7 @@ These are reading recommendations. Each link opens the original publication, pre
 
 Each checkpoint had one nominal attempt per seed from 43 to 52, with no payload. In the CSV, workflow `stand` measures remaining distance to the approach goal. Workflow `stair` measures distance to the first riser face. Blank measurements were unavailable or inapplicable.
 
-| Role in 6.3 | Source | SHA-256 · 12 |
+| Role in Climb & Stop | Source | SHA-256 · 12 |
 | --- | --- | --- |
 | Rise actor | 10,000 | 52730f3e17ff |
 | Walking initialization | 20,000 | 10f6b4124115 |
@@ -176,9 +176,11 @@ Simulation evidence only. Hardware qualification remains open. · [Top](#start)
 
 <a id="zh"></a>
 
+# D1 · 起身与接近楼梯
+
 ## 站稳了，为什么还是差几厘米？
 
-[首页](../README.md#zh) · [机器人与楼梯](../model/README.md#zh) · [6.3 登阶](../climb/README.md#zh) · [五个分支](../branch/README.md#zh)
+[首页](../README.md#zh) · [机器人与楼梯](../model/README.md#zh) · [登阶与停稳](../climb/README.md#zh) · [五个分支](../branch/README.md#zh)
 
 10 次试验里，D1 每次都能站起来往前走，却没有一次在指定位置停稳。最接近目标的一次只差 9.81 毫米。把起立、接近和停车拆开来看，才能找出录像里几乎察觉不到的偏差。
 
@@ -200,7 +202,7 @@ D1 趴在平地上，腹部贴地，距首级台阶 3.11 米。它要先伸开�
 <img width="470" src="../model/standing.jpg" alt="标称站姿。两张图用于说明姿态，试验结果见下方记录。">
 标称站姿。两张图用于说明姿态，试验结果见下方记录。
 
-6.2 还训练了另一套策略，让 D1 从独立的站姿出发，助走后尝试上楼。两项任务分开测，便于判断问题出在起身还是迈上首级。随之而来的疑问是，换成正在行走的机器人，登阶策略还能顺利接管吗？
+在“起身与接近楼梯”实验中，我们还单独训练了一套登阶策略，让 D1 从站姿出发，助走后尝试上楼。两项任务分开测，便于判断问题出在起身还是迈上首级。随之而来的疑问是，换成正在行走的机器人，登阶策略还能顺利接管吗？
 
 | 任务 | 起点 | 终点条件 |
 | --- | --- | --- |
@@ -285,7 +287,7 @@ D1 趴在平地上，腹部贴地，距首级台阶 3.11 米。它要先伸开�
 
 机器人只要多站一会儿，就可能继续获得姿态与速度跟踪奖励。这能解释一部分现象，但日志不足以确定是哪项奖励造成了变化。下一步更值得验证的是，在机器人停滞前，让登阶策略接管是否可行。
 
-[接着看 6.3 的行进中交接](../climb/README.md#zh) · 从趴卧到平台全程连续，中途不重置机器人。
+[看“登阶与停稳”如何在行进中切换策略](../climb/README.md#zh) · 从趴卧到平台全程连续，中途不重置机器人。
 
 <a id="zh-papers"></a>
 
@@ -323,7 +325,7 @@ PPO 先收集动作及其后果，再分批优化策略。裁剪目标函数后�
 
 每份权重分别用 43 至 52 号种子各测一次，全部空载。CSV 的 `stand` 行记录离准备目标线还有多远，`stair` 行量到首级踢面。空白字段表示没有记录或该指标不适用。
 
-| 在 6.3 中的用途 | 来源 | SHA-256 · 12 |
+| 在“登阶与停稳”中的用途 | 来源 | SHA-256 · 12 |
 | --- | --- | --- |
 | 起立策略 | 10,000 | 52730f3e17ff |
 | 步行初值 | 20,000 | 10f6b4124115 |

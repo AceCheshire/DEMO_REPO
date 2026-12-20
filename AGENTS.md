@@ -16,6 +16,10 @@ Add homepage recordings in `config/site.json` with captions in both languages. D
 
 Keep project log entries with the project they describe. Use `research_log_exclusions` in `config/site.json` to omit a misfiled entry by its exact date and English text while preserving the source snapshot.
 
+## Study Names
+
+Use **Stand & Approach** (起身与接近楼梯) for `6.2` and **Climb & Stop** (登阶与停稳) for `6.3`. Refer to follow-up studies by their research topic. For a new numbered study, read its methods and results, propose a few English and Chinese name pairs, and ask the maintainer to choose before publishing. Reuse approved names across Markdown, Pages, research logs and PDFs. Check both languages after rebuilding. Preserve URLs, source paths, measurements and software versions such as Isaac Sim 6.2.
+
 ## Meeting Projects
 
 Give each meeting its own dated project, such as `projects/meeting-2026-12-07/`. Copy the English and Chinese abstracts verbatim into `abstract.en.md` and `abstract.zh-CN.md`. Point `report.json` at both files and record the dated log entry there. Show the meeting heading, cover diagram, and report link in the root README. Include the full abstract and supporting diagrams in the project report and both Pages homepages. Register meeting SVGs in `scripts/style_site_images.py` so the Pages copies match the light and dark palettes. Keep raw transcripts and recordings local unless explicitly requested for publication.
@@ -51,6 +55,10 @@ Use four spaces and `snake_case` in Python. Name tests `test_*.py`. Use short im
 Pages 主页的录像在 `config/site.json` 中登记，填写中英文说明，并按两列排版。将审核后的 MP4 与同名的 WebP 封面一并放入 `assets/videos/`，替换后清理旧录像及其封面。
 
 研究日志按项目归档。若某条记录归错项目，可在 `config/site.json` 的 `research_log_exclusions` 中按原日期和英文原文将其从页面移除，并保留来源仓库的进展快照。
+
+## 实验命名
+
+`6.2` 对外统一称为**起身与接近楼梯**（Stand & Approach），`6.3` 称为**登阶与停稳**（Climb & Stop）。后续分支按研究主题命名。遇到只有编号的新实验，先读懂实验方法和结果，再拟几组中英文名称，请维护者选定后再发布。已定名的实验沿用原名。重新构建后，核对中英文 Markdown、Pages、研究日志和 PDF 中的名称。保留原有链接、源码路径、测量值和 Isaac Sim 6.2 等软件版本号。
 
 ## 会议项目
 

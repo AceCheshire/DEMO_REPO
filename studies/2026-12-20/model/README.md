@@ -11,7 +11,7 @@ Download the folder and open `index.html` locally for the interactive version. G
 
 ## What D1 can reach and support
 
-[Home](../README.md#en) · [6.2 Stand](../standup/README.md#en) · [6.3 Climb](../climb/README.md#en) · [Studies](../branch/README.md#en)
+[Home](../README.md#en) · [Stand & Approach](../standup/README.md#en) · [Climb & Stop](../climb/README.md#en) · [Studies](../branch/README.md#en)
 
 The same robot drives several experiments. Understand the base height, leg geometry and motor settings before reading the results.
 
@@ -39,7 +39,7 @@ Nominal joint configuration. Both views are renders of the supplied EDU meshes.
 | --- | --- | --- |
 | 0.05297 m | Belly-down reset | Minimum of the supplied high-level record used as a simulation input. Its frame was unverified. |
 | 0.350 m | Upright reset | Initial placement before the joints and contacts settle. |
-| 0.3303–0.3307 m | Measured stand | Simulated base height in ten 6.2 preparation trials at 20,000 updates. |
+| 0.3303–0.3307 m | Measured stand | Simulated base height across ten Stand & Approach trials after 20,000 updates. |
 
 > **Where the height is measured**
 > On level ground, measure vertically to the origin of BASE_LINK inside the torso. It differs from the underside, center of mass and top of the shell. A world-height trace on the second flight includes the rise already climbed.
@@ -173,7 +173,7 @@ Simulation evidence only. Hardware qualification remains open. · [Top](#start)
 
 ## D1 怎样迈上一级台阶
 
-[首页](../README.md#zh) · [6.2 起立](../standup/README.md#zh) · [6.3 登阶](../climb/README.md#zh) · [五个分支](../branch/README.md#zh)
+[首页](../README.md#zh) · [起身与接近楼梯](../standup/README.md#zh) · [登阶与停稳](../climb/README.md#zh) · [五个分支](../branch/README.md#zh)
 
 跨过一级台阶，抬起的脚要越过边缘，留在地上的几条腿还得托住机身。把 D1 的关节活动范围、腿长和电机力矩放到同一张图里，就能看清两种楼梯各自难在哪一步。
 
@@ -199,7 +199,7 @@ D1 空载约 15.19 千克。站稳后，机身基坐标系原点离地约 33 厘
 | --- | --- | --- |
 | 0.05297 m | 趴卧初始化 | 取所提供记录中的最低读数作为仿真初值。该读数的参考坐标系尚未实测确认。 |
 | 0.350 m | 站姿初始化 | 刚把模型放入场景时的基点高度，关节和接触尚未稳定。 |
-| 0.3303–0.3307 m | 确认站稳时 | 6.2 准备策略训练两万次后，十次试验中测得的基点离地高度。 |
+| 0.3303–0.3307 m | 确认站稳时 | “起身与接近楼梯”中的准备策略训练两万次后，十次试验测得的基点离地高度。 |
 
 > **高度量到哪里**
 > 在平地上，从地面竖直量到机身内部 BASE_LINK 的原点。腹部离地间隙、质心高度和背部高度是另外三个量。若看世界坐标系下的高度曲线，还要算上已经爬过的楼梯。

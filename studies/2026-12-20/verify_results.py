@@ -50,34 +50,38 @@ def basics(zh):
     print("D1 关节数与初态修正数" if zh else "D1 joints and projected angles", len(joints), len(projected))
 
     trials = rows("standup/trials.csv")
-    check(len(trials), 40, "6.2 trials")
+    check(len(trials), 40, "Stand & Approach trials")
     for workflow in ("stand", "stair"):
         for update in ("10000", "20000"):
             batch = [r for r in trials if r["workflow"] == workflow and r["updates"] == update]
-            check(sorted(int(r["seed"]) for r in batch), list(range(43, 53)), "6.2 seeds")
-            check((total(batch, "prerequisite"), total(batch, "success")), (10, 0), "6.2 first and final checks")
+            check(sorted(int(r["seed"]) for r in batch), list(range(43, 53)), "Stand & Approach seeds")
+            check((total(batch, "prerequisite"), total(batch, "success")), (10, 0),
+                  "Stand & Approach first and final checks")
     approach = [r for r in trials if r["workflow"] == "stand" and r["updates"] == "20000"]
     gap = min(float(r["shortfall_to_approach_goal_or_first_face_mm"]) for r in approach)
     check(gap, 9.81, "closest approach in mm")
     print(
-        "6.2 站稳 10/10，定点停稳 0/10，最小差距" if zh else "6.2 stand 10/10, approach stop 0/10, closest gap",
+        "起身与接近楼梯 · 站稳 10/10，定点停稳 0/10，最小差距" if zh
+        else "Stand & Approach · stand 10/10, approach stop 0/10, closest gap",
         gap,
         "mm",
     )
 
     history = rows("climb/development.csv")
-    check(len(history), 67, "6.3 development reviews")
+    check(len(history), 67, "Climb & Stop development reviews")
     first = min(int(r["updates"]) for r in history if int(r["landings"]))
     check(first, 7680, "first recorded stop")
     selected, last = sorted(
         by(rows("climb/trials.csv"), "ascent_update").values(), key=lambda a: int(a[0]["ascent_update"])
     )
-    check([i["seed"] for i in selected], [i["seed"] for i in last], "6.3 paired starts")
+    check([i["seed"] for i in selected], [i["seed"] for i in last], "Climb & Stop paired starts")
     passes = [r for r in selected if int(r["success"])]
     speed = mean(float(r["ascent_if_success_m_s"]) for r in passes)
-    check((len(selected), len(passes), total(last, "success"), round(speed, 3)), (20, 18, 16, 1.122), "6.3 stops")
+    check((len(selected), len(passes), total(last, "success"), round(speed, 3)), (20, 18, 16, 1.122),
+          "Climb & Stop controlled stops")
     print(
-        "6.3 选定 / 末次，选定策略成功均速" if zh else "6.3 selected / last, selected mean on success",
+        "登阶与停稳 · 选定 / 末次，选定策略成功均速" if zh
+        else "Climb & Stop · selected / last, selected mean on success",
         f"{len(passes)}/20 vs {total(last, 'success')}/20 · {speed:.3f} m/s",
     )
 

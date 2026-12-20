@@ -48,7 +48,7 @@ A brief movement on four feet can change the mechanics before D1 commits. In som
 
 ### The bottle is fixed. The water has inertia.
 
-This is the water-motion experiment from 6.3-movetilt. The shell cannot move relative to the robot. It differs from the basket experiment, where the entire rigid bottle can roll off. Here the water can keep moving after the back slows down and push on the shell as it changes direction.
+In this water-motion study, the bottle is fixed to D1’s back. It differs from the basket experiment, where the entire rigid bottle can roll off. Here the water can keep moving after the back slows down and push on the shell as it changes direction.
 
 [Compare the bottle in a basket](../basket-bottle/README.md#en)
 
@@ -390,7 +390,7 @@ D1 停在楼梯中段，前脚踩第 7 级，后脚踩第 6 级。第一次，�
 
 ### 瓶身绑紧了，为什么还有扰动？
 
-这是 6.3-movetilt 的瓶内晃水实验。瓶身和机背刚性连接，瓶子不会像载物篮实验中那样滚落。但机身减速后，水因惯性还会继续运动，转向时又会反过来推瓶壁。
+在瓶内晃水实验中，瓶身固定在机背上，瓶子不会像载物篮实验中那样滚落。但机身减速后，水因惯性还会继续运动，转向时又会反过来推瓶壁。
 
 [对照篮中的水瓶](../basket-bottle/README.md#zh)
 

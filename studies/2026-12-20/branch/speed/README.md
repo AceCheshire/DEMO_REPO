@@ -67,7 +67,7 @@ W300 and W850 identify earlier walking checkpoints tested with the same diagonal
 
 ### Freeze the approach before changing the climb
 
-1. **Start**  Frozen stand, assisted W300 and selected 6.3 climb.
+1. **Start**  Use the frozen stand policy, assisted W300 and the selected stair policy from Climb & Stop.
 2. **8,000 updates**  Train on a lane. Select the approach at 7,150 by full-course checks.
 3. **4,000 updates**  Freeze that approach on both sides. Train only the climb and count rejected attempts against budget.
 
@@ -228,7 +228,7 @@ W300、W850 是早期两个助走检查点，均配合同一套对角控制器�
 
 ### 先选定助走，再单独调整登阶
 
-1. **起点**  固定起立策略，接入带辅助的 W300 与 6.3 选定的登阶策略。
+1. **起点**  固定起立策略，接入带辅助的 W300 和“登阶与停稳”中选定的登阶策略。
 2. **助走 8,000 次**  直道训练后再跑全程，选用第 7,150 次的助走权重。
 3. **登阶 4,000 次**  两组共用同一助走策略，只训练登阶。回退的尝试也计入预算。
 

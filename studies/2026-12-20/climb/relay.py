@@ -665,7 +665,7 @@ def decide(prep, cfg, stats, index, passed, lr, step):
 def report(task, progress, message):
     path = BASE / "TEST_RESULTS.md"
     if not path.exists():
-        path.write_text("# D1 6.3 simulation results\n\nAll counts use 20 attempts. "
+        path.write_text("# D1 · Climb & Stop simulation results\n\nAll counts use 20 attempts. "
                         "Prep success is a moving transfer. Stair success includes the landing hold. "
                         "Practice heights differ from the 0.15 m final test. Hardware deployment remains disabled.\n")
     with path.open("a") as log:

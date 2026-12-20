@@ -11,7 +11,7 @@ Download the folder and open `index.html` locally for the interactive version. G
 
 ## Where should the next experiment go?
 
-[Home](../README.md#en) · [Robot & stairs](../model/README.md#en) · [6.2 Stand](../standup/README.md#en) · [6.3 Climb](../climb/README.md#en)
+[Home](../README.md#en) · [Robot & stairs](../model/README.md#en) · [Stand & Approach](../standup/README.md#en) · [Climb & Stop](../climb/README.md#en)
 
 Five studies grew from one stair controller. Compare their aims, the tests already run and the evidence that could change each recommendation.
 
@@ -27,7 +27,7 @@ Five studies grew from one stair controller. Compare their aims, the tests alrea
 
 ### Five tests of what happens after D1 learns to climb
 
-Start with the first flight. A 6.3 controller reached the landing on 18 of 20 starts. Now change one part of the task. Ask it to move faster, load one side of the body, carry an object that can leave the robot, stop halfway, or choose the next foot while water moves inside a bottle. Each question has a different definition of success.
+In Climb & Stop, the selected controller brought D1 to a stop on the first landing in 18 of 20 trials. Now change one part of the task. Ask it to move faster, load one side of the body, carry an object that can leave the robot, stop halfway, or choose the next foot while water moves inside a bottle. Each question has a different definition of success.
 
 | Open a study | What counts | Current evidence | Recommendation |
 | --- | --- | --- | --- |
@@ -41,11 +41,11 @@ For the first three rows the candidate comes first and frozen control second. A 
 
 #### Three loads that look similar on video
 
-1. **A fixed box**  6.3-balance changes the weight distribution. A rigid box and the body move as one.
-2. **A fixed basket**  6.3-moveunit fixes the basket to D1’s back. A loose bottle can slide, tip or fall out.
-3. **A fixed bottle**  6.3-movetilt secures the shell. The equivalent liquid mass moves inside it.
+1. **A fixed box**  Changing the position of a rigid box shifts the load. The box moves with D1.
+2. **A fixed basket**  The basket stays on D1’s back. A loose bottle can slide, tip or fall out.
+3. **A fixed bottle**  The bottle stays fixed to D1’s back. The simulated liquid mass moves inside it.
 
-[Read the original climb](../climb/README.md#en) · [Compare the stairs](../model/README.md#en-stairs)
+[Revisit Climb & Stop](../climb/README.md#en) · [Compare the stairs](../model/README.md#en-stairs)
 
 <a id="en-effort"></a>
 
@@ -214,7 +214,7 @@ Simulation evidence only. Hardware qualification remains open. · [Top](#start)
 
 ## 下一轮实验，最值得先做什么？
 
-[首页](../README.md#zh) · [机器人与楼梯](../model/README.md#zh) · [6.2 起立](../standup/README.md#zh) · [6.3 登阶](../climb/README.md#zh)
+[首页](../README.md#zh) · [机器人与楼梯](../model/README.md#zh) · [起身与接近楼梯](../standup/README.md#zh) · [登阶与停稳](../climb/README.md#zh)
 
 学会登阶之后，D1 还要应对提速、偏载、运送水瓶和途中停车。这里把五组实验的起点、对照和结果放在一起，看哪些改动真的起了作用，哪些还需要换个办法再试。
 
@@ -228,7 +228,7 @@ Simulation evidence only. Hardware qualification remains open. · [Top](#start)
 
 ### 学会登阶之后，还有哪五个问题？
 
-6.3 的选定策略在 20 个起点中有 18 次登上中间平台并停稳。接下来，分别试试提速、偏载、运送未捆绑的物品、中途停车，以及背着会晃动的水重新迈步。问题一变，成功的含义也跟着变。
+在“登阶与停稳”实验中，D1 使用选定策略从 20 个起点出发，有 18 次登上中间平台并停稳。接下来，分别试试提速、偏载、运送未捆绑的物品、中途停车，以及背着会晃动的水重新迈步。问题一变，成功的含义也跟着变。
 
 | 查看分支 | 怎样计数 | 关键证据 | 建议 |
 | --- | --- | --- | --- |
@@ -242,11 +242,11 @@ Simulation evidence only. Hardware qualification remains open. · [Top](#start)
 
 #### 录像里的三种载荷有何区别
 
-1. **箱子固定**  6.3-balance 改变机身配重。箱子与机身一起运动。
-2. **固定载物篮**  6.3-moveunit 把篮子装在机背上。水瓶没有绑带，可能滑落。
-3. **瓶身固定**  6.3-movetilt 把瓶身绑紧，只让内部等效液体运动。
+1. **箱子固定**  箱子与机身连成一体。改变安装位置，就能测试不同的偏载。
+2. **固定载物篮**  载物篮固定在机背上，篮里的水瓶没有绑紧，可能滑动、倾倒或掉出篮子。
+3. **瓶身固定**  瓶身固定在机背上，瓶内用可移动的质量块模拟水的晃动。
 
-[回看 6.3 登阶](../climb/README.md#zh) · [对照楼梯模型](../model/README.md#zh-stairs)
+[回看“登阶与停稳”](../climb/README.md#zh) · [对照楼梯模型](../model/README.md#zh-stairs)
 
 <a id="zh-effort"></a>
 

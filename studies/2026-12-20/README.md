@@ -11,13 +11,13 @@ Download the folder and open `index.html` locally for the interactive version. G
 
 ## How a quadruped learns to climb
 
-[Robot & stairs](model/README.md#en) · [6.2 Stand](standup/README.md#en) · [6.3 Climb](climb/README.md#en) · [Studies](branch/README.md#en)
+[Robot & stairs](model/README.md#en) · [Stand & Approach](standup/README.md#en) · [Climb & Stop](climb/README.md#en) · [Studies](branch/README.md#en)
 
 A robot can stand, walk and reach a landing yet still fail its task. Follow D1 from its first steps to experiments on stopping, carrying a bottle and choosing which foot to lift.
 
 <img src="model/switchback.jpg" alt="D1 on the intermediate landing" width="570">
 
-| Stood up in 6.2 | First-flight stops with the selected policy | Two flights with scheduled stops | Research questions |
+| Successful rises from a prone start | First-flight stops with the selected policy | Two flights with scheduled stops | Research questions |
 | --- | --- | --- | --- |
 | 10/10 | 18/20 | 954/1,024 | 5 |
 
@@ -47,14 +47,14 @@ A camera can tell us where the robot appears to be. For a pass, we also ask what
 3. **Transfer**  Switch the source of joint targets without resetting the robot.
 4. **Climb and stop**  Carry each foot up fourteen risers and stop on the landing.
 
-In 6.2, the approach had its own finish line. D1 learned to get up and walk, then stalled centimetres from that line. In 6.3 the stair controller began preparing its first step while the robot was moving. Further training increased the number of controlled landings. Both the task and training changed, so the improvement cannot be assigned to the switch alone.
+In Stand & Approach, D1 had to stop at a line before the stairs. It learned to stand and walk but stopped a few centimetres short. In Climb & Stop, the stair controller began preparing its first step while the robot was moving. Further training increased the number of controlled landings. Both the task and training changed, so the improvement cannot be assigned to the switch alone.
 
-In the [ROS 2 replay](../2026-12-11/report.md), the 6.2 preparation and stair actors each take 45 inputs and produce 12 joint targets. That experiment checks the software connection. The 6.3 landing counts below come from simulation.
+In the [ROS 2 replay](../2026-12-11/report.md), the preparation and stair policies from Stand & Approach each take 45 inputs and produce 12 joint targets. That experiment checks the software connection. The table below reports simulated landings from Climb & Stop.
 
 | Test | Start → finish | Result | What the score means |
 | --- | --- | --- | --- |
-| 6.2 | Belly down → approach stop | 0/10 | All ten stood and walked at 20,000 updates. |
-| 6.3 | Belly down → first landing | 18/20 | Selected policy. The last policy scored 16/20. |
+| Stand & Approach | Belly down → approach stop | 0/10 | All ten stood and walked at 20,000 updates. |
+| Climb & Stop | Belly down → first landing | 18/20 | Selected policy. The last policy scored 16/20. |
 | Restart | Upright → last tread of flight two | 954/1,024 | Two planned stops and a turn. Unloaded, 5 ms physics. |
 | Water | Two histories → first foot | 328/768 | Pairs showing a conflict under strict limits. Higher counts mean more conflicts. |
 
@@ -113,7 +113,7 @@ PPO alternates between collecting actions and outcomes and optimizing a surrogat
 
 [Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning](https://proceedings.mlr.press/v164/rudin22a.html) · Rudin et al. · CoRL · PMLR 2022
 
-Rudin and colleagues combine parallel simulation on one GPU with a terrain curriculum. They train ANYmal policies and check transfer to the physical robot. Compare its terrain curriculum with the four speed stages in 6.2. Training time on ANYmal is specific to its setup.
+Rudin and colleagues combine parallel simulation on one GPU with a terrain curriculum. They train ANYmal policies and check transfer to the physical robot. Compare its terrain curriculum with the four speed stages in Stand & Approach. Training time on ANYmal is specific to its setup.
 
 #### How a simulator becomes a learning environment
 
@@ -244,11 +244,11 @@ Simulation evidence only. Hardware qualification remains open. · [Top](#start)
 
 ## 四足机器人怎样学会上楼
 
-[机器人与楼梯](model/README.md#zh) · [6.2 起立](standup/README.md#zh) · [6.3 登阶](climb/README.md#zh) · [五个分支](branch/README.md#zh)
+[机器人与楼梯](model/README.md#zh) · [起身与接近楼梯](standup/README.md#zh) · [登阶与停稳](climb/README.md#zh) · [五个分支](branch/README.md#zh)
 
 D1 从地上撑起身，走到楼梯前，再一级一级登上平台。看起来连贯的一串动作，在训练中却要分开学。沿着这份记录往下看，就能知道它为什么会在最后几厘米停住，也能看清途中再起步、背着水瓶刹车各难在哪里。
 
-| 6.2 起立成功 | 6.3 登上第一段平台并停稳 | 按计划停两次后走完全程 | 研究分支 |
+| 从趴卧姿势站起 | 选定策略在首段平台停稳 | 按计划停两次后走完全程 | 研究分支 |
 | --- | --- | --- | --- |
 | 10/10 | 18/20 | 954/1,024 | 5 |
 
@@ -278,14 +278,14 @@ D1 从地上撑起身，走到楼梯前，再一级一级登上平台。看起�
 3. **交接**  保留身体状态，切换关节目标的来源。
 4. **登阶停稳**  四足逐级上移，到达平台后停稳。
 
-6.2 要求 D1 先在楼梯前定点停稳。它学会了起身和走路，却在距离目标几厘米处停住。6.3 让登阶策略在行进中接管，提前准备第一步，随后又进行了续训。任务和训练量都变了，因此不能把全部进步归功于交接方式。
+在“起身与接近楼梯”实验中，D1 要在楼梯前的指定位置停稳。它学会了起身和走路，却在距离目标几厘米处停住。在“登阶与停稳”实验中，登阶策略提前接管，让 D1 边走边准备迈上第一级。经过后续训练，D1 在平台上停稳的次数也增多了。任务和训练量都变了，因此不能把全部进步归功于交接方式。
 
-我们还把 6.2 的准备和登阶策略接入了 [ROS 2 回放](../2026-12-11/report.md)。两套策略各读入 45 个数，输出 12 个关节目标角。回放用来检查软件能否正确传递这些量。下文 6.3 的登阶与停车成绩均来自仿真。
+我们还把“起身与接近楼梯”中的准备策略和登阶策略接入了 [ROS 2 回放](../2026-12-11/report.md)。两套策略各读入 45 个数，输出 12 个关节目标角。回放用来检查软件能否正确传递这些量。下表中“登阶与停稳”的成绩来自仿真。
 
 | 试验 | 起点与终点 | 成绩 | 如何理解 |
 | --- | --- | --- | --- |
-| 6.2 | 趴卧至楼梯前停稳 | 0/10 | 训练两万次后，十次都能起立行走。 |
-| 6.3 | 趴卧至中间平台 | 18/20 | 选定策略的成绩。末次策略为 16/20。 |
+| 起身与接近楼梯 | 趴卧至楼梯前停稳 | 0/10 | 训练两万次后，十次都能起立行走。 |
+| 登阶与停稳 | 趴卧至中间平台 | 18/20 | 选定策略的成绩。末次策略为 16/20。 |
 | 中途再起步 | 站立至第二段楼梯末级 | 954/1,024 | 空载，预定停两次，中间转身。物理步长 5 毫秒。 |
 | 携水选脚 | 两段历史下的起步选脚 | 328/768 | 严格条件下出现选脚冲突的样本对数。数字越大，找到的冲突越多。 |
 
@@ -344,7 +344,7 @@ PPO 先收集动作及其后果，再分批优化策略。裁剪目标函数后�
 
 [Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning](https://proceedings.mlr.press/v164/rudin22a.html) · Rudin 等 · CoRL · PMLR 2022
 
-研究团队让大量虚拟机器人在同一块 GPU 上并行采样，逐步增加地形难度，最后把学到的策略放到 ANYmal 实机上验证。 可与 6.2 的四阶段训练对照阅读。ANYmal 的用时不能直接换算成 D1 的训练预算。
+研究团队让大量虚拟机器人在同一块 GPU 上并行采样，逐步增加地形难度，最后把学到的策略放到 ANYmal 实机上验证。这套地形训练方法可以和“起身与接近楼梯”中的四阶段提速训练对照来看。ANYmal 的用时不能直接换算成 D1 的训练预算。
 
 #### 怎样把物理仿真接入训练循环
 

@@ -1,6 +1,6 @@
 <a id="start"></a>
 
-# D1 · 6.3
+# D1 · Climb & Stop
 
 [English](#en) · [中文](#zh) · [Interactive HTML / 交互报告](index.html)
 
@@ -11,7 +11,7 @@ Download the folder and open `index.html` locally for the interactive version. G
 
 ## A moving handoff to the first landing
 
-[Home](../README.md#en) · [Robot & stairs](../model/README.md#en) · [6.2 Stand](../standup/README.md#en) · [Studies](../branch/README.md#en)
+[Home](../README.md#en) · [Robot & stairs](../model/README.md#en) · [Stand & Approach](../standup/README.md#en) · [Studies](../branch/README.md#en)
 
 Three policies operate the same robot in one continuous episode. Compare two checkpoints on the same 20 starts, down to the last foot on the last tread.
 
@@ -29,7 +29,7 @@ Three policies operate the same robot in one continuous episode. Compare two che
 
 A walking policy approaches with one foot already swinging. If the next policy expects all four feet to be still, it can ask the same leg to move in the opposite direction. The handoff has to preserve momentum, contact and joint motion. A reset to a convenient stance would avoid the very transition we want to test.
 
-1. **01 · Stand**  The frozen 6.2 actor supplies the rise.
+1. **01 · Stand**  D1 rises using the frozen policy from Stand & Approach.
 2. **02 · Walk**  The walking actor has 3,360 new relay updates.
 3. **03 · Hand off**  About 1.64 m before the stair, blend joint targets for 60 ms.
 4. **04 · Ascend**  Step, transfer weight and slow down on the landing.
@@ -57,9 +57,9 @@ When a training stage ends, we can start the next stage from an earlier checkpoi
 
 | Stage | Spent | Retained | Cumulative | Hash prefix |
 | --- | --- | --- | --- | --- |
-| 6.2 | 20,000 | 20,000 | 20,000 | 9d55496995e6 |
-| 6.3 relay | 20,000 | 19,680 | 39,680 | 13ea754681cd |
-| 6.3 ascent | 20,000 | 13,920 | 53,600 | 104eca587e38 |
+| Stand & Approach | 20,000 | 20,000 | 20,000 | 9d55496995e6 |
+| Climb & Stop · relay | 20,000 | 19,680 | 39,680 | 13ea754681cd |
+| Climb & Stop · ascent | 20,000 | 13,920 | 53,600 | 104eca587e38 |
 
 In the relay curriculum, the first pass at a new height required 18 of 20 starts to finish at least one step. For example at 10 cm, 18 cleared one step but just two finished the mission. At the 15 cm held-out test the selected relay policy loaded a front foot in 19 starts, completed one step in six and stopped on the landing in none.
 
@@ -159,7 +159,7 @@ TAMOLS jointly optimizes base motion and footholds on height maps and uses feedb
 
 [Learning Transferability: A Two-Stage Reinforcement Learning Approach for Enhancing Quadruped Robots' Performance in U-Shaped Stair Climbing](https://arxiv.org/abs/2602.14473) · Huang, Huang & Hou · 2026 · preprint
 
-An Isaac Lab study starts with a Go2 on pyramid stairs, then transfers the policy to an indoor U-shaped staircase. An indoor turning route is a relevant prior task. Our 6.3 run ends on the first landing. The separate recovery study covers the turn.
+An Isaac Lab study starts with a Go2 on pyramid stairs, then transfers the policy to an indoor U-shaped staircase. Our Climb & Stop trials end on the first landing. We test the turn separately in the midway recovery study.
 
 These are reading recommendations. Each link opens the original publication, preprint or author page. All D1 scores come from this project’s simulations.
 
@@ -181,9 +181,11 @@ Simulation evidence only. Hardware qualification remains open. · [Top](#start)
 
 <a id="zh"></a>
 
+# D1 · 登阶与停稳
+
 ## 从助走到登阶，怎样边走边切换策略？
 
-[首页](../README.md#zh) · [机器人与楼梯](../model/README.md#zh) · [6.2 起立](../standup/README.md#zh) · [五个分支](../branch/README.md#zh)
+[首页](../README.md#zh) · [机器人与楼梯](../model/README.md#zh) · [起身与接近楼梯](../standup/README.md#zh) · [五个分支](../branch/README.md#zh)
 
 从趴卧起身，到走近第一级，再到登上中间平台，三套策略接力控制同一台 D1。我们让两个训练阶段的策略从相同的 20 个起点出发，逐足核对受力，最后看机器人能否在平台上停稳。
 
@@ -199,7 +201,7 @@ Simulation evidence only. Hardware qualification remains open. · [Top](#start)
 
 交接时，一只脚可能已经迈到半空。若登阶策略以为四脚都停在地上，就可能突然要求这条腿往回摆。交接时需要保留机器人的速度、关节角和足底接触，才能看出下一套策略能否在行进中平稳接管。
 
-1. **起立**  由 6.2 的固定权重负责起身。
+1. **起立**  沿用“起身与接近楼梯”中训练好的起身策略，权重保持不变。
 2. **助走**  步行策略在原权重上续训 3,360 次。
 3. **交接**  距首级约 1.64 米时，用 60 毫秒过渡到登阶指令。
 4. **登阶**  逐级迈步、转移重心，在平台减速停稳。
@@ -227,9 +229,9 @@ Simulation evidence only. Hardware qualification remains open. · [Top](#start)
 
 | 阶段 | 实际更新 | 本阶段继承 | 沿途累计 | 指纹前缀 |
 | --- | --- | --- | --- | --- |
-| 6.2 | 20,000 | 20,000 | 20,000 | 9d55496995e6 |
-| 6.3 接力 | 20,000 | 19,680 | 39,680 | 13ea754681cd |
-| 6.3 续训 | 20,000 | 13,920 | 53,600 | 104eca587e38 |
+| 起身与接近楼梯 | 20,000 | 20,000 | 20,000 | 9d55496995e6 |
+| 登阶与停稳 · 接力 | 20,000 | 19,680 | 39,680 | 13ea754681cd |
+| 登阶与停稳 · 续训 | 20,000 | 13,920 | 53,600 | 104eca587e38 |
 
 接力训练升档时，20 个起点至少要有 18 个迈完第一级。以 10 厘米的台阶为例，18 次过了首级，只有两次完成全程。换到 15 厘米的留出测试，选定的接力策略有 19 次前脚成功承重，6 次四只脚都上了一级，没有一次在平台停稳。
 
@@ -329,7 +331,7 @@ TAMOLS 根据高程图联合优化机身运动和落脚点，再通过反馈应�
 
 [Learning Transferability: A Two-Stage Reinforcement Learning Approach for Enhancing Quadruped Robots' Performance in U-Shaped Stair Climbing](https://arxiv.org/abs/2602.14473) · Huang, Huang & Hou · 2026 · 预印本
 
-这项研究先让 Go2 在 Isaac Lab 的金字塔形楼梯上训练，再迁移到室内折返楼梯。 这篇论文直接研究了室内折返楼梯。6.3 只走到中间平台，转身在独立的再起步研究里测试。
+这项研究先让 Go2 在 Isaac Lab 的金字塔形楼梯上训练，再迁移到室内折返楼梯。在我们的“登阶与停稳”实验中，D1 只走到中间平台。平台上的转身动作另在途中再起步实验中测试。
 
 链接指向原文、预印本或作者项目页。文中的 D1 成绩均来自本项目仿真。
 

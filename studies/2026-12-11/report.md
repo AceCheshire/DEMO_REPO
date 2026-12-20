@@ -61,7 +61,7 @@ One layout check deliberately supplies an angular velocity of 120 rad/s. The cod
 | Policy and simulation runner | 11 |
 | Launch configuration and dynamic linking | 12 |
 
-[Inspect all 43 test cases](test-results.csv). The v9 deployment description limits these weights to offline inference. The [later 6.3 trials](../2026-12-20/climb/README.md#en) measure stopping and foot support in simulation. Balance on physical stairs remains unverified.
+[Inspect all 43 test cases](test-results.csv). The v9 deployment description limits these weights to offline inference. The later [Climb & Stop](../2026-12-20/climb/README.md#en) trials measure stopping and foot support in simulation. Balance on physical stairs remains unverified.
 
 ---
 
@@ -130,4 +130,4 @@ One layout check deliberately supplies an angular velocity of 120 rad/s. The cod
 | 策略与仿真启动程序 | 11 |
 | 启动配置和动态链接 | 12 |
 
-[查看全部 43 项测试记录](test-results.csv)。按部署说明，v9 权重目前仅用于离线推理。[后续的 6.3 实验](../2026-12-20/climb/README.md#zh) 在仿真中检验足部支撑和平台停稳情况。真机能否在楼梯上保持平衡，还需要实地验证。
+[查看全部 43 项测试记录](test-results.csv)。按部署说明，v9 权重目前仅用于离线推理。后续的[登阶与停稳](../2026-12-20/climb/README.md#zh)实验在仿真中检验足部支撑和平台停稳情况。真机能否在楼梯上保持平衡，还需要实地验证。

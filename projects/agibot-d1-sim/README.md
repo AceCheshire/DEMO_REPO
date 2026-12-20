@@ -23,7 +23,7 @@ Stair 0 used 1,000 PPO updates per stage with a 5 kg load and commands from 0.28
 
 ## Stair 1 revisited
 
-The [December 20 simulation study](../../studies/2026-12-20/README.md#en) follows the move from standing up to a controlled stop. The selected 6.3 policy stopped on the first landing in 18 of 20 paired starts. Five studies examine speed, fixed loads, a loose bottle in a basket, mid-flight restarts and moving water. Their success criteria differ.
+The [December 20 simulation study](../../studies/2026-12-20/README.md#en) follows D1 from [Stand & Approach](../../studies/2026-12-20/standup/README.md#en) to [Climb & Stop](../../studies/2026-12-20/climb/README.md#en). In the second study, the selected policy brought D1 to a controlled stop on the first landing in 18 of 20 paired starts. Five follow-up studies examine speed, fixed loads, a loose bottle in a basket, mid-flight restarts and moving water. Their success criteria differ.
 
 ## Progress
 
@@ -40,7 +40,7 @@ Stair 0 training covered commands from 0.28 to 1.16 m/s with a 5 kg payload. Sta
 
 ## Research log
 
-**2026-12-20** · The selected 6.3 policy stopped on the first landing in 18 of 20 trials. Five studies examine speed, fixed loads, a bottle in a basket, restarts and water motion.
+**2026-12-20** · Stand \& Approach tested stopping before the stairs. In Climb \& Stop, D1 stopped on the first landing in 18 of 20 trials with the selected policy. Five follow-up studies examine speed, fixed loads, a bottle in a basket, restarts and water motion.
 
 **2026-11-29** · Trained the Stair 0 policy with a simulated 5 kg payload at commanded speeds from 0.28 to 1.16 m/s. Added the unloaded 14-riser Stair 1 flight and collected front-foot support data during ascents.
 
@@ -73,7 +73,7 @@ Stair 0 背负 5 公斤，每个阶段训练 1,000 次 PPO 更新，指令速度
 
 ## 重新审视 Stair 1
 
-[12 月 20 日的仿真报告](../../studies/2026-12-20/README.md#zh) 从起身写到登上平台后稳稳停住。在同一组 20 个起点上，选定的 6.3 策略有 18 次在第一段楼梯的平台停稳。后续五组实验分别考察提速、固定偏载、篮中散放的水瓶、楼梯中途再起步和瓶内水的晃动。每组实验都按自己的任务目标判定成功。
+[12 月 20 日的仿真报告](../../studies/2026-12-20/README.md#zh)分两步记录 D1 如何学会上楼。我们先测试[起身与接近楼梯](../../studies/2026-12-20/standup/README.md#zh)，再让 D1 边走边切换策略，完成[登阶与停稳](../../studies/2026-12-20/climb/README.md#zh)。在同一组 20 个起点上，选定的策略有 18 次让 D1 登上第一段楼梯并在平台上停稳。后续五组实验分别考察提速、固定偏载、篮中散放的水瓶、楼梯中途再起步和瓶内水的晃动。每组实验都按自己的任务目标判定成功。
 
 ## 项目进展
 
@@ -90,6 +90,6 @@ Stair 0 训练时，D1 背负 5 公斤，指令速度从每秒 0.28 米逐步提
 
 ## 研究日志
 
-**2026-12-20** · 选定的 6.3 策略在 20 次试验中有 18 次登上第一段平台并停稳。五组实验继续追问提速、固定偏载、篮中水瓶、途中再起步和瓶内水晃动会怎样影响结果。
+**2026-12-20** · “起身与接近楼梯”考察 D1 能否在楼梯前定点停稳。到了“登阶与停稳”，目标移至第一段楼梯的平台。采用选定策略后，D1 在 20 次试验中有 18 次登上平台并停稳。后续五组实验分别考察提速、固定偏载、篮中水瓶、途中再起步和瓶内水的晃动。
 
 **2026-11-29** · Stair 0 负重 5 公斤，训练指令速度从每秒 0.28 米逐步提高到 1.16 米。换到 14 级的 Stair 1 后，我们卸下背包，专门检查登阶时前脚承担了多少重量。

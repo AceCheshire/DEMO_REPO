@@ -266,7 +266,7 @@ html[lang=zh-CN] .shelf, html[lang=zh-CN] .cards { align-items: start; }
   html[lang=zh-CN] .lead h1 { font-size: clamp(26px,6.8vw,33px); }
   .lead p, html[lang=zh-CN] .lead p { font-size: 16px; }
   section { padding-block: 21px; }
-  .study-nav { gap: 19px; }
+  .study-nav { flex-wrap: wrap; gap: 2px 19px; }
   .sheet { font-size: 16px; }
   .inspect { padding: 12px; }
   .inspect label { gap: 7px; grid-template-columns: auto 1fr 3em; }

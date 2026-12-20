@@ -103,6 +103,26 @@ class SiteTests(unittest.TestCase):
                     playable.add((path.parent / src).resolve())
             self.assertEqual(playable, media)
 
+    def test_stair_study_names_match_in_markdown_navigation_and_log(self):
+        base = Path("studies/2026-12-20")
+        names = {
+            "standup": ("Stand & Approach", "起身与接近楼梯"),
+            "climb": ("Climb & Stop", "登阶与停稳"),
+        }
+        for index, lang in enumerate(LANGUAGES):
+            overview = self.page(base / "index.html", lang)
+            log = overview.select_one("#log-2026-12-20").get_text()
+            for folder, translations in names.items():
+                name = translations[index]
+                href = localized(f"{folder}/index.html", lang)
+                link = overview.select_one(f'.study-nav a[href="{href}"] [lang="{lang}"]')
+                self.assertEqual(link.get_text(), name)
+                self.assertIn(name, log)
+                study = self.page(base / folder / "index.html", lang)
+                self.assertIn(name, study.select_one(f'.kicker [lang="{lang}"]').get_text())
+                markdown = (ROOT / base / folder / "README.md").read_text(encoding="utf-8")
+                self.assertIn(name, split_markdown(markdown)[index])
+
     def test_method_export_restores_per_task_source_files(self):
         directory = self.output / "studies/2026-12-20"
         scripts = [p for p in directory.rglob("*") if p.suffix in {".py", ".sh"}]
