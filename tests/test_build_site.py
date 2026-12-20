@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from bs4 import BeautifulSoup
 
@@ -14,9 +15,17 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from build_demo import load_projects
-from build_site import build_site, calendar, dispatched_report, localized, rebase, target
+from build_site import build_site, calendar, dispatched_report, localized, pdf_name, rebase, target
 from check_site import check_site
 from report_language import LANGUAGES, split_markdown
+from report_pdf import svg_to_png
+
+
+class PdfRendererTests(unittest.TestCase):
+    def test_missing_renderer_explains_ubuntu_install(self):
+        with patch.dict("os.environ", PATH=""):
+            with self.assertRaisesRegex(RuntimeError, "apt-get install librsvg2-bin"):
+                svg_to_png(b'<svg xmlns="http://www.w3.org/2000/svg"/>')
 
 
 class SiteTests(unittest.TestCase):
@@ -156,6 +165,16 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(len(set(case["package"] for case in tests)), 6)
         for markdown in (ROOT / "studies").rglob("*.md"):
             self.assertTrue(all(split_markdown(markdown.read_text(encoding="utf-8"))), markdown)
+
+    @unittest.skipUnless(shutil.which("pdfimages"), "Poppler is needed to verify PDF diagrams")
+    def test_downloads_include_inline_plots_and_repository_diagrams(self):
+        # The waypoint report has one inline plot and one SVG file. Meetings has three SVG files.
+        for lang in LANGUAGES:
+            for day, minimum in (("2026-11-27", 2), ("meetings", 3)):
+                pdf = self.output / pdf_name(target(day), lang)
+                listing = subprocess.check_output(["pdfimages", "-list", pdf], text=True)
+                images = [line for line in listing.splitlines()[2:] if line.split()[2] == "image"]
+                self.assertGreaterEqual(len(images), minimum, pdf)
 
     @unittest.skipUnless(shutil.which("pdftotext"), "Poppler is needed to verify PDF text")
     def test_downloads_are_searchable_in_the_selected_language(self):

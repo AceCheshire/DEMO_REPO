@@ -4,6 +4,7 @@ from functools import lru_cache
 from html import escape
 from io import BytesIO
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 from urllib.parse import urljoin
@@ -107,14 +108,28 @@ def table_flow(table, style):
     return [grid]
 
 
-def picture(path):
-    if path.suffix == ".svg":
+def svg_to_png(svg):
+    """Rasterize both inline plots and repository diagrams for the PDF."""
+    converter = shutil.which("rsvg-convert")
+    if converter:
+        return subprocess.run(
+            [converter, "--format=png", "--width=1220", "--keep-aspect-ratio"],
+            input=svg, stdout=subprocess.PIPE, check=True, timeout=20,
+        ).stdout
+
+    # Older local preview setups only installed the desktop thumbnailer.
+    thumbnailer = shutil.which("gdk-pixbuf-thumbnailer")
+    if thumbnailer:
         with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "figure.svg"
+            path.write_bytes(svg)
             png = Path(directory) / "figure.png"
-            subprocess.run(["gdk-pixbuf-thumbnailer", "-s", "1220", path, png], check=True, timeout=20)
-            data = png.read_bytes()
-    else:
-        data = path.read_bytes()
+            subprocess.run([thumbnailer, "-s", "1220", path, png], check=True, timeout=20)
+            return png.read_bytes()
+    raise RuntimeError("PDF diagrams require rsvg-convert. On Ubuntu run 'sudo apt-get install librsvg2-bin'.")
+
+
+def picture(data):
     image = Image(BytesIO(data))
     ratio = min(WIDTH / image.imageWidth, 174 / image.imageHeight)
     image.drawWidth, image.drawHeight = image.imageWidth * ratio, image.imageHeight * ratio
@@ -129,10 +144,7 @@ def diagram(svg):
     polyline{{stroke:#12685d;fill:none;stroke-width:2.5}} .gold{{stroke:#b27237}}</style>
     <rect x="0" y="0" width="360" height="202" fill="#eff6f1" rx="12"/>
     <g fill="#12685d">{svg.decode_contents()}</g></svg>"""
-    with tempfile.TemporaryDirectory() as folder:
-        path = Path(folder) / "plot.svg"
-        path.write_text(drawing, encoding="utf-8")
-        return picture(path)
+    return picture(svg_to_png(drawing.encode("utf-8")))
 
 
 def report_content(page, path, root, output, zh, online):
@@ -168,7 +180,11 @@ def report_content(page, path, root, output, zh, online):
             if source.is_relative_to(output.resolve()) and source.is_file():
                 # The SVGs in the site use browser CSS variables. The repository editions
                 # have fixed colours and work in a standalone PDF rasterizer.
-                result.extend(picture(root / "assets" / source.name if source.suffix == ".svg" else source))
+                if source.suffix == ".svg":
+                    data = svg_to_png((root / "assets" / source.name).read_bytes())
+                else:
+                    data = source.read_bytes()
+                result.extend(picture(data))
         if video and not node.parent.find("figcaption"):
             add(node.get("data-zh" if zh else "data-en") or node.get("aria-label"), "small")
 
