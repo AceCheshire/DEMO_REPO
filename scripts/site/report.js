@@ -146,7 +146,7 @@
     highlight();
   }
 
-  for (const box of document.querySelectorAll("[data-check]")) {
+  for (const box of document.querySelectorAll("[data-check][data-values]")) {
     const data = JSON.parse(box.dataset.values);
     const controls = Array.from(box.querySelectorAll("input,select"));
     const result = box.querySelector(".result");

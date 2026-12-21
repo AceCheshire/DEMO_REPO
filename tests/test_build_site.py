@@ -51,8 +51,12 @@ class SiteTests(unittest.TestCase):
         picture = Path("assets/report-background.webp")
         self.assertEqual((ROOT / picture).read_bytes(), (self.output / picture).read_bytes())
         for source in (ROOT / "studies").rglob("*"):
-            if source.is_file() and source.suffix in (".mp4", ".webm", ".csv", ".jpg", ".py", ".md"):
+            if source.is_file() and source.suffix in (".mp4", ".webm", ".csv", ".jpg", ".py", ".md", ".json"):
                 self.assertEqual(source.read_bytes(), (self.output / source.relative_to(ROOT)).read_bytes())
+        for day, config in self.site["studies"].items():
+            for name in config.get("downloads", []):
+                file = Path("studies", day, name)
+                self.assertEqual((ROOT / file).read_bytes(), (self.output / file).read_bytes())
 
     def test_calendar_and_meetings(self):
         folders = {path.name for path in (ROOT / "studies").iterdir() if path.is_dir()}
@@ -128,6 +132,70 @@ class SiteTests(unittest.TestCase):
                 jumps = cue.select('button[data-sim="cueFilm"][data-cmd="seek"]')
                 self.assertEqual([float(button["data-t"]) for button in jumps], [0, 0.12, 1.4, 1.8])
                 self.assertTrue(all(button.find(lang=lang) for button in jumps))
+
+    def test_recovery_paper_is_a_standalone_date_with_local_evidence(self):
+        day = "2026-12-22"
+        path = target(day)
+        files = {p.relative_to(self.output / path.parent).as_posix() for p in (self.output / path.parent).rglob("*")
+                 if p.is_file() and p.suffix not in (".md", ".html")}
+        for lang in LANGUAGES:
+            with self.subTest(lang=lang):
+                report = self.page(path, lang)
+                self.assertEqual(report.select_one(".dates [aria-current]").text, day)
+                self.assertIsNone(report.select_one(".study-nav, iframe, h2 a, h3 a"))
+                self.assertEqual(report.select_one(".pdf")["href"], "../../" + str(pdf_name(path, lang)))
+                self.assertIn("recovery" if lang == "en" else "再起步", report.h1.text)
+                self.assertEqual(len(report.select("main > section")), 12)
+                self.assertIn("Abstract" if lang == "en" else "摘要", report.select_one(".lead p").text)
+                self.assertIn("Conclusion" if lang == "en" else "结论", report.main.get_text())
+                for number in ("672", "594"):
+                    self.assertIn(number, report.select_one(f"#log-{day}").text)
+                self.assertIsNotNone(report.select_one('script[src="../../ui/recovery.js"]'))
+                self.assertIsNotNone(report.select_one('link[href="../../ui/recovery.css"]'))
+                self.assertIsNone(self.page(target("2026-12-20"), lang).select_one('script[src$="recovery.js"]'))
+                resources = {node[attr] for attr in ("src", "href", "poster")
+                             for node in report.main.select(f"[{attr}]") if not node[attr].startswith("https://")}
+                self.assertEqual(resources, files)
+                pairs = report.select(".replay-pair")
+                self.assertEqual([float(p["data-seek"]) for p in pairs], [2.58, 2.84, 1.76, 1.76, 6.36, 6.48])
+                for pair in pairs:
+                    self.assertEqual(len(pair.select("video[aria-label]")), 2)
+                    self.assertEqual([b["data-action"] for b in pair.select("button")],
+                                     ["replay", "slow", "pause", "seek"])
+                    for figure in pair.select("figure"):
+                        self.assertEqual(figure.video["src"], figure.figcaption.a["href"])
+                        self.assertEqual(figure.video["poster"], figure.video["src"].replace(".webm", ".jpg"))
+                home = self.page("index.html", lang)
+                if home.select_one(".dates [aria-current]").text == day:
+                    self.assertEqual(home.h1.text, report.h1.text)
+                    self.assertEqual(home.video["src"], f"studies/{day}/stop-first.webm")
+
+    def test_recovery_figures_reproduce_paired_results(self):
+        def counts(groups, ticks=115, cm=35, strict=False):
+            return [sum(n for t, distance, joint, n in hist
+                        if t <= ticks and distance <= cm and (joint or not strict)) for hist in groups]
+
+        for lang in LANGUAGES:
+            report = self.page(target("2026-12-22"), lang)
+            plots = {box["data-plot"]: json.loads(box.script.string) for box in report.select(".trial-plot")}
+            self.assertEqual(counts(plots["stops"], 90, 20), [504, 299])
+            self.assertEqual(counts(plots["stops"], 50), [504, 319])
+            self.assertEqual(plots["posture"]["depthBySpan-5.0"][1][2], 1)
+            self.assertEqual(plots["posture"]["fitDepthBySpan-5.0"][1][2], 123)
+            shorter = plots["routes"]["aimFaster"]
+            self.assertEqual(counts(shorter), [883, 779, 672])
+            self.assertEqual(counts(shorter, strict=True), [793, 777, 594])
+            self.assertEqual(counts(shorter, ticks=113, strict=True), [663, 671, 434])
+            self.assertEqual(counts(shorter, ticks=112, strict=True)[2], 14)
+            self.assertEqual(counts(shorter, cm=20, strict=True), [290, 289, 223])
+            self.assertEqual(counts(plots["routes"]["aimControl"], ticks=113, strict=True)[2], 11)
+            self.assertEqual(counts(plots["routes"]["aimChange"], ticks=113, strict=True)[2], 24)
+            clearance = report.select_one(".clearance")
+            series = json.loads(clearance.script.string)
+            self.assertEqual([len(frames) for frames in series], [7, 7])
+            b = series[1][int(clearance.input["value"])]
+            self.assertEqual((b["t"], b["raw"], b["hull"]), (3.54, 26.93, -0.39))
+            self.assertEqual(report.select(".clearance-frame .polygon")[1]["d"], b["polygon"])
 
     def test_stair_study_names_match_in_markdown_navigation_and_log(self):
         base = Path("studies/2026-12-20")
@@ -265,7 +333,7 @@ class SiteTests(unittest.TestCase):
     def test_downloads_include_inline_plots_and_repository_diagrams(self):
         # The waypoint report has one inline plot and one SVG file. Meetings has three SVG files.
         for lang in LANGUAGES:
-            for day, minimum in (("2026-11-27", 2), ("meetings", 3)):
+            for day, minimum in (("2026-11-27", 2), ("meetings", 3), ("2026-12-22", 15)):
                 pdf = self.output / pdf_name(target(day), lang)
                 listing = subprocess.check_output(["pdfimages", "-list", pdf], text=True)
                 images = [line for line in listing.splitlines()[2:] if line.split()[2] == "image"]

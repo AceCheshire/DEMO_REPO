@@ -30,6 +30,11 @@
     "agibot-d1-sim": "2026-11-29"
   },
   "studies": {
+    "2026-12-22": {
+      "source": "agibot-d1-sim",
+      "figure": "recovery",
+      "downloads": ["stop-selector.npz"]
+    },
     "2026-12-20": {
       "source": "agibot-d1-sim",
       "interactive": true

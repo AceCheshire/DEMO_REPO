@@ -129,9 +129,9 @@ def svg_to_png(svg):
     raise RuntimeError("PDF diagrams require rsvg-convert. On Ubuntu run 'sudo apt-get install librsvg2-bin'.")
 
 
-def picture(data):
+def picture(data, width=WIDTH):
     image = Image(BytesIO(data))
-    ratio = min(WIDTH / image.imageWidth, 174 / image.imageHeight)
+    ratio = min(width / image.imageWidth, 174 / image.imageHeight)
     image.drawWidth, image.drawHeight = image.imageWidth * ratio, image.imageHeight * ratio
     image.hAlign = "CENTER"
     return [Spacer(1, 3), image, Spacer(1, 6)]
@@ -172,9 +172,8 @@ def report_content(page, path, root, output, zh, online):
                 return f'<link href="{escape(url, quote=True)}" color="{GREEN}"><u>{escape(clean(node))}</u></link>'
         return "".join(inline(child) for child in node.children)
 
-    def media(node):
-        video = node.name == "video"
-        name = node.get("poster" if video else "src")
+    def media_picture(node, width=WIDTH):
+        name = node.get("poster" if node.name == "video" else "src")
         if name and not name.startswith(("http:", "https:", "data:")):
             source = (path.parent / name).resolve()
             if source.is_relative_to(output.resolve()) and source.is_file():
@@ -184,9 +183,30 @@ def report_content(page, path, root, output, zh, online):
                     data = svg_to_png((root / "assets" / source.name).read_bytes())
                 else:
                     data = source.read_bytes()
-                result.extend(picture(data))
-        if video and not node.parent.find("figcaption"):
+                return picture(data, width)
+        return []
+
+    def media(node):
+        result.extend(media_picture(node))
+        if node.name == "video" and not node.parent.find("figcaption"):
             add(node.get("data-zh" if zh else "data-en") or node.get("aria-label"), "small")
+
+    def replay_pair(node):
+        # A single row keeps both poses and their linked captions together across page breaks.
+        columns = []
+        for figure in node.select("figure"):
+            contents = media_picture(figure.video, WIDTH / 2 - 12)
+            if figure.svg:
+                # The HTML parser lowercases SVG attribute names. Restore the viewBox for XML.
+                drawing = str(figure.svg).replace("viewbox=", "viewBox=")
+                contents.extend(picture(svg_to_png(drawing.encode("utf-8")), WIDTH / 2 - 12))
+                values = "   /   ".join(clean(span) for span in figure.select(".clearance-readings span"))
+                contents.append(Paragraph(escape(values), style["small"]))
+            contents.append(Paragraph(inline(figure.figcaption), style["small"]))
+            columns.append(contents)
+        pair = Table([columns], colWidths=[WIDTH / 2] * 2, spaceAfter=6)
+        pair.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
+        result.append(pair)
 
     def visit(node):
         tag = node.name
@@ -195,6 +215,8 @@ def report_content(page, path, root, output, zh, online):
             return
         if tag == "table":
             result.extend(table_flow(node, style))
+        elif "replay-pair" in classes:
+            replay_pair(node)
         elif "actions" in classes:
             links = [inline(link) for link in node.select("a[href]") if link.get_text(strip=True)]
             if links:
@@ -211,7 +233,10 @@ def report_content(page, path, root, output, zh, online):
             add(" · ".join(node.stripped_strings) if tag == "summary" else clean(node), "sub")
         elif tag in {"p", "figcaption", "li", "blockquote"}:
             kind = "small" if tag == "figcaption" or "note" in classes else "body"
-            content = ("•  " if tag == "li" else "") + inline(node)
+            marker = "•  " if tag == "li" else ""
+            if tag == "li" and node.parent.name == "ol":
+                marker = f'{1 + len(node.find_previous_siblings("li"))}.  '
+            content = marker + inline(node)
             if content.strip():
                 result.append(Paragraph(content, style[kind]))
         elif "kbox" in classes:

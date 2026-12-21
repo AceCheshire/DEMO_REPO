@@ -18,6 +18,7 @@ from build_demo import (
 )
 from render_readme import LANGUAGE_NAMES, LEGACY_REDIRECT, TEXT_MOTION, html_suffix, render_article
 from report_language import CHINESE, ENGLISH, LANGUAGES, split_markdown
+from recovery_report import recovery_section
 from site_figures import experiment, illustration
 from style_site_images import style_site_images
 
@@ -29,6 +30,7 @@ class Article:
     styles: str = ""
     script: str = ""
     study_nav: str = ""
+    feature: str = ""
 
 
 def localized(path, language):
@@ -142,7 +144,10 @@ def dated_report(root, day, config, site, language):
         section = markdown_body(text, language)
         section = section.replace("<table>", '<div class="scroll" tabindex="0"><table>').replace(
             "</table>", "</table></div>")
-        section += experiment(figure, index, directory, zh)
+        if figure == "recovery":
+            section = recovery_section(section, directory, zh)
+        else:
+            section += experiment(figure, index, directory, zh)
         sections.append((heading.strip(), section))
 
     for source, recording_day in site.get("recording_dates", {}).items():
@@ -164,8 +169,11 @@ def dated_report(root, day, config, site, language):
     subject = "仿真验证" if config["source"] == "agibot-d1-sim" else "机器人实验"
     if not zh:
         subject = "Simulation" if config["source"] == "agibot-d1-sim" else "Robot experiments"
-    return reading_room(header.h1.text, str(header.p), cover, scores, sections, language,
-                        f"D1 / {subject} · {day}", f"Agibot-D1 · {day}")
+    article = reading_room(header.h1.text, str(header.p), cover, scores, sections, language,
+                           f"D1 / {subject} · {day}", f"Agibot-D1 · {day}")
+    if figure == "recovery":
+        article.feature = "recovery"
+    return article
 
 
 def meeting_report(site, names, reports, language):
@@ -299,6 +307,10 @@ def compose(article, site, dates, selected, source, origin, output, language):
     prefix = relative("ui", output)
     background = relative("assets/report-background.webp", output)
     styles = article.styles or f'<link rel="stylesheet" href="{prefix}/article.css">'
+    script = article.script
+    if article.feature:
+        styles += f'<link rel="stylesheet" href="{prefix}/{article.feature}.css">'
+        script += f'<script src="{prefix}/{article.feature}.js"></script>'
     alternate = "".join(f'<link rel="alternate" hreflang="{lang}" href="{relative(localized(origin, lang), output)}">'
                         for lang in LANGUAGES)
     body = rebase(article.body, source, output, language)
@@ -317,7 +329,7 @@ def compose(article, site, dates, selected, source, origin, output, language):
 <div class="glass">{bar}
 <div class="report-card">{body}</div></div>
 <script src="{prefix}/report.js"></script>
-{article.script}
+{script}
 <script src="{prefix}/motion.js"></script>
 </body></html>
 """
@@ -346,7 +358,8 @@ def copy_public_files(root, output, site):
         for item in source.rglob("*"):
             if item.is_symlink():
                 raise ValueError(f"Expected a local copy of {item}")
-            if item.suffix in {".csv", ".jpg", ".json", ".md", ".mp4", ".py", ".sh", ".webm"}:
+            if (item.suffix in {".csv", ".jpg", ".json", ".md", ".mp4", ".py", ".sh", ".webm"}
+                    or item.relative_to(source).as_posix() in config.get("downloads", [])):
                 destination = output / item.relative_to(root)
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(item, destination)

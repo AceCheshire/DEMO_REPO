@@ -1,0 +1,76 @@
+/* The paper uses the archive's native reading column and a pair of clips per comparison. */
+.replay-pair { margin: 1.3rem 0; }
+.replay-pair .recordings { align-items: stretch; }
+.replay-pair figure { margin: 0; display: flex; flex-direction: column; }
+.replay-pair video { width: 100%; height: auto; background: #103c39; }
+.replay-pair figcaption { flex: 1; line-height: 1.5; padding: 12px 14px; }
+.replay-pair figcaption b { color: var(--fg); }
+.replay-pair figcaption a { white-space: nowrap; color: var(--green); }
+.replay-pair figcaption a::after { content: " ↗"; }
+.clearance-readings {
+  display: flex; justify-content: space-around; gap: 6px; padding: 8px 4px;
+  text-align: center; color: #116459; background: #e9f2ed; font-size: 14px;
+}
+.clearance-readings span + span { color: #94410b; }
+.clearance-readings b { display: block; padding: 0 4px; font-variant-numeric: tabular-nums; }
+.clearance-readings .overlap { background: #ffdbc6; border-radius: 4px; }
+.clearance:not([hidden]) {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; margin: 12px 0;
+}
+.clearance.inspect label { display: block; }
+.clearance output { font-weight: 700; font-variant-numeric: tabular-nums; }
+.clearance input { grid-column: 1 / -1; height: 22px; cursor: pointer; margin: 0; }
+.replay-pair .actions[hidden], .trial-plot[hidden] { display: none; }
+.replay-pair .actions, .trial-plot .actions { align-items: stretch; flex-wrap: wrap; gap: 7px; }
+.replay-pair button, .trial-plot button { min-height: 40px; }
+.trial-plot.inspect { border-radius: 14px; padding: 18px 20px; margin: 1.35rem 0; }
+.trial-plot.inspect strong { font-size: 1.06rem; line-height: 1.35; }
+.trial-plot .trial-options { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px 20px; }
+.trial-plot .trial-options:empty { display: none; }
+.trial-plot .trial-options label {
+  display: flex; flex-wrap: wrap; align-items: center; min-height: 40px; gap: 8px; max-width: 100%;
+}
+.trial-plot select { min-width: 0; white-space: normal; }
+.trial-plot input[type="checkbox"] { width: 18px; height: 18px; margin: 0; }
+.trial-plot .trial-slider {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 4px 12px; margin: 14px 0 0;
+}
+.trial-plot .trial-slider label { display: block; }
+.trial-plot .trial-slider input { grid-column: 1 / -1; margin: 0; height: 22px; cursor: pointer; }
+.trial-plot .trial-slider output, .trial-bars b { font-variant-numeric: tabular-nums; color: inherit; }
+.trial-bars { margin-top: 14px; display: grid; gap: 12px; }
+.trial-bars > div { display: grid; grid-template-columns: 8em minmax(0,1fr) 8em; gap: 8px; align-items: center; }
+.trial-bars b { text-align: right; }
+.trial-track, .trial-track i { display: block; height: 10px; border-radius: 5px; }
+.trial-track { background: #77958f36; }
+.trial-track i { background: #247d70; }
+.trial-bars > div:nth-child(2) i { background: #497ba0; }
+.trial-bars > div:nth-child(3) i { background: #ae6929; }
+.trial-plot table { table-layout: fixed; border-radius: 9px; overflow: hidden; }
+.trial-plot .pose-grid tbody tr { background: #f5faf7; }
+.trial-plot .pose-grid :is(td, th) {
+  border: 1px solid #ffffffa8; font-size: 15px; min-width: 0; padding: 9px 4px;
+  text-align: center; font-variant-numeric: tabular-nums;
+}
+.trial-plot td { background: rgb(22 125 103 / calc(.40 * var(--fraction))); color: #0c3530; }
+.trial-plot .note { color: inherit; }
+@media (prefers-color-scheme: dark) {
+  .trial-plot .trial-track { background: #ffffff24; }
+  .trial-plot .trial-track i { background: #8bd8bc; }
+  .trial-plot .trial-bars > div:nth-child(2) i { background: #9bcaeb; }
+  .trial-plot .trial-bars > div:nth-child(3) i { background: #ffca8b; }
+}
+@media (max-width: 640px) {
+  .trial-plot.inspect { padding: 14px; }
+  .trial-bars > div { grid-template-columns: 1fr auto; gap: 5px; }
+  .trial-track { grid-column: 1 / -1; grid-row: 2; }
+  .replay-pair .actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .replay-pair button { padding: 8px 4px; }
+  .trial-plot .actions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .trial-plot button { padding: 7px 3px; }
+  .trial-plot .trial-options { align-items: stretch; gap: 6px; }
+  .trial-plot .trial-options label { justify-content: flex-start; }
+}
+@media print {
+  .trial-plot, .replay-pair .actions { display: none !important; }
+}

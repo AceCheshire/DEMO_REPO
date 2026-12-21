@@ -23,6 +23,9 @@ def line(points, accent=False):
 
 
 def illustration(key, directory, zh):
+    if key == "recovery":
+        alt = "临时叫停前，D1 正沿第一段楼梯上行" if zh else "D1 on the first flight just before the stop command"
+        return (f'<div class="cover"><img src="stop-first.jpg" width="1024" height="576" alt="{alt}"></div>')
     if key == "route":
         caption = "三个航点 · 线路示意" if zh else "Three targets · planned route"
         drawn = line("92,162 220,162 220,34")
