@@ -103,6 +103,32 @@ class SiteTests(unittest.TestCase):
                     playable.add((path.parent / src).resolve())
             self.assertEqual(playable, media)
 
+    def test_sudden_stop_replay_and_frame_controls(self):
+        day = Path("studies/2026-12-20")
+        report = day / "branch/midway-recovery"
+        recording = "sudden-stop-122066"
+        with (self.output / report / f"{recording}.csv").open(encoding="utf-8", newline="") as stream:
+            rows = csv.reader(stream)
+            self.assertEqual(next(rows), ["time_s", "base_x_m", "base_y_m", "base_z_m"])
+            positions = [list(map(float, row)) for row in rows]
+        self.assertEqual(len(positions), 205)
+        for lang in LANGUAGES:
+            with self.subTest(lang=lang):
+                for source in (day, day / "branch"):
+                    overview = self.page(source / "index.html", lang)
+                    link = localized(report.relative_to(source) / "index.html", lang) + "#cue"
+                    self.assertIsNotNone(overview.select_one(f'a[href="{link}"]'))
+                cue = self.page(report / "index.html", lang).select_one("#cue")
+                video = cue.select_one("video#cueFilm")
+                self.assertEqual(video["src"], f"{recording}.webm")
+                self.assertEqual(video["poster"], f"{recording}.jpg")
+                self.assertIsNotNone(cue.select_one(f'a[download][href="{recording}.csv"]'))
+                self.assertEqual(json.loads(cue.select_one("#cueTrace").string), positions)
+                self.assertEqual(int(cue.select_one("#cueFrame")["max"]), len(positions) - 1)
+                jumps = cue.select('button[data-sim="cueFilm"][data-cmd="seek"]')
+                self.assertEqual([float(button["data-t"]) for button in jumps], [0, 0.12, 1.4, 1.8])
+                self.assertTrue(all(button.find(lang=lang) for button in jumps))
+
     def test_stair_study_names_match_in_markdown_navigation_and_log(self):
         base = Path("studies/2026-12-20")
         names = {

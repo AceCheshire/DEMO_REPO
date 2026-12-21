@@ -82,7 +82,7 @@ Once D1 could reach the landing, we studied how speed, cargo and interruptions a
 | [Midway recovery](branch/midway-recovery/README.md#en) | Two scheduled stops and a turn | 954/1,024 routes completed |
 | [Water motion](branch/load-info-sufficiency/README.md#en) | Paired liquid histories under strict limits | 328/768 pairs needed different first feet after both velocity checks |
 
-For the [two-flight route](branch/midway-recovery/README.md#en-route), D1 started upright, paused twice and turned on the landing. The water study examined a shorter interval, from a pause on the stairs to the first step after it.
+For the [two-flight route](branch/midway-recovery/README.md#en-route), D1 started upright, paused twice and turned on the landing. In a separate climb, the [sudden-stop replay](branch/midway-recovery/README.md#en-cue) shows D1 braking mid-stride and setting off again. The water study examined a shorter interval, from a pause on the stairs to the first step after it.
 
 [Design and results of the five studies](branch/README.md#en) · Each study defines its own starting condition, comparison and scoring rule.
 
@@ -326,7 +326,7 @@ D1 能够登上平台后，我们进一步考察速度、货物和途中停步�
 | [中途再起步](branch/midway-recovery/README.md#zh) | 两次计划停步和一次转身 | 完成 954/1,024 条路线 |
 | [瓶内水晃动](branch/load-info-sufficiency/README.md#zh) | 严格约束下的成对液体运动历史 | 经过两项速度检查，768 对中有 328 对需要选择不同的起步脚 |
 
-在[双梯段路线](branch/midway-recovery/README.md#zh-route)中，D1 从站姿出发，途中按计划停步两次，在平台上转身。瓶内水晃动实验则聚焦在更短的一段时间，从台阶上停住到重新迈出第一步。
+在[双梯段路线](branch/midway-recovery/README.md#zh-route)中，D1 从站姿出发，途中按计划停步两次，在平台上转身。另一次登阶中，D1 在迈步时突然收到停步指令。[临时叫停回放](branch/midway-recovery/README.md#zh-cue)记录了它从制动到重新登阶的全过程。瓶内水晃动实验则聚焦在更短的一段时间，从台阶上停住到重新迈出第一步。
 
 [五组实验的设计与结果](branch/README.md#zh) · 各组分别说明初始条件、对照方法和计分规则。
 

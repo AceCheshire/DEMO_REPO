@@ -101,7 +101,7 @@ With a 5 ms physics step, D1 completed 954 of 1,024 scheduled routes. In the sep
 
 **Restart after a pause** · [Full report](midway-recovery/README.md#en)
 
-[Inspect the comparison](midway-recovery/README.md#en-exchange) · [Related papers](midway-recovery/README.md#en-papers) · [Data and methods](midway-recovery/README.md#en-evidence)
+[Full sudden-stop replay](midway-recovery/README.md#en-cue) · [Inspect the comparison](midway-recovery/README.md#en-exchange) · [Related papers](midway-recovery/README.md#en-papers) · [Data and methods](midway-recovery/README.md#en-evidence)
 
 <a id="en-load-info-sufficiency"></a>
 
@@ -279,7 +279,7 @@ D1 从站姿出发，在已知布局的两段楼梯上按计划停步两次，�
 
 **停步后的再起步** · [阅读全文](midway-recovery/README.md#zh)
 
-[查看关键对照](midway-recovery/README.md#zh-exchange) · [相关论文](midway-recovery/README.md#zh-papers) · [数据与方法](midway-recovery/README.md#zh-evidence)
+[临时叫停完整回放](midway-recovery/README.md#zh-cue) · [查看关键对照](midway-recovery/README.md#zh-exchange) · [相关论文](midway-recovery/README.md#zh-papers) · [数据与方法](midway-recovery/README.md#zh-evidence)
 
 <a id="zh-load-info-sufficiency"></a>
 

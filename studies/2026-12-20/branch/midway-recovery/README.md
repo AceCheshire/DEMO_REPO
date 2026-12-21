@@ -21,7 +21,7 @@ Download the folder and open `index.html` locally for the interactive version. G
 | --- | --- | --- | --- |
 | 954/1,024 | 2.24 s | 180° | 0/32 |
 
-[01 Introduction](#en-why) · [02 Scheduled route](#en-route) · [03 Joint limits](#en-screen) · [04 Interruption](#en-cue) · [05 Plan exchange](#en-exchange) · [06 Discussion](#en-discussion) · [07 Limitations](#en-limitations) · [08 Conclusion](#en-conclusion) · [09 Data and code](#en-evidence) · [10 References](#en-comparison)
+[01 Introduction](#en-why) · [02 Scheduled route](#en-route) · [03 Joint limits](#en-screen) · [04 Sudden stop](#en-cue) · [05 Plan exchange](#en-exchange) · [06 Discussion](#en-discussion) · [07 Limitations](#en-limitations) · [08 Conclusion](#en-conclusion) · [09 Data and code](#en-evidence) · [10 References](#en-comparison)
 
 <a id="en-why"></a>
 
@@ -33,11 +33,11 @@ A delivery robot may have to yield to a pedestrian halfway up a flight. Two stop
 
 The controller knows the stop location. It can arrange each preceding foothold, let the body settle and start the next stride from a familiar posture.
 
-#### An unexpected cue
+#### A sudden stop
 
-The cue can arrive mid-stride. A controller must choose how to brake with the legs where they happen to be. A better stopping pose might buy a better restart.
+D1 receives a stop command mid-climb, with no advance notice of where to stop. It must brake from its current stride, find support for all four feet and balance until it can move again.
 
-The planned task measures complete two-flight routes. The interruption experiments start from recorded states on a flight and measure short progress or a controlled landing, as specified for each experiment.
+The scheduled test follows D1 over two flights. The [sudden-stop replay](#en-cue) follows a single interruption from the command through the next few steps. Later experiments assess whether D1 can reach the landing and stop there.
 
 <a id="en-route"></a>
 
@@ -113,11 +113,43 @@ The adjustment reduced matched route completions from 248 to 155. Of the 155, 11
 
 <a id="en-cue"></a>
 
-### 04 Experiment 3 · Restarting after an unexpected cue
+### 04 Experiment 3 · Sudden stop and restart
 
-For a simulated interruption we took 64 recorded approaches that had progressed up the stairs. At the cue we tried eight braking actions and allowed 1.80 s to settle. At least one action produced an acceptable stop for 52 cues. Several actions worked at the same cue, yielding 136 stopping poses.
+In this simulation, a sudden stop means D1 receives a stop command mid-climb without advance warning. Its motors stay active as it brakes. D1 has 1.80 s to settle. For the final 0.40 s, all four feet must bear weight across at least two stair levels. We score the restart separately.
 
-#### 4.1 Direct restart and brief push-off
+#### 4.1 Full replay from the stop command to the restart
+
+▶ [Simulation seed 122066 · 4.10 s · 50 frames/s. The first frame marks the command. Watch the feet from 1.40 to 1.80 s, just before D1 pushes off.](sudden-stop-122066.webm)
+
+[205 recorded positions · CSV](sudden-stop-122066.csv)
+
+The simulator saved a pose every 20 ms, just before each control step. At 1.80 s it restored the stopped pose and velocities, then reset contact and controller history for the restart.
+
+D1 was moving forward at 1.15 m/s when the command arrived. It continued its stride for 0.12 s, then shifted gradually into a balancing stance. D1 settled 0.401 m farther forward, with its front feet on tread 8 and its rear feet on tread 7. By the last recorded frame at 4.08 s, it had advanced another 2.09 m from that stance.
+
+With a 2.5 ms physics step, we obtained 153 stable stops and tried eight ways to restart from each. Nine of the 1,224 attempts met the progress criterion. This replay shows one of the six that also passed the balance, contact, lateral position and joint speed checks.
+
+<details>
+<summary>Stop and restart criteria</summary>
+
+- We check the four supporting feet 20 times during the final 0.40 s. At each check, body speed must stay below 0.12 m/s, angular speed below 0.55 rad/s and lateral distance from the flight centerline below 0.715 m.
+- D1 may stop up to 5 cm behind or 63 cm ahead of its position at the command. Any contact above 5 N on a body part other than a foot, or a tilt above 0.65 rad, disqualifies the stop.
+- After restarting, D1 has 2.30 s to advance at least 0.63 m from its stopped pose. Each foot must have borne weight at least one tread above its starting level. The progress condition must hold for 0.20 s. We also check for loss of balance, contact, lateral drift and joint speeds above 28.01 rad/s.
+
+</details>
+
+<details>
+<summary>Before the command · Four approach snapshots</summary>
+
+<img src="sudden-stop-122066-approach.jpg" alt="D1 crosses the floor, approaches the stairs, reaches the first riser and climbs the lower steps." width="720">
+
+The same approach was saved at four points before the command. Read left to right, top row first. Relative to the first riser, D1 was 2.40 m, 1.26 m and 0.23 m away, then 0.57 m past it. At 1.85 m past the first riser, D1 received the stop command. From there, the simulator saved every control step.
+
+</details>
+
+#### 4.2 Direct restart and brief push-off
+
+For the comparison at a 5 ms physics step, we issued the command midway through 64 recorded climbs and tried eight braking actions at each point. At least one action produced a stable stop on 52 climbs. Several actions worked at the same point, yielding 136 stopping poses.
 
 ▶ [Directly resume the stair policy. Peak forward progress was 0.062 m.](direct.webm)
 
@@ -127,7 +159,7 @@ Same cue and brake, seed 122051. A selected example with a large difference. The
 
 Directly resuming the stair policy produced the required short advance from zero of 136 holds. Across eight continuations per hold, five of 1,088 attempts progressed and two stayed clear through the end. None also met the joint speed criterion. On a separate 32-cue test, choosing the stop first and choosing the stop and restart together each scored 0/32.
 
-#### 4.2 Planning from a recorded stop
+#### 4.3 Planning from a recorded stop
 
 A second experiment tried eight restart methods on 16 recorded poses. It included direct resumption, blending, front- or rear-led crawl, push-off, random search, cross-entropy search and annealed search. Four replays per pose give 64 attempts per method. Only the last three methods produced any controlled landing across the complete set of timing combinations.
 
@@ -274,13 +306,13 @@ An Isaac Lab study starts with a Go2 on pyramid stairs, then transfers the polic
 | --- | --- | --- | --- |
 | 954/1,024 | 2.24 s | 180° | 0/32 |
 
-[01 研究背景](#zh-why) · [02 计划路线](#zh-route) · [03 关节限位](#zh-screen) · [04 临时中断](#zh-cue) · [05 方案互换](#zh-exchange) · [06 讨论](#zh-discussion) · [07 局限性](#zh-limitations) · [08 结论](#zh-conclusion) · [09 数据与代码](#zh-evidence) · [10 参考文献](#zh-comparison)
+[01 研究背景](#zh-why) · [02 计划路线](#zh-route) · [03 关节限位](#zh-screen) · [04 临时叫停](#zh-cue) · [05 方案互换](#zh-exchange) · [06 讨论](#zh-discussion) · [07 局限性](#zh-limitations) · [08 结论](#zh-conclusion) · [09 数据与代码](#zh-evidence) · [10 参考文献](#zh-comparison)
 
 <a id="zh-why"></a>
 
 ### 01 计划停步与临时中断
 
-送货机器人爬到一半，可能要停下来给行人让路。即使两次停车位置只差几厘米，靠近台阶边缘的脚和各条腿的受力也可能不同。我们在仿真中考察 D1 从这些停姿重新上楼的过程。
+送货机器人爬到一半，可能要停下来给行人让路。即使两次停步的位置只差几厘米，靠近台阶边缘的脚和各条腿的受力也可能不同。我们在仿真中考察 D1 从这些停姿重新上楼的过程。
 
 #### 预定停步
 
@@ -288,9 +320,9 @@ An Isaac Lab study starts with a Go2 on pyramid stairs, then transfers the polic
 
 #### 临时叫停
 
-临时叫停可能恰逢摆腿。控制器只能从当下的腿位开始制动。换一个停姿，下一步是否更容易，正是要检验的问题。
+D1 正在上楼，事先并不知道要停在哪一级。指令可能在一条腿还悬空时传来，机器人得顺着这一步减速，让四只脚都踩稳，等候再次起步。
 
-计划停步实验统计两段楼梯的全程完成率。临时中断实验则从梯段上的记录状态出发，按各自的目标检查短距离推进或登顶停稳。
+计划停步实验记录了 D1 走完两段楼梯的过程。[临时叫停回放](#zh-cue)则从发出指令开始，展示 D1 如何停稳、重新迈步并继续登阶。后续实验再检查它能否到达平台并停稳。
 
 <a id="zh-route"></a>
 
@@ -366,11 +398,43 @@ An Isaac Lab study starts with a Go2 on pyramid stairs, then transfers the polic
 
 <a id="zh-cue"></a>
 
-### 04 实验三 · 临时停步后的恢复
+### 04 实验三 · 临时叫停与再起步
 
-为了模拟临时让行，我们取出 64 条已进入梯段的上楼记录，在指令出现时分别尝试八种制动动作，给机器人 1.80 秒停稳。其中 52 个时刻至少有一种动作能停稳。部分时刻可用多种制动方式，合计得到 136 个停姿。
+仿真中的“临时叫停”指 D1 在登阶途中突然收到停步指令。电机继续出力，让 D1 顺着当前这一步减速，在 1.80 秒内站稳。最后 0.40 秒内，四只脚要持续承重，且至少分踩两级台阶。再起步单独计分。
 
-#### 4.1 直接恢复与短时蹬伸
+#### 4.1 从接到指令到重新登阶的完整回放
+
+▶ [仿真种子 122066，全长 4.10 秒，每秒 50 帧。第一帧对应发出指令的时刻。留意 1.40 至 1.80 秒间四只脚的落点，随后 D1 蹬地起步。](sudden-stop-122066.webm)
+
+[205 帧机身位置 · CSV](sudden-stop-122066.csv)
+
+仿真每隔 20 毫秒记录一次姿态，记录时刻在每个控制周期开始前。1.80 秒时，仿真器读取停稳时的姿态和速度，清空接触与控制器的历史记录，再执行起步动作。
+
+指令发出时，D1 正以 1.15 米/秒的速度向前走。控制器让它沿原步态再走 0.12 秒，随后逐渐制动。停稳时，机身比接到指令时前移了 0.401 米，前脚踩在第 8 级，后脚踩在第 7 级。到 4.08 秒的最后一帧，D1 已从停稳处向前走了 2.09 米。
+
+物理步长设为 2.5 毫秒时，我们得到了 153 个稳定停姿，每个停姿都试了八种起步方式。1,224 次尝试中，9 次达到推进要求，其中 6 次还通过了平衡、接触、横向位置和关节转速检查。回放展示的是这 6 次中的一次。
+
+<details>
+<summary>停稳与再起步的判据</summary>
+
+- 最后 0.40 秒内，我们连续检查 20 次四脚的支撑情况。每次检查时，机身线速度须低于 0.12 米/秒，角速度低于 0.55 弧度/秒，与梯段中线的横向距离须小于 0.715 米。
+- 与收到指令时相比，停稳时机身最多可后退 5 厘米或前移 63 厘米。制动过程中，若足部以外的部位受到超过 5 牛的接触力，或机身倾角超过 0.65 弧度，该次停步即判失败。
+- 再起步后，D1 须在 2.30 秒内从停稳处前进至少 0.63 米。每只脚都要比起步时至少登高一级，并在更高的踏面上承重。达到上述条件后须保持 0.20 秒。另行检查失衡、碰撞、横向越界，以及关节转速是否超过 28.01 弧度/秒。
+
+</details>
+
+<details>
+<summary>叫停前的四个瞬间</summary>
+
+<img src="sudden-stop-122066-approach.jpg" alt="D1 从平地走向楼梯，接近第一级台阶，随后踏上梯段下部。" width="720">
+
+叫停前，这次上楼只保存了四个时刻的姿态。按从左到右、先上后下的顺序看，D1 距第一级台阶还有 2.40 米、1.26 米、0.23 米，随后越过第一级向前走了 0.57 米。机身越过第一级 1.85 米时发出停步指令，逐帧记录从这里开始。
+
+</details>
+
+#### 4.2 直接恢复与短时蹬伸
+
+在物理步长为 5 毫秒的对照试验中，我们选取 64 条登阶记录，在梯段中部发出停步指令，每次分别尝试八种制动动作。其中 52 条记录至少有一种动作能让 D1 停稳。部分记录有多种可行的制动方式，合计得到 136 个停姿。
 
 ▶ [直接恢复登阶策略，最大前进距离为 0.062 米。](direct.webm)
 
@@ -380,7 +444,7 @@ An Isaac Lab study starts with a Go2 on pyramid stairs, then transfers the polic
 
 直接恢复登阶策略时，136 个停姿都没有达到短距离推进要求。每个停姿尝试八种后续动作，共 1,088 次，其中五次达到推进要求，两次保持无碰撞至结束，没有一次同时满足关节速度限制。另取 32 个时刻测试，先选停姿和联合选择停姿与起步方案的成功次数均为零。
 
-#### 4.2 从记录的停姿重新规划
+#### 4.3 从记录的停姿重新规划
 
 随后在 16 个记录停姿上比较 8 种起步法，包括直接恢复、渐变交接、前腿或后腿先行的慢步、蹬地、随机搜索、交叉熵搜索和退火搜索。每个停姿回放 4 次，每种方法共 64 次。跨所有步长组合看，只有后三种方法出现过登顶停稳。
 

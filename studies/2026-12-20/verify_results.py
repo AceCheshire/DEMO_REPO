@@ -146,6 +146,11 @@ def recovery(zh):
     check(len(flights), 3584, "all recorded route slots")
     video = rows(base + "route-188.csv")
     check((len(video), float(video[-1]["time_s"])), (1644, 65.72), "route frames")
+    interruption = rows(base + "sudden-stop-122066.csv")
+    check([float(row["time_s"]) for row in interruption], [i / 50 for i in range(205)], "sudden-stop frames")
+    forward = [float(row["base_x_m"]) for row in interruption]
+    check(round(forward[90] - forward[0], 3), 0.401, "forward displacement at restart")
+    check(round(forward[-1] - forward[90], 2), 2.09, "restart displacement in the last frame")
     main = [r for r in flights if r["batch"] in {"A", "B"}]
     adjusted = [r for r in flights if r["batch"] == "adjusted"]
     for r in flights:
